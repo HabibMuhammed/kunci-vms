@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Visit — KUNCI Visitor Management</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     VISITOR APP — My Visit (applications & QR passes).
+     Shell (sidebar/topbar) is injected by shell.js.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <section id="view-my-visit" class="view">
+        <div class="page-head">
+          <div>
+            <h2 class="page-h">My Visit</h2>
+            <p class="greet-sub">Your applications and passes.</p>
+          </div>
+          <a class="btn btn-primary" href="visitor-new-visit.html">
+            <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            New Visit Application
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-3 stagger">
+          <div class="visit-row" data-visit="KUNCI-DEMO-001">
+            <div class="flex-1 min-w-[200px]">
+              <div class="v-ref">KUNCI-DEMO-001</div>
+              <div class="v-site">WTP Sg Layang</div>
+              <div class="v-meta">Meeting · 17 Nov 2026 · 09:00–12:00</div>
+            </div>
+            <span class="badge badge-approved">Approved</span>
+            <button type="button" class="btn btn-primary btn-sm" data-qr>View QR pass</button>
+          </div>
+          <div class="visit-row" data-visit="KUNCI-DEMO-002">
+            <div class="flex-1 min-w-[200px]">
+              <div class="v-ref">KUNCI-DEMO-002</div>
+              <div class="v-site">WTP Semangar</div>
+              <div class="v-meta">Site visit · 21 Nov 2026 · 14:00–17:00</div>
+            </div>
+            <span class="badge badge-pending">Pending Approval</span>
+            <button type="button" class="btn btn-sm" data-detail>View details</button>
+          </div>
+          <div class="visit-row" data-visit="KUNCI-DEMO-003">
+            <div class="flex-1 min-w-[200px]">
+              <div class="v-ref">KUNCI-DEMO-003</div>
+              <div class="v-site">FMD Office, HQ</div>
+              <div class="v-meta">Document drop-off · 03 Nov 2026 · 10:00–11:00</div>
+            </div>
+            <span class="badge badge-completed">Completed</span>
+            <button type="button" class="btn btn-sm" data-detail>View details</button>
+          </div>
+          <div class="visit-row" data-visit="KUNCI-DEMO-004">
+            <div class="flex-1 min-w-[200px]">
+              <div class="v-ref">KUNCI-DEMO-004</div>
+              <div class="v-site">WTP Congok</div>
+              <div class="v-meta">Construction · 28 Oct 2026 · 08:00–17:00</div>
+            </div>
+            <span class="badge badge-rejected">Rejected</span>
+            <button type="button" class="btn btn-sm" data-detail>View details</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- QR / detail modal -->
+<div class="modal-veil hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="detail-title">Visit details</h3>
+      <button type="button" class="modal-x" id="detail-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

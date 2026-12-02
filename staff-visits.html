@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Visits — KUNCI Staff</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     STAFF — Visits list (all visits at the approver's scope):
+     detailed rows (line by line, photos, status, dates) with
+     search, date-range filter, clear filter, and CSV export
+     honouring the current filtration. Shell injected by shell.js.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body" style="max-width:980px">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Visits</h2>
+          <p class="greet-sub">All visit applications — search, filter by date range, and export.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-export-csv">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+          Export CSV
+        </button>
+      </div>
+
+      <!-- filter bar: text search + date range + status chips + clear -->
+      <div class="card p-4" id="visits-filter" style="margin-bottom:16px">
+        <div class="flex flex-col gap-3" id="vf-grid">
+          <div class="field" style="margin:0">
+            <label for="vf-search">Search</label>
+            <input class="input" id="vf-search" type="search" placeholder="Visitor, org, ref no, purpose, location…">
+          </div>
+          <div class="grid-form">
+            <div class="field" style="margin:0">
+              <label for="vf-from">From date</label>
+              <input class="input" id="vf-from" type="date">
+            </div>
+            <div class="field" style="margin:0">
+              <label for="vf-to">To date</label>
+              <input class="input" id="vf-to" type="date">
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="vf-clear">Clear filter</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" style="margin-top:12px" id="vf-status-bar">
+          <span class="text-[12px] text-ink-3" style="font-weight:600">Status</span>
+          <button type="button" class="btn btn-sm sort-btn" data-status="approved">Approved</button>
+          <button type="button" class="btn btn-sm sort-btn" data-status="pending">Pending approval</button>
+          <button type="button" class="btn btn-sm sort-btn" data-status="rejected">Rejected</button>
+          <button type="button" class="btn btn-sm sort-btn" data-status="checkedin">Checked in</button>
+          <button type="button" class="btn btn-sm sort-btn" data-status="completed">Checked out</button>
+        </div>
+        <p class="field-hint" id="vf-count" style="margin:8px 0 0">Showing all visits</p>
+      </div>
+
+      <div class="flex flex-col gap-3" id="sv-list"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- visit detail modal: full visit information -->
+<div class="modal-veil hidden" id="sv-detail-modal" role="dialog" aria-modal="true" aria-labelledby="sv-detail-title">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="sv-detail-title">Visit details</h3>
+      <button type="button" class="modal-x" id="sv-detail-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="chrono-head">
+        <button type="button" class="history-photo chrono-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+        </button>
+        <dl class="review-dl" aria-label="Visit summary" style="flex:1; margin:0">
+          <dt>Ref No</dt><dd id="svd-ref">—</dd>
+          <dt>Status</dt><dd><span class="badge badge-pending" id="svd-status">—</span></dd>
+        </dl>
+      </div>
+      <dl class="review-dl" aria-label="Visit details" style="margin-top:14px">
+        <dt>Visitor</dt><dd id="svd-visitor">—</dd>
+        <dt>Type of visitor</dt><dd id="svd-type">—</dd>
+        <dt>Person to visit</dt><dd id="svd-host">—</dd>
+        <dt>Purpose</dt><dd id="svd-purpose">—</dd>
+        <dt>Location</dt><dd id="svd-loc">—</dd>
+        <dt>Visit date &amp; time</dt><dd id="svd-when">—</dd>
+        <dt>Checked in</dt><dd id="svd-in">—</dd>
+        <dt>Checked out</dt><dd id="svd-out">—</dd>
+        <dt>Remark</dt><dd id="svd-remark">—</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<!-- photo viewer modal: click any thumb to expand -->
+<div class="modal-veil hidden" id="photo-modal" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="photo-modal-title">Visitor photo</h3>
+      <button type="button" class="modal-x" id="photo-modal-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b" style="padding:16px">
+      <p class="text-[12.5px] text-ink-3" id="photo-modal-sub" style="margin-top:0">— · from the application</p>
+      <div class="photo-view" id="photo-view-body" aria-label="Expanded photo">
+        <svg viewBox="0 0 24 24" width="110" height="110" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+      </div>
+      <p class="field-hint" style="text-align:center; margin-bottom:0">Mock placeholder — the real photo loads here at integration.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

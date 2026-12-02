@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Account — KUNCI Staff</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     STAFF — My Account: update personal details (full name,
+     MyKad, phone, email, address). Pre-filled from the Entra ID
+     account; email/MyKad locked to the corporate identity.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body" style="max-width:860px">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">My Account</h2>
+          <p class="greet-sub">Update your personal details.</p>
+        </div>
+      </div>
+
+      <div class="card p-5 sm:p-6" style="max-width:640px">
+        <p class="section-t">Personal details</p>
+        <div class="flex flex-col gap-4">
+          <div class="field">
+            <label for="ac-name">Full name (nama penuh) *</label>
+            <input class="input" id="ac-name" type="text" value="Sample Staff A (Operations)">
+            <p class="field-err">Enter your full name</p>
+          </div>
+          <div class="field">
+            <label for="ac-mykad">MyKad</label>
+            <input class="input" id="ac-mykad" type="text" value="000000-00-0000" readonly>
+            <p class="field-hint">Locked — recorded with your corporate account.</p>
+          </div>
+          <div class="field">
+            <label for="ac-tel">Phone number *</label>
+            <input class="input" id="ac-tel" type="tel" value="+60 1X-XXXX XXXX">
+            <p class="field-err">Enter a valid phone number</p>
+          </div>
+          <div class="field">
+            <label for="ac-email">Email</label>
+            <input class="input" id="ac-email" type="email" value="sample.staff.a@saj.com.my" readonly>
+            <p class="field-hint">Locked — managed by Microsoft Entra ID.</p>
+          </div>
+          <div class="field">
+            <label for="ac-address">Address *</label>
+            <input class="input" id="ac-address" type="text" value="12 Jalan Biru, 80000 Johor Bahru">
+            <p class="field-err">Enter your address</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary mt-6" id="btn-save-staff-account">Save changes</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

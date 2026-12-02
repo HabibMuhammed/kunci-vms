@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dashboard — KUNCI Staff</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     STAFF (APPROVER) — Dashboard (homepage). Pending approvals
+     summary, today's visits, quick actions. Shell injected by
+     shell.js (staff shell).
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="greet">Selamat pagi, Sample Staff A (Operations)</h2>
+          <p class="greet-sub">Tuesday, 01 December 2026 · Ranhill SAJ Visitor Management System</p>
+        </div>
+        <a class="btn btn-primary" href="staff-new-visit.html">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          New Visit Application
+        </a>
+      </div>
+
+      <!-- status cards -->
+      <div class="kpis stagger">
+        <a class="kpi pending" href="staff-approvals.html" style="text-decoration:none">
+          <div class="k-n">3</div><div class="k-l">Pending — awaiting my approval</div>
+        </a>
+        <a class="kpi approved" href="staff-visits.html" style="text-decoration:none">
+          <div class="k-n">2</div><div class="k-l">Approved — visits today</div>
+        </a>
+        <a class="kpi completed" href="staff-visits.html" style="text-decoration:none">
+          <div class="k-n">14</div><div class="k-l">Completed — visits this month</div>
+        </a>
+        <a class="kpi rejected" href="staff-visits.html" style="text-decoration:none">
+          <div class="k-n">1</div><div class="k-l">Rejected this month</div>
+        </a>
+      </div>
+
+      <div class="dash-grid">
+        <!-- latest requests table -->
+        <div>
+          <div class="sec-head">
+            <h3>Latest Requests</h3>
+            <a class="view-all" href="staff-approvals.html">View all →</a>
+          </div>
+          <div class="tbl-wrap card">
+            <div class="tbl-scroll">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Ref No</th><th>Visitor</th><th>Date</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-010</td>
+                    <td>Nurul Aina binti Hassan</td>
+                    <td class="t-meta">02 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-010">Review</button></td>
+                  </tr>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-011</td>
+                    <td>Tan Weng Choon</td>
+                    <td class="t-meta">03 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-011">Review</button></td>
+                  </tr>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-012</td>
+                    <td>Siti Rahmah binti Omar</td>
+                    <td class="t-meta">04 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-012">Review</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- quick actions -->
+        <aside aria-label="Quick actions">
+          <div class="sec-head"><h3>Quick Actions</h3></div>
+          <div class="qa stagger">
+            <a class="btn btn-primary" href="staff-approvals.html">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5-1.4 1.4-3.6-3.6L16 3Z"/><path d="m15 4 5 5-9.5 9.5H5.5V15L15 4Z"/><path d="M9 21h11"/></svg></span>
+              Review Approvals
+            </a>
+            <a class="btn" href="staff-visits.html">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span>
+              Visits List &amp; History
+            </a>
+            <a class="btn" href="staff-new-visit.html">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></span>
+              Apply for Visit
+            </a>
+            <a class="btn" href="staff-my-account.html">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              My Account
+            </a>
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

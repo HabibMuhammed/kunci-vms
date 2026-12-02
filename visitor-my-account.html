@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Account — KUNCI Visitor Management</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     VISITOR APP — My Account (personal details).
+     Shell (sidebar/topbar) is injected by shell.js.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <section id="view-account" class="view">
+        <div class="page-head">
+          <div>
+            <h2 class="page-h">My Account</h2>
+            <p class="greet-sub">Update your personal details.</p>
+          </div>
+        </div>
+        <div class="card p-5 sm:p-6" style="max-width:640px">
+          <p class="section-t">Personal details</p>
+          <div class="grid-form">
+            <div class="field"><label for="ac-name">Full name</label><input class="input" id="ac-name" type="text" value="Sample Visitor"></div>
+            <div class="field"><label for="ac-mykad">MyKad</label><input class="input" id="ac-mykad" type="text" value="000000-00-0000" readonly></div>
+            <div class="field"><label for="ac-email">Email</label><input class="input" id="ac-email" type="email" value="sample.visitor@example.com" readonly></div>
+            <div class="field"><label for="ac-tel">Tel no</label><input class="input" id="ac-tel" type="tel" value="+60 1X-XXXX XXXX"></div>
+          </div>
+          <button type="button" class="btn btn-primary mt-6" id="btn-save-account">Save changes</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

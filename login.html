@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Login — KUNCI · Ranhill SAJ Visitor Management</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     LOGIN PAGE (START of the sitemap flow)
+     role choice → sign in (Visitor/Guard: Google · Staff: Entra ID)
+     trouble signing in → helpdesk ticket modal
+     ========================================================== -->
+
+<div class="min-h-dvh flex" id="view-login">
+
+  <!-- Brand panel (desktop only) -->
+  <aside class="hidden lg:flex flex-col justify-between w-[46%] p-12 relative overflow-hidden brand-panel">
+    <!-- animated VMS-themed background glyphs: keys, locks, QR squares drifting up -->
+    <div class="bg-glyphs" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="left:8%;  animation-delay:0s;    animation-duration:16s"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12 21 2m-5 5 3 3"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="left:26%; animation-delay:3s;    animation-duration:18s"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="qr" style="left:44%; animation-delay:1.5s;  animation-duration:20s"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="left:60%; animation-delay:6s;    animation-duration:17s"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12 21 2m-5 5 3 3"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="qr" style="left:74%; animation-delay:4.5s;  animation-duration:19s"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/><path d="M14 4h6v6h-6z"/></svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="left:88%; animation-delay:8s;    animation-duration:15s"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="left:16%; animation-delay:10s;   animation-duration:22s"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12 21 2m-5 5 3 3"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="left:52%; animation-delay:12s;   animation-duration:21s"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+
+    <!-- decorative padlock — closed at rest; script.js adds .padlock-open
+         when sign-in is verified and the shackle swings open before redirect -->
+    <svg class="absolute -right-24 -top-24 w-[420px] h-[420px] opacity-[.55] float-y" id="padlock-hero" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <circle cx="100" cy="100" r="86" stroke="rgba(255,143,171,.35)" stroke-width="1.5"/>
+      <path class="padlock-shackle" d="M70 96V64a30 30 0 0 1 60 0v32" stroke="#FF8FAB" stroke-width="10" stroke-linecap="round"/>
+      <g class="padlock-body">
+        <rect x="52" y="96" width="96" height="78" rx="14" fill="#1E293B"/>
+        <circle cx="100" cy="128" r="9" fill="#FF8FAB"/><rect x="96.5" y="128" width="7" height="20" rx="3.5" fill="#FF8FAB"/>
+      </g>
+    </svg>
+
+    <div class="relative">
+      <img src="assets/kunci-logo.svg" width="106" height="34" alt="KUNCI" class="logo-flip">
+    </div>
+
+    <div class="relative max-w-md">
+      <h1 class="font-display font-extrabold text-[34px] leading-[1.18] tracking-tight">
+        Visitor access, <span class="text-gold-deep">unlocked</span> across all Ranhill SAJ sites.
+      </h1>
+      <p class="mt-4 text-[14.5px] text-ink-2 leading-relaxed">
+        Apply for a visit, get approval from the site supervisor, receive your QR pass
+        and check in at the guard post. All paperless.
+      </p>
+
+    </div>
+
+    <div class="relative text-[11.5px] text-ink-3">© 2026 Ranhill SAJ Sdn Bhd</div>
+  </aside>
+
+  <!-- Right column: role select → auth forms -->
+  <main class="flex-1 flex items-center justify-center p-6 sm:p-10">
+    <div class="w-full max-w-[420px]">
+
+      <!-- Mobile wordmark -->
+      <div class="lg:hidden mb-8">
+        <img src="assets/kunci-logo.svg" width="106" height="34" alt="KUNCI" class="logo-flip">
+      </div>
+
+      <!-- ============ 1. ROLE CHOICE ============ -->
+      <section id="step-role">
+        <h2 class="font-display font-extrabold text-[24px] tracking-tight">Sign in to KUNCI</h2>
+        <p class="text-[13.5px] text-ink-3 mt-1 mb-7">Choose your role to continue.</p>
+
+        <div class="flex flex-col gap-3">
+          <button type="button" class="role-card" data-role="visitor">
+            <span class="role-ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span>
+              <span class="block font-bold text-[14.5px]">Visitor</span>
+              <span class="block text-[12.5px] text-ink-3 mt-1">Apply for visits &amp; manage your QR pass</span>
+            </span>
+          </button>
+
+          <button type="button" class="role-card" data-role="staff">
+            <span class="role-ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M16 9h.01M8 9h3l1.5 2H16m0 0-1 3h-2"/></svg>
+            </span>
+            <span>
+              <span class="block font-bold text-[14.5px]">Internal Staff SAJ</span>
+              <span class="block text-[12.5px] text-ink-3 mt-1">Approver &amp; admin — sign in with Microsoft Entra ID</span>
+            </span>
+          </button>
+
+          <button type="button" class="role-card" data-role="guard">
+            <span class="role-ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span>
+              <span class="block font-bold text-[14.5px]">Guard SAJ</span>
+              <span class="block text-[12.5px] text-ink-3 mt-1">Security post — check-in &amp; QR verification</span>
+            </span>
+          </button>
+        </div>
+
+        <p class="text-center text-[12px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
+          Trouble signing in? <a href="#" class="link" data-helpdesk>Contact helpdesk</a>
+        </p>
+      </section>
+
+      <!-- ============ 2. AUTH ============ -->
+      <section id="step-auth" class="hidden" aria-label="Account sign in">
+
+        <button type="button" class="btn btn-ghost btn-sm mb-4" data-back="role">
+          <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          All roles
+        </button>
+
+        <!-- 2a. SIGN IN (Visitor/Guard — Google only) -->
+        <div id="auth-signin">
+          <h2 class="font-display font-extrabold text-[24px] tracking-tight">Sign in</h2>
+          <p class="text-[13.5px] text-ink-3 mt-1 mb-7" id="signin-sub">Sign in to continue to your visitor account.</p>
+
+          <button type="button" class="btn btn-dark btn-block btn-lg text-[14px]" id="btn-google">
+            <span class="btn-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8a12 12 0 1 1 0-24c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4a20 20 0 1 0 0 40c11 0 19.5-8.5 19.5-19.5 0-1.356-.144-2.68-.389-4.417z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819A12 12 0 0 1 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4a19.96 19.96 0 0 0-17.694 10.691z"/><path fill="#4CAF50" d="m24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-4.988A11.9 11.9 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.947l-6.522 5.025A19.96 19.96 0 0 0 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12 12 0 0 1-4.088 5.819l.003-.002 6.19 4.988C36.971 39.205 44 34 44 24c0-1.356-.144-2.68-.389-4.417z"/></svg>
+            </span>
+            Sign in with Google
+          </button>
+
+          <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
+            Use your Google account — no password needed. Don't have access? Contact the helpdesk.
+          </p>
+
+          <p class="text-center text-[13px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
+            Trouble signing in? <a href="#" class="link" data-helpdesk>Contact helpdesk</a>
+          </p>
+        </div>
+
+        <!-- 2a-staff. INTERNAL STAFF SAJ — Entra ID only (no username/password) -->
+        <div id="auth-signin-staff" class="hidden">
+          <h2 class="font-display font-extrabold text-[24px] tracking-tight">Staff sign in</h2>
+          <p class="text-[13.5px] text-ink-3 mt-1 mb-7">Internal SAJ staff sign in with Microsoft Entra ID.</p>
+
+          <button type="button" class="btn btn-dark btn-block btn-lg text-[14px]" id="btn-entra">
+            <span class="btn-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="9" height="18" rx="1" fill="#2560A6"/><rect x="13" y="3" width="9" height="18" rx="1" fill="#5EB1E0"/><path d="M13 3v18" stroke="#fff" stroke-width="1" opacity=".35"/></svg>
+            </span>
+            Sign in with Microsoft Entra ID
+          </button>
+
+          <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
+            Use your SAJ corporate account. The approver role is resolved
+            automatically from your account after sign-in. Don't have access? Contact IT helpdesk.
+          </p>
+
+          <p class="text-center text-[13px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
+            Trouble signing in? <a href="#" class="link" data-helpdesk>Contact helpdesk</a>
+          </p>
+        </div>
+
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Helpdesk ticket modal (shared by role-select & staff "Contact helpdesk") -->
+<div class="modal-veil hidden" id="helpdesk-modal" role="dialog" aria-modal="true" aria-labelledby="hd-modal-title">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="hd-modal-title">Submit a helpdesk ticket</h3>
+      <button type="button" class="modal-x" id="hd-modal-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <p class="mt-0 text-ink-3" style="margin-top:0">Describe the issue you're facing — an admin will follow up via email.</p>
+      <div class="field mb-4" id="f-hd-email">
+        <label for="hd-modal-email">Account email *</label>
+        <input class="input" id="hd-modal-email" type="email" placeholder="you@example.com" autocomplete="email">
+        <p class="field-err">Enter a valid email address</p>
+      </div>
+      <div class="field mb-5" id="f-hd-detail">
+        <label for="hd-modal-detail">Issue detail *</label>
+        <textarea class="input" id="hd-modal-detail" placeholder="Describe the issue you're facing…"></textarea>
+        <p class="field-err">Please describe your issue</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="hd-modal-submit">Submit ticket</button>
+      <div class="notice ok hidden mt-4" id="hd-modal-done" role="status">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <div>Ticket <b id="hd-modal-ref">KUNCI-DEMO-001</b> submitted. An admin will follow up by email.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

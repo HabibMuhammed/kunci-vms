@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>New Visit Application — KUNCI Staff</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     STAFF — NEW VISIT APPLICATION (same 3-step wizard as the
+     visitor app, pre-filled from the Entra ID corporate account).
+     Dropdowns #1–#4 dependent, FROM–TO date/time, purpose #5,
+     photo, visitor type #6, dual policy acknowledgement gating
+     Submit. Shell injected by shell.js (staff shell).
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body" style="max-width:860px">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">New visit application</h2>
+          <p class="greet-sub">Complete the three steps below. Fields marked * are required.</p>
+        </div>
+        <a class="btn" href="staff-my-visit.html">Cancel</a>
+      </div>
+
+      <!-- Stage stepper -->
+      <ol class="stepper" id="stepper" aria-label="Application progress">
+        <li class="st-step current" data-stage="1">
+          <span class="st-dot" aria-hidden="true">1</span>
+          <span class="st-label">Visitor Details</span>
+        </li>
+        <li class="st-link" data-link="1" aria-hidden="true"></li>
+        <li class="st-step" data-stage="2">
+          <span class="st-dot" aria-hidden="true">2</span>
+          <span class="st-label">Visit Details</span>
+        </li>
+        <li class="st-link" data-link="2" aria-hidden="true"></li>
+        <li class="st-step" data-stage="3">
+          <span class="st-dot" aria-hidden="true">3</span>
+          <span class="st-label">Review &amp; Acknowledge</span>
+        </li>
+      </ol>
+      <p class="sr-only" id="stage-live" aria-live="polite"></p>
+
+      <!-- ============ STAGE 1: VISITOR DETAILS (pre-filled from account) ============ -->
+      <section class="wz-stage card p-5 sm:p-6" id="stage-1" aria-labelledby="stage-1-t">
+        <p class="section-t" id="stage-1-t">Step 1 of 3 · Visitor details — pre-filled</p>
+        <div class="grid-form">
+          <div class="field"><label for="nv-name">Full name *</label><input class="input" id="nv-name" type="text" value="Sample Staff A (Operations)" readonly></div>
+          <div class="field"><label for="nv-mykad">MyKad *</label><input class="input" id="nv-mykad" type="text" value="000000-00-0000" readonly></div>
+          <div class="field"><label for="nv-email">Email *</label><input class="input" id="nv-email" type="email" value="sample.staff.a@saj.com.my" readonly></div>
+          <div class="field"><label for="nv-tel">Tel no *</label><input class="input" id="nv-tel" type="tel" value="+60 1X-XXXX XXXX" readonly></div>
+          <div class="field w-full" style="grid-column: 1 / -1"><label for="nv-address">Address *</label><input class="input" id="nv-address" type="text" placeholder="Street, city, postcode, state"></div>
+        </div>
+
+        <div class="wz-nav">
+          <span class="text-[12px] text-ink-3">Your account details are pre-filled.</span>
+          <button type="button" class="btn btn-primary" id="btn-next-1">Continue to Visit Details
+            <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ STAGE 2: VISIT DETAILS ============ -->
+      <section class="wz-stage card p-5 sm:p-6 hidden" id="stage-2" aria-labelledby="stage-2-t">
+        <p class="section-t" id="stage-2-t">Step 2 of 3 · Visit details</p>
+
+        <div class="flex flex-col gap-4">
+          <!-- Dropdown #1 — type of location -->
+          <div class="field">
+            <label for="nv-loc-type">Type of location *</label>
+            <select class="select" id="nv-loc-type">
+              <option value="">Select type of location</option>
+              <option>LRA/WTP</option><option>HQ</option><option>Depot</option><option>Pump House</option><option>Agency</option>
+            </select>
+            <p class="field-err">Select a type of location</p>
+          </div>
+
+          <!-- Dropdown #2 — dependent on #1 -->
+          <div class="field" id="f-loc-2">
+            <label for="nv-loc">Location *</label>
+            <select class="select" id="nv-loc" disabled>
+              <option value="">Select type of location first</option>
+            </select>
+            <p class="field-err">Select a location</p>
+          </div>
+
+          <!-- Dropdown #3 — department -->
+          <div class="field">
+            <label for="nv-dept">Department *</label>
+            <select class="select" id="nv-dept">
+              <option value="">Select department</option>
+              <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
+            </select>
+            <p class="field-err">Select a department</p>
+          </div>
+
+          <!-- Dropdown #4 — dependent on #3 -->
+          <div class="field" id="f-host">
+            <label for="nv-host">Host (staff to visit) *</label>
+            <select class="select" id="nv-host" disabled>
+              <option value="">Select department first</option>
+            </select>
+            <p class="field-err">Select a host</p>
+          </div>
+
+          <!-- FROM - TO DATE -->
+          <div class="grid-form">
+            <div class="field"><label for="nv-date-from">From date *</label><input class="input" id="nv-date-from" type="date"></div>
+            <div class="field"><label for="nv-date-to">To date *</label><input class="input" id="nv-date-to" type="date"></div>
+          </div>
+
+          <!-- FROM - TO TIME -->
+          <div class="grid-form">
+            <div class="field"><label for="nv-time-from">From time *</label><input class="input" id="nv-time-from" type="time"></div>
+            <div class="field"><label for="nv-time-to">To time *</label><input class="input" id="nv-time-to" type="time"></div>
+          </div>
+
+          <!-- Dropdown #5 — purpose -->
+          <div class="field">
+            <label for="nv-purpose">Purpose of visit *</label>
+            <select class="select" id="nv-purpose">
+              <option value="">Select purpose</option>
+              <option>Meeting</option><option>Pickup / drop-off document</option><option>Construction</option>
+              <option>Site visit</option><option>Field trip</option><option value="other">Other (please specify)</option>
+            </select>
+            <p class="field-err">Select a purpose</p>
+          </div>
+          <div class="field hidden" id="f-purpose-other">
+            <label for="nv-purpose-other">Specify purpose *</label>
+            <input class="input" id="nv-purpose-other" type="text" placeholder="Describe your purpose">
+            <p class="field-err">Please specify your purpose</p>
+          </div>
+
+          <!-- Photo -->
+          <div class="field">
+            <label>Visitor photo *</label>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" class="btn" id="btn-photo-take">
+                <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                Take photo
+              </button>
+            </div>
+            <p class="field-hint">Photo captured/uploaded in the real app — mock only.</p>
+            <p class="field-err">A visitor photo is required</p>
+          </div>
+
+          <!-- Dropdown #6 — visitor type: selecting a concrete type reveals a
+               mandatory "name of type" field below (e.g. school name) -->
+          <div class="field">
+            <label for="nv-type">Type of visitor *</label>
+            <select class="select" id="nv-type">
+              <option value="">Select type of visitor</option>
+              <option>School / University</option><option>Contractor</option><option>Government</option>
+              <option>SAJ / Group</option><option value="other">Other (please specify)</option>
+            </select>
+            <p class="field-err">Select a type of visitor</p>
+          </div>
+          <div class="field hidden" id="f-type-specify">
+            <label for="nv-type-specify">Name of <span id="nv-type-specify-what">type</span> *</label>
+            <input class="input" id="nv-type-specify" type="text" placeholder="e.g. SMK Taman Universiti">
+            <p class="field-err">This field is required</p>
+          </div>
+        </div>
+
+        <div class="wz-nav">
+          <button type="button" class="btn" id="btn-back-2">
+            <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-next-2">Continue to Review
+            <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ STAGE 3: REVIEW & ACKNOWLEDGEMENT ============ -->
+      <section class="wz-stage card p-5 sm:p-6 hidden" id="stage-3" aria-labelledby="stage-3-t">
+        <p class="section-t" id="stage-3-t">Step 3 of 3 · Review &amp; acknowledgement</p>
+
+        <!-- summary of entered data -->
+        <dl class="review-dl" id="review-list" aria-label="Application summary"></dl>
+
+        <div class="notice info mb-5" role="note" style="padding:12px 14px">
+          <span class="n-ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+          </span>
+          <div><b>Please READ both policies</b> before submitting the application.</div>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <label class="check" id="f-ack-dnd">
+            <input type="checkbox" id="ack-dnd">
+            <span>I have read and agree to comply with the Do &amp; Don'ts Policy. Read the policy
+              <button type="button" class="link" data-policy="dnd">here</button>.</span>
+          </label>
+          <label class="check" id="f-ack-pdpa">
+            <input type="checkbox" id="ack-pdpa">
+            <span>I have read and consent to the collection and processing of my personal data in accordance with the PDPA Policy. Read the policy
+              <button type="button" class="link" data-policy="pdpa">here</button>.</span>
+          </label>
+        </div>
+
+        <div class="wz-nav">
+          <button type="button" class="btn" id="btn-back-3">
+            <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-submit-visit" disabled>Submit application</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Policy modal (Do & Don'ts / PDPA) -->
+<div class="modal-veil hidden" id="policy-modal" role="dialog" aria-modal="true" aria-labelledby="policy-title">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="policy-title">Policy</h3>
+      <button type="button" class="modal-x" id="policy-close" aria-label="Close policy">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b" id="policy-body"></div>
+  </div>
+</div>
+
+<!-- Submit success modal — request number + pending approval -->
+<div class="modal-veil hidden" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+  <div class="modal" style="text-align:center">
+    <div class="modal-b" style="padding-top:28px">
+      <div style="display:flex; justify-content:center; margin-bottom:14px" aria-hidden="true">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--k-gold-deep)">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="m8.5 12.2 2.4 2.4 4.6-5.2"/>
+        </svg>
+      </div>
+      <h3 class="font-display font-extrabold text-[20px]" id="submit-modal-title" style="margin:0 0 6px">Application submitted</h3>
+      <p class="text-ink-3" style="margin:0 0 16px">Your request number is</p>
+      <div class="ref-pill" id="submit-modal-ref" style="margin:0 auto 16px; display:inline-block; padding:8px 18px; border-radius:10px; background:var(--k-gold); color:#3D1420; font-weight:800; font-size:15px; letter-spacing:.02em">KUNCI-DEMO-006</div>
+      <div class="notice info" role="status" style="text-align:left; margin:0 0 18px">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        </span>
+        <div>Your request is now <b>pending approval</b>. The site supervisor will review your application and you'll be notified by email once a decision is made.</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="submit-modal-ok">View my visits</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
