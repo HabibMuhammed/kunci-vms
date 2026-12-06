@@ -1,0 +1,154 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     SYSTEM ADMIN — User Management (approver assignment). Lists
+     every internal SAJ staff member with an Entra ID account.
+     "Edit Privilege" modifies only the approver privilege —
+     privileges beyond that are managed by a super admin.
+     Search, filter by department, clear filter.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">User Management</h2>
+          <p class="greet-sub">System admin — manage the approver privilege for internal SAJ staff.</p>
+        </div>
+      </div>
+
+      <!-- filter bar: text search + department + clear -->
+      <div class="card p-4" id="delegation-filter" style="margin-bottom:16px">
+        <div class="grid-form">
+          <div class="field" style="margin:0">
+            <label for="df-search">Search</label>
+            <input class="input" id="df-search" type="search" placeholder="Name, email, department…">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="df-dept">Department</label>
+            <select class="select" id="df-dept">
+              <option value="">All departments</option>
+              <option>Operations</option>
+              <option>Engineering</option>
+              <option>Finance</option>
+              <option>HR</option>
+              <option>HSE</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between" style="margin-top:12px">
+          <p class="field-hint" id="df-count" style="margin:0">Showing all staff</p>
+          <button type="button" class="btn btn-sm" id="df-clear">Clear filter</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap card">
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Department</th><th>Privileges</th><th>Action</th></tr>
+            </thead>
+            <tbody id="df-body">
+              <tr data-staff="sample.staff.d">
+                <td>Sample Staff D (HR)</td>
+                <td class="t-meta">sample.staff.d@saj.com.my</td>
+                <td class="t-meta">HR</td>
+                <td class="t-status" data-privs><span class="badge badge-approved">Approver</span></td>
+                <td class="t-act"><button type="button" class="btn btn-sm" data-edit-privilege="sample.staff.d">Edit Privilege</button></td>
+              </tr>
+              <tr data-staff="sample.approver.hse">
+                <td>Sample Approver (HSE)</td>
+                <td class="t-meta">sample.approver.hse@saj.com.my</td>
+                <td class="t-meta">HSE</td>
+                <td class="t-status" data-privs><span class="badge badge-approved">Approver</span></td>
+                <td class="t-act"><button type="button" class="btn btn-sm" data-edit-privilege="sample.approver.hse">Edit Privilege</button></td>
+              </tr>
+              <tr data-staff="sample.staff.e">
+                <td>Sample Staff E (Engineering)</td>
+                <td class="t-meta">sample.staff.e@saj.com.my</td>
+                <td class="t-meta">Engineering</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act"><button type="button" class="btn btn-sm" data-edit-privilege="sample.staff.e">Edit Privilege</button></td>
+              </tr>
+              <tr data-staff="sample.staff.f">
+                <td>Sample Staff F (Finance)</td>
+                <td class="t-meta">sample.staff.f@saj.com.my</td>
+                <td class="t-meta">Finance</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act"><button type="button" class="btn btn-sm" data-edit-privilege="sample.staff.f">Edit Privilege</button></td>
+              </tr>
+              <tr data-staff="sample.staff.g">
+                <td>Sample Staff G (Operations)</td>
+                <td class="t-meta">sample.staff.g@saj.com.my</td>
+                <td class="t-meta">Operations</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act"><button type="button" class="btn btn-sm" data-edit-privilege="sample.staff.g">Edit Privilege</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- privilege editor modal: system admins may only modify the
+     approver privilege. Higher privileges are read-only notices. -->
+<div class="modal-veil hidden" id="df-privs-modal" role="dialog" aria-modal="true" aria-labelledby="df-privs-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="df-privs-title">Edit Privilege</h3>
+      <button type="button" class="modal-x" id="df-privs-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <dl class="review-dl" aria-label="Staff summary" style="margin-top:0">
+        <dt>Staff</dt><dd id="dp-staff">—</dd>
+        <dt>Email</dt><dd id="dp-email">—</dd>
+        <dt>Department</dt><dd id="dp-dept">—</dd>
+      </dl>
+      <div class="flex flex-col gap-3" style="margin-top:16px">
+        <label class="check flex items-center gap-3" style="padding:10px 12px; border:1px solid var(--k-line); border-radius:12px">
+          <input type="checkbox" id="dp-approver">
+          <span class="text-[13px]" style="font-weight:600">
+            Approver privilege
+            <span class="block text-[11.5px] font-normal text-ink-3">Can receive visit applications and approve or reject them.</span>
+          </span>
+        </label>
+        <div style="padding:10px 12px; border:1px dashed var(--k-line); border-radius:12px" class="flex items-center gap-3">
+          <input type="checkbox" disabled aria-label="Higher privileges (read-only)">
+          <span class="text-[13px]" style="font-weight:600">
+            Higher privileges
+            <span class="block text-[11.5px] font-normal text-ink-3">Admin / super admin privileges are managed by a super admin.</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-lg" style="flex:1" id="dp-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="dp-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
+</body>
+</html>

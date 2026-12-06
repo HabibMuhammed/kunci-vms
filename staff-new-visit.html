@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>New Visit Application — KUNCI Staff</title>
-<link rel="stylesheet" href="tailwind.css">
-<script src="theme.js"></script>
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
 </head>
 <body>
 
@@ -71,102 +71,112 @@
       <section class="wz-stage card p-5 sm:p-6 hidden" id="stage-2" aria-labelledby="stage-2-t">
         <p class="section-t" id="stage-2-t">Step 2 of 3 · Visit details</p>
 
-        <div class="flex flex-col gap-4">
-          <!-- Dropdown #1 — type of location -->
-          <div class="field">
-            <label for="nv-loc-type">Type of location *</label>
-            <select class="select" id="nv-loc-type">
-              <option value="">Select type of location</option>
-              <option>LRA/WTP</option><option>HQ</option><option>Depot</option><option>Pump House</option><option>Agency</option>
-            </select>
-            <p class="field-err">Select a type of location</p>
-          </div>
+        <!-- Dropdown #1 — type of location -->
+        <div class="field" id="f-loc-type">
+          <label for="nv-loc-type">Type of location *</label>
+          <select class="select" id="nv-loc-type">
+            <option value="">Select type of location</option>
+            <option>LRA/WTP</option><option>HQ</option><option>Depot</option><option>Pump House</option><option>Agency</option>
+          </select>
+          <p class="field-err">Select a type of location</p>
+        </div>
 
-          <!-- Dropdown #2 — dependent on #1 -->
-          <div class="field" id="f-loc-2">
-            <label for="nv-loc">Location *</label>
-            <select class="select" id="nv-loc" disabled>
-              <option value="">Select type of location first</option>
-            </select>
-            <p class="field-err">Select a location</p>
-          </div>
+        <!-- Dropdown #2 — dependent on #1 -->
+        <div class="field" id="f-loc-2">
+          <label for="nv-loc">Location *</label>
+          <select class="select" id="nv-loc" disabled>
+            <option value="">Select type of location first</option>
+          </select>
+          <p class="field-err">Select a location</p>
+        </div>
 
-          <!-- Dropdown #3 — department -->
-          <div class="field">
-            <label for="nv-dept">Department *</label>
-            <select class="select" id="nv-dept">
-              <option value="">Select department</option>
-              <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
-            </select>
-            <p class="field-err">Select a department</p>
-          </div>
+        <!-- Dropdown #3 — department -->
+        <div class="field">
+          <label for="nv-dept">Department *</label>
+          <select class="select" id="nv-dept">
+            <option value="">Select department</option>
+            <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
+          </select>
+          <p class="field-err">Select a department</p>
+        </div>
 
-          <!-- Dropdown #4 — dependent on #3 -->
-          <div class="field" id="f-host">
-            <label for="nv-host">Host (staff to visit) *</label>
-            <select class="select" id="nv-host" disabled>
-              <option value="">Select department first</option>
-            </select>
-            <p class="field-err">Select a host</p>
+        <!-- Dropdown #4 — dependent on #3; searchable so the host
+             can be found by typing a name -->
+        <div class="field" id="f-host">
+          <label for="nv-host">Host (staff to visit) *</label>
+          <div class="combo" id="nv-host-combo">
+            <input class="input" id="nv-host" type="text" autocomplete="off"
+                   placeholder="Select department first" disabled
+                   role="combobox" aria-expanded="false" aria-controls="nv-host-list" aria-autocomplete="list">
+            <button type="button" class="combo-toggle" id="nv-host-toggle" aria-label="Browse hosts" tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <ul class="combo-list hidden" id="nv-host-list" role="listbox" aria-label="Hosts"></ul>
           </div>
+          <p class="field-err">Select a host</p>
+        </div>
 
-          <!-- FROM - TO DATE -->
-          <div class="grid-form">
-            <div class="field"><label for="nv-date-from">From date *</label><input class="input" id="nv-date-from" type="date"></div>
-            <div class="field"><label for="nv-date-to">To date *</label><input class="input" id="nv-date-to" type="date"></div>
-          </div>
+        <!-- FROM - TO DATE -->
+        <div class="grid-form">
+          <div class="field"><label for="nv-date-from">From date *</label><input class="input" id="nv-date-from" type="date"><p class="field-err">Select a from date</p></div>
+          <div class="field"><label for="nv-date-to">To date *</label><input class="input" id="nv-date-to" type="date"><p class="field-err">Select a to date</p></div>
+        </div>
 
-          <!-- FROM - TO TIME -->
-          <div class="grid-form">
-            <div class="field"><label for="nv-time-from">From time *</label><input class="input" id="nv-time-from" type="time"></div>
-            <div class="field"><label for="nv-time-to">To time *</label><input class="input" id="nv-time-to" type="time"></div>
-          </div>
+        <!-- FROM - TO TIME -->
+        <div class="grid-form">
+          <div class="field"><label for="nv-time-from">From time *</label><input class="input" id="nv-time-from" type="time"><p class="field-err">Select a from time</p></div>
+          <div class="field"><label for="nv-time-to">To time *</label><input class="input" id="nv-time-to" type="time"><p class="field-err">Select a to time</p></div>
+        </div>
 
-          <!-- Dropdown #5 — purpose -->
-          <div class="field">
-            <label for="nv-purpose">Purpose of visit *</label>
-            <select class="select" id="nv-purpose">
-              <option value="">Select purpose</option>
-              <option>Meeting</option><option>Pickup / drop-off document</option><option>Construction</option>
-              <option>Site visit</option><option>Field trip</option><option value="other">Other (please specify)</option>
-            </select>
-            <p class="field-err">Select a purpose</p>
-          </div>
-          <div class="field hidden" id="f-purpose-other">
-            <label for="nv-purpose-other">Specify purpose *</label>
-            <input class="input" id="nv-purpose-other" type="text" placeholder="Describe your purpose">
-            <p class="field-err">Please specify your purpose</p>
-          </div>
+        <!-- Dropdown #5 — purpose -->
+        <div class="field">
+          <label for="nv-purpose">Purpose of visit *</label>
+          <select class="select" id="nv-purpose">
+            <option value="">Select purpose</option>
+            <option>Meeting</option><option>Site visit</option><option>Inspection</option><option>Maintenance</option><option>Delivery</option><option>Document drop-off</option><option value="other">Other</option>
+          </select>
+          <p class="field-err">Select a purpose</p>
+        </div>
 
-          <!-- Photo -->
-          <div class="field">
-            <label>Visitor photo *</label>
-            <div class="flex flex-wrap gap-3">
-              <button type="button" class="btn" id="btn-photo-take">
-                <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
-                Take photo
-              </button>
-            </div>
-            <p class="field-hint">Photo captured/uploaded in the real app — mock only.</p>
-            <p class="field-err">A visitor photo is required</p>
-          </div>
+        <!-- free-text reveal for "Other" purpose -->
+        <div class="field hidden" id="f-purpose-other">
+          <label for="nv-purpose-other">Specify purpose *</label>
+          <input class="input" id="nv-purpose-other" type="text" placeholder="e.g. Audit">
+          <p class="field-err">Specify the purpose</p>
+        </div>
 
-          <!-- Dropdown #6 — visitor type: selecting a concrete type reveals a
-               mandatory "name of type" field below (e.g. school name) -->
-          <div class="field">
-            <label for="nv-type">Type of visitor *</label>
-            <select class="select" id="nv-type">
-              <option value="">Select type of visitor</option>
-              <option>School / University</option><option>Contractor</option><option>Government</option>
-              <option>SAJ / Group</option><option value="other">Other (please specify)</option>
-            </select>
-            <p class="field-err">Select a type of visitor</p>
+        <!-- Dropdown #6 — type of visitor -->
+        <div class="field">
+          <label for="nv-type">Type of visitor *</label>
+          <select class="select" id="nv-type">
+            <option value="">Select type of visitor</option>
+            <option>School / University</option><option>Contractor</option><option>Government</option><option>SAJ / Group</option><option value="other">Other</option>
+          </select>
+          <p class="field-err">Select a type of visitor</p>
+        </div>
+
+        <!-- name of type, revealed by #6 -->
+        <div class="field hidden" id="f-type-specify">
+          <label for="nv-type-specify">Name of <span id="nv-type-specify-what">type</span> *</label>
+          <input class="input" id="nv-type-specify" type="text" placeholder="e.g. company / school name">
+          <p class="field-err">Specify the name</p>
+        </div>
+
+        <!-- visitor photo -->
+        <div class="field">
+          <label>Visitor photo *</label>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="btn" id="btn-photo-take">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+              Take photo
+            </button>
+            <button type="button" class="btn" id="btn-photo-upload">
+              <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8 5-5-5-5"/><path d="M12 21V3"/></svg></span>
+              Upload
+            </button>
           </div>
-          <div class="field hidden" id="f-type-specify">
-            <label for="nv-type-specify">Name of <span id="nv-type-specify-what">type</span> *</label>
-            <input class="input" id="nv-type-specify" type="text" placeholder="e.g. SMK Taman Universiti">
-            <p class="field-err">This field is required</p>
-          </div>
+          <p class="field-hint">Photo captured/uploaded in the real app — mock only.</p>
+          <p class="field-err">A visitor photo is required</p>
         </div>
 
         <div class="wz-nav">
@@ -196,17 +206,22 @@
 
         <div class="flex flex-col gap-4">
           <label class="check" id="f-ack-dnd">
-            <input type="checkbox" id="ack-dnd">
-            <span>I have read and agree to comply with the Do &amp; Don'ts Policy. Read the policy
-              <button type="button" class="link" data-policy="dnd">here</button>.</span>
+            <input type="checkbox" id="ack-dnd" disabled>
+            <span>I have read and agree to comply with the Do &amp; Don'ts Policy.</span>
+            <button type="button" class="read-policy-link" data-policy="dnd">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Read the policy
+            </button>
           </label>
           <label class="check" id="f-ack-pdpa">
-            <input type="checkbox" id="ack-pdpa">
-            <span>I have read and consent to the collection and processing of my personal data in accordance with the PDPA Policy. Read the policy
-              <button type="button" class="link" data-policy="pdpa">here</button>.</span>
+            <input type="checkbox" id="ack-pdpa" disabled>
+            <span>I have read and consent to the collection and processing of my personal data in accordance with the PDPA Policy.</span>
+            <button type="button" class="read-policy-link" data-policy="pdpa">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Read the policy
+            </button>
           </label>
         </div>
-
         <div class="wz-nav">
           <button type="button" class="btn" id="btn-back-3">
             <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
@@ -238,7 +253,7 @@
   <div class="modal" style="text-align:center">
     <div class="modal-b" style="padding-top:28px">
       <div style="display:flex; justify-content:center; margin-bottom:14px" aria-hidden="true">
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--k-gold-deep)">
+        <svg class="tick-success" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <path d="m8.5 12.2 2.4 2.4 4.6-5.2"/>
         </svg>
@@ -260,7 +275,7 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="shell.js"></script>
-<script src="script.js"></script>
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
 </body>
 </html>

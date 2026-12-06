@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 42" role="img" aria-label="KUNCI">
+  <!-- KUNCI wordmark (Dark Mode / Reversed) — Pure White uppercase letterforms with Soft Rose Pink open-shackle arc over the U.
+       Letters are outlined paths (no font dependency). -->
+  <g fill="#FFFFFF">
+    <!-- K -->
+    <path d="M4.8 16h5.2v9.2L18 16h6l-9.2 9.8 9.8 11h-6l-7.2-8.4-1.4 1.4v7H4.8V16z"/>
+    <!-- U -->
+    <path d="M27.1 16h5.2v12.6a4.4 4.4 0 0 0 8.8 0V16h5.2v12.6c0 5-4.3 8.4-9.6 8.4s-9.6-3.4-9.6-8.4V16z"/>
+    <!-- N -->
+    <path d="M51 16h4.5l10 13.6V16h5.2v20.8h-4.5l-10-13.6v13.6H51V16z"/>
+    <!-- C -->
+    <path d="M94.2 21.8l-4.9 1.6c-.8-2-2.3-3-4.3-3-3.4 0-5.4 2.5-5.4 6s2 6 5.4 6c2 0 3.6-1 4.4-3.1l4.9 1.6c-1.5 3.9-4.9 6.3-9.3 6.3-6.5 0-10.7-4.5-10.7-10.8s4.2-10.8 10.7-10.8c4.4 0 7.7 2.3 9.2 6.2z"/>
+    <!-- I -->
+    <path d="M97.8 16h5.2v20.8h-5.2V16z"/>
+  </g>
+  <!-- Soft Rose Pink open-shackle arc over the U -->
+  <path d="M30 16v-3.8a6.7 6.7 0 0 1 13.4 0" fill="none" stroke="#FF8FAB" stroke-width="3" stroke-linecap="butt"/>
+</svg>

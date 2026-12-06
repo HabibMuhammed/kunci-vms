@@ -36,6 +36,7 @@
 .w-\[420px\] { width: 420px; }
 .h-\[420px\] { height: 420px; }
 .h-px { height: 1px; }
+.p-3 { padding: .75rem; }
 .p-4 { padding: 1rem; }
 .p-5 { padding: 1.25rem; }
 .p-6 { padding: 1.5rem; }
@@ -101,6 +102,9 @@
 
 /* ============ Design tokens ============ */
 :root {
+  /* native form controls (date/time pickers, select arrow) render
+     light; dark mode overrides this below */
+  color-scheme: light;
   /* Brand (matches web/css/kunci.css) — Core Color Palette:
      Soft Rose Pink #FF8FAB · Deep Charcoal #1E293B ·
      Pure White #FFFFFF · Soft Slate #94A3B8 */
@@ -141,6 +145,9 @@
    High-contrast dark: distinctly lighter surfaces on a deep canvas,
    bright text, and visible borders so the mode change is obvious. */
 [data-theme="dark"] {
+  /* native form controls (date/time pickers, select arrow) render
+     dark so their icons stay visible on dark fields */
+  color-scheme: dark;
   --k-ink:     #F8FAFC;   /* near-white primary text */
   --k-ink-2:   #E2E8F0;
   --k-ink-3:   #AAB4C4;
@@ -324,15 +331,31 @@ body {
   transform: scale(1.08); box-shadow: 0 0 0 4px rgba(255,143,171,.22);
 }
 .st-step.current .st-label { color: var(--k-ink); font-weight: 700; }
-.st-step.done .st-dot { background: var(--k-ink); color: #fff; border-color: var(--k-ink); }
+.st-step.done .st-dot { background: var(--k-green); color: #fff; border-color: var(--k-green); }
 .st-step.done .st-label { color: var(--k-ink-2); }
+
+/* ============ Success tick (modals) — green + draw-in animation ============
+   Shared by every success modal (check-in, approve, resolve, submit).
+   The circle scales in and the tick draws itself via stroke-dashoffset,
+   working in both themes (green var adapts). */
+.tick-success { color: var(--k-green); }
+.tick-success circle { animation: tick-pop .32s var(--ease-spring) both; }
+.tick-success path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tick-draw .38s var(--ease-out) .12s both; }
+@keyframes tick-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes tick-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tick-success circle, .tick-success path { animation: none; }
+}
+/* stepper ✓ pops in when a step completes */
+.st-step.done .st-dot { animation: tick-pop .3s var(--ease-spring) both; }
+@media (prefers-reduced-motion: reduce) { .st-step.done .st-dot { animation: none; } }
 
 .st-link {
   flex: 1; height: 2px; margin-top: 16px;
   background: var(--k-line); border-radius: 2px; position: relative; overflow: hidden;
 }
 .st-link::after {
-  content: ""; position: absolute; inset: 0; background: var(--k-gold);
+  content: ""; position: absolute; inset: 0; background: var(--k-green);
   transform: scaleX(0); transform-origin: left;
   transition: transform var(--dur-3) var(--ease-out);
 }
@@ -346,6 +369,60 @@ body {
 
 /* wizard stage animation — slide toward the direction of travel */
 .wz-stage { animation: stage-in 280ms var(--ease-spring) both; }
+
+/* ---- wizard step-loading buffer: skeleton of the next layout ----
+   Instead of a spinner, the incoming step renders as a shimmering
+   skeleton that mirrors its own layout (detail rows / form grid /
+   action row) and fills the card height — the wait reads as the whole
+   next page loading. ~600ms mock buffer. */
+.wz-skeleton {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; gap: 18px;
+  padding: 22px 24px; border-radius: 14px;
+  background: var(--k-card); overflow: hidden;
+  animation: sk-fade .18s ease-out both;
+}
+.wz-skeleton [data-sk] {
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--k-slate-bg) 40%, var(--k-card) 50%, var(--k-slate-bg) 60%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.2s linear infinite;
+}
+/* review-style step: dt/dd rows with label + value bars, sized so the
+   block fills the card like the real dl */
+.wz-skeleton .sk-row { display: flex; gap: 14px; align-items: center; padding: 6px 0; }
+.wz-skeleton .sk-lbl { flex: 0 0 118px; height: 13px; }
+.wz-skeleton .sk-val { flex: 1; height: 15px; }
+.wz-skeleton .sk-lbl-lg { width: 100%; height: 14px; }
+.wz-skeleton .sk-photo { width: 132px; height: 132px; border-radius: 16px; margin: 10px auto; }
+/* form-style step: two-column field grid */
+.wz-skeleton .sk-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.wz-skeleton .sk-field { display: flex; flex-direction: column; gap: 9px; }
+.wz-skeleton .sk-lab { height: 12px; width: 45%; }
+.wz-skeleton .sk-in { height: 46px; }
+.wz-skeleton .sk-in-tall { height: 96px; }
+.wz-skeleton .sk-full { grid-column: 1 / -1; }
+/* shared action row at the bottom; margin-top:auto stretches the
+   skeleton content to the card's full height */
+.wz-skeleton .sk-actions { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--k-line-soft); display: flex; justify-content: space-between; gap: 12px; }
+.wz-skeleton .sk-btn { flex: 0 0 140px; height: 46px; border-radius: 12px; }
+.wz-skeleton .sk-btn.primary { background: linear-gradient(100deg, rgba(255,143,171,.55) 40%, rgba(255,143,171,.85) 50%, rgba(255,143,171,.55) 60%); background-size: 200% 100%; animation: sk-shimmer 1.2s linear infinite; }
+/* when the real step is shorter than the viewport, the skeleton still
+   needs height: give the review list extra row spacing and the form
+   grid a tall trailing block so the card keeps its natural size */
+.wz-skeleton .sk-rows { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.wz-skeleton .sk-rows .sk-row { flex: 1; min-height: 34px; align-items: center; }
+@media (max-width: 640px) {
+  .wz-skeleton .sk-fields { grid-template-columns: 1fr; }
+  .wz-skeleton .sk-lbl { flex-basis: 84px; }
+  .wz-skeleton .sk-actions { flex-wrap: wrap; }
+  .wz-skeleton .sk-btn { flex: 1 1 40%; }
+}
+[data-theme="dark"] .wz-skeleton { background: var(--k-card); }
+@media (prefers-reduced-motion: reduce) {
+  .wz-skeleton [data-sk], .wz-skeleton .sk-btn.primary { animation: none; }
+  .wz-skeleton { animation: none; }
+}
 @keyframes stage-in { from { opacity: 0; transform: translateX(18px); } }
 .wz-stage.back { animation-name: stage-in-back; }
 @keyframes stage-in-back { from { opacity: 0; transform: translateX(-18px); } }
@@ -424,6 +501,25 @@ body {
   color: var(--k-slate);
 }
 [data-theme="dark"] .visitor-photo { background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.5); }
+/* clickable photo (guard check-in): hover affordance + zoom badge */
+button.visitor-photo {
+  position: relative; cursor: pointer;
+  border-style: solid; border-color: var(--k-line);
+  transition: transform var(--dur-1) var(--ease-spring), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+button.visitor-photo:hover {
+  transform: translateY(-2px); border-color: var(--k-gold); color: var(--k-gold-deep); box-shadow: var(--sh-2);
+}
+[data-theme="dark"] button.visitor-photo:hover { color: var(--k-gold); border-color: var(--k-gold); }
+button.visitor-photo:focus-visible { outline: 2px solid var(--k-gold); outline-offset: 2px; }
+.visitor-photo-zoom {
+  position: absolute; right: 8px; bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--k-card); border: 1px solid var(--k-line); color: var(--k-ink-3);
+  box-shadow: var(--sh-1); pointer-events: none;
+}
+button.visitor-photo:hover .visitor-photo-zoom { color: var(--k-gold-deep); border-color: var(--k-gold); }
 
 /* ---- visits list sort bar (guard) ---- */
 .sort-btn { background: var(--k-card); border-color: var(--k-line); color: var(--k-ink-2); }
@@ -485,6 +581,52 @@ body {
 }
 [data-theme="dark"] .nav-role-tag { color: #2B0F1A; }
 .s-link span { flex: 1; }
+
+/* "Read the policy" action link in the acknowledgements — styled like
+   the nav role tags (pink pill) so users can't miss it; the checkbox
+   unlocks only after the policy is read to the bottom and agreed */
+.read-policy-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 700 11px/1 'Inter', sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--k-gold-deep); background: var(--k-gold);
+  border: 0; border-radius: 999px; padding: 7px 12px;
+  cursor: pointer; margin-top: 6px; align-self: flex-start;
+  box-shadow: 0 0 0 0 rgba(255,143,171,.45);
+  animation: policy-pulse 2.2s ease-out infinite;
+  transition: transform var(--dur-1) var(--ease-spring), box-shadow var(--dur-1) var(--ease-out);
+}
+.read-policy-link:hover { transform: translateY(-1px); }
+.read-policy-link:focus-visible { outline: 2px solid var(--k-gold); outline-offset: 2px; }
+[data-theme="dark"] .read-policy-link { color: #2B0F1A; }
+@keyframes policy-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,143,171,.5); }
+  70% { box-shadow: 0 0 0 8px rgba(255,143,171,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,143,171,0); }
+}
+@media (prefers-reduced-motion: reduce) { .read-policy-link { animation: none; } }
+/* agreed state: the pill turns quiet and the checkbox is enabled */
+.read-policy-link.agreed {
+  background: var(--k-green); color: #fff; animation: none; cursor: default;
+}
+
+/* "admin" tag on the System Admin nav items — slate-blue to separate
+   system admin from the rose approver tag, with a leading shield
+   glyph (inline svg) sized to the tag text */
+.nav-role-tag-admin {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--k-blue-deep); background: var(--k-blue-bg);
+}
+.nav-role-tag-admin svg { display: block; opacity: .9; }
+[data-theme="dark"] .nav-role-tag-admin { color: #9CC8E8; }
+
+/* "super admin" tag on the Super Admin nav items — amber for the
+   highest tier, same shield glyph */
+.nav-role-tag-superadmin {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--k-amber); background: var(--k-amber-bg);
+}
+.nav-role-tag-superadmin svg { display: block; opacity: .9; }
+[data-theme="dark"] .nav-role-tag-superadmin { color: var(--k-amber); }
 
 /* expanded photo view inside the photo modal */
 .photo-view {
@@ -565,8 +707,90 @@ body {
 .btn-lg { min-height: 52px; padding: 0 26px; font-size: 15px; border-radius: 14px; }
 .btn-sm { min-height: 36px; padding: 0 14px; font-size: 12.5px; border-radius: 10px; }
 .btn-block { width: 100%; }
+/* inline spinner shown in busy buttons (sign-in etc.) */
+.btn .spin {
+  display: inline-flex; width: 16px; height: 16px; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: k-spin .7s linear infinite;
+}
+.btn .btn-ic + .spin { margin-left: 0; }
+@keyframes k-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn .spin { animation-duration: 1.6s; } }
+
+/* ============ Searchable combobox (host picker etc.) ============ */
+.combo { position: relative; }
+.combo .input { padding-right: 40px; }
+.combo-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--k-ink-3); cursor: pointer;
+}
+.combo-toggle:hover { color: var(--k-ink); background: var(--k-slate-bg); }
+.combo.open .combo-toggle svg { transform: rotate(180deg); }
+.combo-toggle svg { transition: transform var(--dur-1) var(--ease-out); }
+.combo-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+  max-height: 240px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--k-card); border: 1px solid var(--k-line); border-radius: 12px;
+  box-shadow: var(--sh-3);
+}
+.combo-list li {
+  padding: 10px 12px; border-radius: 8px; font-size: 13px; color: var(--k-ink);
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.combo-list li:hover, .combo-list li.active { background: var(--k-slate-bg); }
+.combo-list li[aria-selected="true"] { font-weight: 700; }
+.combo-list .combo-empty { padding: 12px; font-size: 12.5px; color: var(--k-ink-3); cursor: default; }
+.combo-list .combo-empty:hover { background: transparent; }
+[data-theme="dark"] .combo-list { background: var(--k-card); border-color: rgba(255,255,255,.14); }
+
+/* ============ Skeleton loading (nav transitions) ============
+   Clicking a sidebar link swaps the page content for a full-page
+   skeleton that mirrors the destination layout (heading, filter card,
+   content rows) and fills the body height while the next page loads.
+   ~800ms mock buffer so the effect is visible in the mockup. */
+.skeleton {
+  flex: 1 1 auto; min-height: 60vh;
+  display: flex; flex-direction: column; gap: 16px; padding: 24px clamp(16px, 4vw, 32px) 40px;
+  background: var(--k-canvas);
+  border-radius: 0; overflow: hidden;
+  animation: sk-fade .18s ease-out both;
+}
+.skeleton [data-sk] {
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--k-slate-bg) 40%, var(--k-card) 50%, var(--k-slate-bg) 60%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.2s linear infinite;
+}
+/* page heading block */
+.skeleton .sk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 6px; }
+.skeleton .sk-title { height: 28px; width: 34%; }
+.skeleton .sk-sub   { height: 14px; width: 52%; margin-top: 8px; }
+.skeleton .sk-cta   { height: 44px; width: 150px; border-radius: 12px; flex: none; }
+/* filter card */
+.skeleton .sk-filter { height: 96px; border-radius: 14px; margin-top: 6px; }
+/* content rows fill the remaining height */
+.skeleton .sk-rows { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.skeleton .sk-row   { flex: 1; min-height: 56px; border-radius: 14px; }
+@keyframes sk-shimmer { to { background-position: -200% 0; } }
+@keyframes sk-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton [data-sk] { animation: none; }
+  .skeleton { animation: none; }
+}
 .btn-primary { background: var(--k-gold); color: #3D1420; border-color: rgba(185,74,99,.5); }
 .btn-primary:hover { background: #FFA5BC; }
+/* semantic action buttons: approve green / reject red — instantly
+   identifiable next to the neutral View details */
+.btn-approve { background: var(--k-green); color: #fff; border-color: rgba(21,128,61,.4); }
+.btn-approve:hover { background: #16a34a; }
+.btn-reject { background: var(--k-red); color: #fff; border-color: rgba(194,65,12,.4); }
+.btn-reject:hover { background: #d1541e; }
+[data-theme="dark"] .btn-approve { background: var(--k-green); color: #062511; border-color: rgba(74,222,128,.35); }
+[data-theme="dark"] .btn-approve:hover { background: #22c55e; }
+[data-theme="dark"] .btn-reject { background: var(--k-red); color: #FFF4ED; border-color: rgba(248,113,113,.35); }
+[data-theme="dark"] .btn-reject:hover { background: #ef4444; }
 .btn-dark { background: var(--k-ink); color: #F4F6FA; border-color: transparent; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--k-ink-2); }
 .btn-ghost:hover { background: var(--k-slate-bg); box-shadow: none; }
@@ -590,6 +814,13 @@ body {
   transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+/* keep the native select popup within the field: Chrome sizes the
+   expanded option list from the option text; constraining width +
+   text-rendering keeps long options from widening the dropdown past
+   the viewport on phones */
+.select, .select option { max-width: 100%; }
+.select option { font: 400 16px/1.4 'Inter', sans-serif; white-space: normal; word-break: break-word; }
+@media (min-width: 431px) { .select option { font-size: 14px; } }
 textarea.input { min-height: 96px; resize: vertical; }
 /* phones: 16px inputs stop iOS Safari from auto-zooming on focus */
 @media (min-width: 431px) {
@@ -830,6 +1061,21 @@ table.tbl tr:last-child td { border-bottom: 0; }
 table.tbl tr:hover td { background: #FFF9FA; }
 .t-ref { font-weight: 700; font-size: 12.5px; color: var(--k-ink-2); }
 .t-meta { font-size: 12px; color: var(--k-ink-3); }
+/* action cells with multiple buttons: the row never wraps during table
+   width calculation, so the column reserves the buttons' full width;
+   when the table is genuinely too tight, .tbl-scroll scrolls instead
+   of clipping the buttons */
+.t-act-row { display: flex; flex-wrap: nowrap; gap: 8px; }
+.t-act-row .btn { flex-shrink: 0; }
+
+/* ============ Chronology timeline (visit detail modal) ============
+   Reuses the guard pages' .chrono timeline markup; this wrapper only
+   separates it from the details list above with a heading + divider. */
+.chrono-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--k-line); }
+.chrono-h { font: 700 10.5px 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--k-ink-3); margin-bottom: 12px; }
+/* the ticket table's natural width fits its content; if the viewport is
+   narrower, .tbl-scroll scrolls rather than clipping the last column */
+table.tbl.tbl-wide { min-width: 760px; }
 
 /* stacked-card fallback under 640px — each row becomes a labelled card */
 @media (max-width: 639.5px) {
@@ -840,7 +1086,10 @@ table.tbl tr:hover td { background: #FFF9FA; }
   table.tbl tr { border-bottom: 1px solid var(--k-line); padding: 12px 16px; }
   table.tbl tr:last-child { border-bottom: 0; }
   table.tbl td { border: 0; padding: 3px 0; }
+  /* stacked cards: the action row may wrap to a second line for
+     touch-friendly 44px targets */
   table.tbl td.t-act { padding-top: 8px; }
+  table.tbl .t-act-row { flex-wrap: wrap; }
   table.tbl td[data-col]::before {
     content: attr(data-col) ": ";
     font: 700 10px 'Inter',sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--k-slate);
@@ -865,6 +1114,10 @@ table.tbl tr:hover td { background: #FFF9FA; }
 .visit-row .v-ref { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--k-slate); }
 .visit-row .v-site { font-weight: 700; font-size: 14.5px; }
 .visit-row .v-meta { font-size: 12px; color: var(--k-ink-3); }
+/* visitor + vehicle photo thumbs travel together as one horizontal
+   group — also on phones, so the text block sits beside them with no
+   dead space under the thumbs */
+.photo-group { display: flex; gap: 8px; flex: none; }
 
 /* phones: stack the row vertically — text block full-width under the
    photo, badge on its own line, action buttons full-width in a row.
@@ -882,10 +1135,39 @@ table.tbl tr:hover td { background: #FFF9FA; }
   .visit-row .btn + .btn { margin-left: 0; }
   .visit-row .btn.btn-sm { min-height: 40px; }
 
-  /* approvals bulk bar: count above, buttons wrap full-width */
-  #bulk-bar .flex { flex-direction: column; align-items: stretch; gap: 10px; }
-  #bulk-bar .flex > .flex { flex-direction: row; flex-wrap: wrap; gap: 8px; }
-  #bulk-bar .btn { flex: 1 1 40%; }
+  /* guard rows (with the photo pair): photos left, visit text right —
+     one horizontal band at the top, no dead space under the thumbs;
+     badge + buttons keep their stacked layout below */
+  .visit-row:has(.photo-group) {
+    display: grid; grid-template-columns: auto 1fr;
+    grid-template-areas: "photos text" "badge badge" "btn btn";
+    column-gap: 12px; row-gap: 10px;
+  }
+  .visit-row .photo-group { grid-area: photos; align-self: start; }
+  .visit-row:has(.photo-group) .flex-1 { grid-area: text; }
+  .visit-row:has(.photo-group) > .badge { grid-area: badge; justify-self: start; align-self: auto; }
+  .visit-row:has(.photo-group) .btn { grid-area: btn; width: 100%; }
+
+  /* approvals rows: checkbox + photo + text share the top band; the
+     three row actions form one tidy equal-width row below */
+  .visit-row:has(> .check) { grid-template-areas: "photos text" "check text" "btn btn"; }
+  .visit-row:has(> .check) > .check { grid-area: check; align-self: center; padding: 0 0 0 2px; }
+  /* row action buttons sit side by side, equal widths */
+  .row-actions { grid-area: btn; display: flex; flex-wrap: wrap; gap: 8px; }
+  .row-actions .btn { flex: 1 1 30%; width: auto; margin: 0; }
+
+  /* approvals bulk bar (mobile): everything lives INSIDE the card
+     (the .p-3 padding defines the safe area) — a header line (count
+     left, select all / clear right), then the two bulk actions side
+     by side, approve primary. No element touches the card border. */
+  #bulk-bar > .flex { flex-direction: column; align-items: stretch; gap: 10px; }
+  #bulk-bar .bulk-count-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+  #bulk-bar .bulk-count-row > span { white-space: nowrap; }
+  #bulk-bar .bulk-count-row .btn { flex: 0 0 auto; width: auto; min-height: 36px; padding: 0 12px; font-size: 12px; margin: 0; }
+  #bulk-bar .bulk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #bulk-bar .bulk-actions .btn { width: 100%; justify-content: center; margin: 0; }
+  #bulk-bar .btn { min-height: 42px; }
+  #bulk-bar .btn.btn-sm { min-height: 42px; }
 
   /* page-head: title + action stack on phones */
   .page-head { flex-direction: column; align-items: stretch; }
@@ -902,6 +1184,87 @@ table.tbl tr:hover td { background: #FFF9FA; }
 
 /* mock QR pass */
 .qr-box { width: 120px; height: 120px; padding: 10px; border-radius: 12px; background: #fff; border: 1px solid var(--k-line); }
+
+/* ============ Scroll-to-agree policy modal ============
+   The policy text scrolls in a capped-height area; the Agree button
+   (rendered by script.js) stays disabled until the reader reaches the
+   bottom, so consent is given only after reading the full policy. */
+.policy-scroll {
+  max-height: 46vh; overflow-y: auto;
+  padding: 14px 16px; border: 1px solid var(--k-line); border-radius: 12px;
+  background: var(--k-slate-bg);
+}
+.policy-scroll h4, .policy-scroll p { font-size: 13px; line-height: 1.65; }
+.policy-scroll ul { padding-left: 18px; }
+.policy-scroll-hint {
+  position: sticky; bottom: 0; margin: 10px 0 0;
+  padding: 8px 10px; border-radius: 8px; text-align: center;
+  font-size: 11.5px; font-weight: 600; color: var(--k-ink-3);
+  background: var(--k-card); border: 1px dashed var(--k-line);
+}
+
+/* ============ Full-screen QR pass ============
+   The guard scans the visitor's phone at the post, so the QR fills
+   the screen: the code takes up to ~82% of the smaller viewport
+   dimension, minimum 240px. Mobile renders as a designed full-screen
+   pass: brand header bar, big white code card, visit line + badge,
+   then the details below. */
+.qr-pass { text-align: center; }
+.qr-pass .qr-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 8px 0 4px;
+}
+.qr-pass .qr-big {
+  width: min(78vw, 62vh, 480px); height: min(78vw, 62vh, 480px); min-width: 240px; min-height: 240px;
+  padding: 4%; border-radius: 18px; background: #fff; border: 1px solid var(--k-line);
+  box-shadow: var(--sh-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.qr-pass .qr-big svg { width: 100%; height: 100%; }
+[data-theme="dark"] .qr-pass .qr-big { background: #fff; }
+.qr-pass .qr-line { font-size: 14px; font-weight: 600; }
+.qr-pass .qr-hint {
+  font-size: 11.5px; color: var(--k-ink-3); margin: 2px 0 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  background: var(--k-slate-bg); border: 1px solid var(--k-line-soft);
+}
+.qr-pass .qr-ref-line {
+  font: 700 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--k-slate); margin-bottom: 4px;
+}
+.qr-pass .qr-details { margin-top: 16px; text-align: left; }
+
+/* mobile: full-screen designed pass — sticky brand header, generous
+   spacing, the code card floats on the canvas */
+@media (max-width: 639.5px) {
+  #qr-modal .modal {
+    position: fixed; inset: 0; max-width: none; width: 100%; height: 100dvh;
+    margin: 0; border-radius: 0; display: flex; flex-direction: column;
+    overflow-y: auto; background: var(--k-canvas);
+    box-shadow: none; border: 0;
+  }
+  #qr-modal .modal-h {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--k-ink); color: #F8FAFC;
+    padding: 14px 18px; margin: 0; border: 0; border-radius: 0;
+  }
+  #qr-modal .modal-h h3 { color: #F8FAFC; font-size: 15px; margin: 0; }
+  #qr-modal .modal-h .modal-x { color: #F8FAFC; background: rgba(255,255,255,.08); }
+  #qr-modal .modal-h .modal-x:hover { background: rgba(255,255,255,.16); color: #fff; }
+  #qr-modal .modal-b { flex: 1; padding: 22px 20px 32px; }
+  .qr-pass .qr-stage { padding: 6px 0 6px; gap: 14px; }
+  .qr-pass .qr-big {
+    width: min(86vw, 56vh); height: min(86vw, 56vh);
+    border-radius: 22px; padding: 5%;
+    box-shadow: 0 8px 28px rgba(30,41,59,.14), 0 2px 6px rgba(30,41,59,.08);
+  }
+  .qr-pass .qr-line { font-size: 13.5px; line-height: 1.5; padding: 0 6px; }
+  .qr-pass .qr-details {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--k-line);
+  }
+}
 
 /* ============ Modal (policy pages) ============ */
 .modal-veil {
@@ -964,30 +1327,48 @@ table.tbl tr:hover td { background: #FFF9FA; }
 .float-y { animation: float-y 5s ease-in-out infinite; }
 @keyframes fade { from { opacity: 0; } }
 
-/* ---- hero padlock unlock (login brand panel, web/desktop only) ----
-   script.js adds .padlock-open to #padlock-hero once sign-in is
+/* ---- hero padlock unlock (login) ----
+   script.js adds .padlock-open to .padlock-hero once sign-in is
    verified; the shackle hinges open from its right end, the body
    settles down slightly, and the whole mark brightens while the
-   toast confirms and the redirect fires. .padlock-unlocking (also
-   added by script.js) pauses the idle float so the transforms
-   don't fight on the same element. */
-@media (min-width: 1024px) {
-  #padlock-hero .padlock-shackle {
-    transform-origin: 70px 96px; /* hinge at the shackle's left foot */
-    transition: transform 700ms var(--ease-spring);
+   redirect fires. .padlock-unlocking (also added by script.js) pauses
+   the idle float so the transforms don't fight on the same element.
+   Works on desktop (large hero in the brand panel) and mobile
+   (compact hero above the login card). */
+.padlock-hero .padlock-shackle {
+  transform-origin: 70px 96px; /* hinge at the shackle's left foot */
+  transition: transform 700ms var(--ease-spring);
+}
+.padlock-hero.padlock-open .padlock-shackle { transform: rotate(-58deg); }
+.padlock-hero .padlock-body rect {
+  transform-origin: 100px 135px;
+  transition: transform 700ms var(--ease-spring);
+}
+.padlock-hero.padlock-open .padlock-body rect { transform: translateY(6px) rotate(-3deg); }
+.padlock-hero { transition: opacity 700ms var(--ease-out); }
+.padlock-hero.padlock-open { opacity: .8; }
+.padlock-hero.padlock-unlocking { animation-play-state: paused; }
+
+/* mobile login padlock: compact hero centered above the card; the
+   desktop brand-panel padlock keeps its large decorative layout */
+.padlock-mobile { display: none; }
+@media (max-width: 1023.5px) {
+  .padlock-mobile {
+    display: flex; justify-content: center; align-items: center;
+    margin-bottom: 18px; position: relative;
   }
-  #padlock-hero.padlock-open .padlock-shackle { transform: rotate(-58deg); }
-  #padlock-hero .padlock-body rect {
-    transform-origin: 100px 135px;
-    transition: transform 700ms var(--ease-spring);
+  .padlock-mobile::before {
+    content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,143,171,.22), transparent 68%);
+    pointer-events: none;
   }
-  #padlock-hero.padlock-open .padlock-body rect { transform: translateY(6px) rotate(-3deg); }
-  #padlock-hero { transition: opacity 700ms var(--ease-out); }
-  #padlock-hero.padlock-open { opacity: .8; }
-  #padlock-hero.padlock-unlocking { animation-play-state: paused; }
+}
+[data-theme="dark"] .padlock-mobile::before {
+  background: radial-gradient(circle, rgba(255,143,171,.14), transparent 68%);
 }
 @media (prefers-reduced-motion: reduce) {
-  #padlock-hero .padlock-shackle, #padlock-hero .padlock-body rect, #padlock-hero { transition-duration: .01ms !important; }
+  .padlock-hero .padlock-shackle, .padlock-hero .padlock-body rect, .padlock-hero { transition-duration: .01ms !important; }
+  .float-y { animation: none; }
 }
 .card-enter { animation: fade var(--dur-2) var(--ease-out) both; }
 

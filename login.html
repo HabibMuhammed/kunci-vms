@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Login — KUNCI · Ranhill SAJ Visitor Management</title>
-<link rel="stylesheet" href="tailwind.css">
-<script src="theme.js"></script>
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
 </head>
 <body>
 
@@ -33,7 +33,7 @@
 
     <!-- decorative padlock — closed at rest; script.js adds .padlock-open
          when sign-in is verified and the shackle swings open before redirect -->
-    <svg class="absolute -right-24 -top-24 w-[420px] h-[420px] opacity-[.55] float-y" id="padlock-hero" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <svg class="padlock-hero absolute -right-24 -top-24 w-[420px] h-[420px] opacity-[.55] float-y" id="padlock-hero" viewBox="0 0 200 200" fill="none" aria-hidden="true">
       <circle cx="100" cy="100" r="86" stroke="rgba(255,143,171,.35)" stroke-width="1.5"/>
       <path class="padlock-shackle" d="M70 96V64a30 30 0 0 1 60 0v32" stroke="#FF8FAB" stroke-width="10" stroke-linecap="round"/>
       <g class="padlock-body">
@@ -63,6 +63,19 @@
   <!-- Right column: role select → auth forms -->
   <main class="flex-1 flex items-center justify-center p-6 sm:p-10">
     <div class="w-full max-w-[420px]">
+
+      <!-- Mobile padlock hero — compact unlock mark above the card;
+           script.js animates it open on sign-in like the desktop one -->
+      <div class="padlock-mobile" aria-hidden="true">
+        <svg class="padlock-hero float-y" id="padlock-hero-mobile" viewBox="0 0 200 200" width="128" height="128" fill="none">
+          <circle cx="100" cy="100" r="86" stroke="rgba(255,143,171,.35)" stroke-width="3"/>
+          <path class="padlock-shackle" d="M70 96V64a30 30 0 0 1 60 0v32" stroke="#FF8FAB" stroke-width="11" stroke-linecap="round"/>
+          <g class="padlock-body">
+            <rect x="52" y="96" width="96" height="78" rx="14" fill="#1E293B"/>
+            <circle cx="100" cy="128" r="9" fill="#FF8FAB"/><rect x="96.5" y="128" width="7" height="20" rx="3.5" fill="#FF8FAB"/>
+          </g>
+        </svg>
+      </div>
 
       <!-- Mobile wordmark -->
       <div class="lg:hidden mb-8">
@@ -153,8 +166,9 @@
           </button>
 
           <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
-            Use your SAJ corporate account. The approver role is resolved
-            automatically from your account after sign-in. Don't have access? Contact IT helpdesk.
+            Use your SAJ corporate account. Your roles (approver, admin,
+            super admin) are resolved automatically from your account
+            after sign-in. Don't have access? Contact IT helpdesk.
           </p>
 
           <p class="text-center text-[13px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
@@ -202,6 +216,6 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="script.js"></script>
+<script src="script.js?v=26"></script>
 </body>
 </html>

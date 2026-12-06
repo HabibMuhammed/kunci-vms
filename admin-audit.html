@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     ADMIN — Audit Log. Chronological record of
+     security-relevant events (approvals, rejections, check-ins,
+     role changes). Available to both system admins and super
+     admins (super admins see it in their own nav section).
+     Search, filter by date range and action, sort by timestamp
+     (newest/oldest), clear filter, CSV export honouring the
+     current filtration.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Audit Log</h2>
+          <p class="greet-sub">Admin — chronological record of all security-relevant events.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-audit-export">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+          Export CSV
+        </button>
+      </div>
+
+      <!-- filter bar: text search + date range + action chips + sort + clear -->
+      <div class="card p-4" id="audit-filter" style="margin-bottom:16px">
+        <div class="flex flex-col gap-3">
+          <div class="field" style="margin:0">
+            <label for="af-search">Search</label>
+            <input class="input" id="af-search" type="search" placeholder="Actor, action, ref no, detail…">
+          </div>
+          <div class="grid-form">
+            <div class="field" style="margin:0">
+              <label for="af-from">From date</label>
+              <input class="input" id="af-from" type="date">
+            </div>
+            <div class="field" style="margin:0">
+              <label for="af-to">To date</label>
+              <input class="input" id="af-to" type="date">
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" style="margin-top:12px" id="af-action-bar">
+          <span class="text-[12px] text-ink-3" style="font-weight:600">Action</span>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="approved">Approved</button>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="rejected">Rejected</button>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="checkin">Checked in</button>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="checkout">Checked out</button>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="role">Role changed</button>
+          <button type="button" class="btn btn-sm sort-btn" data-audit-action="ticket">Helpdesk ticket</button>
+        </div>
+        <div class="flex items-center justify-between flex-wrap gap-3" style="margin-top:12px">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[12px] text-ink-3" style="font-weight:600">Sort</span>
+            <div class="flex gap-2" id="af-sort-bar">
+              <button type="button" class="btn btn-sm sort-btn active" data-audit-sort="newest">Newest first</button>
+              <button type="button" class="btn btn-sm sort-btn" data-audit-sort="oldest">Oldest first</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <p class="field-hint" id="af-count" style="margin:0">Showing all events</p>
+            <button type="button" class="btn btn-sm" id="af-clear">Clear filter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap card">
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead>
+              <tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Detail</th></tr>
+            </thead>
+            <tbody id="af-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
+</body>
+</html>

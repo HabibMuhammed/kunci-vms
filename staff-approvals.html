@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Approvals — KUNCI Staff</title>
-<link rel="stylesheet" href="tailwind.css">
-<script src="theme.js"></script>
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
 </head>
 <body>
 
@@ -27,67 +27,81 @@
         </div>
       </div>
 
-      <!-- bulk selection bar: shown when rows are checked -->
+      <!-- bulk selection bar: shown when rows are checked. Mobile: the
+           count + selection controls share a header line, bulk actions
+           sit below (approve primary). -->
       <div class="card p-3 hidden" id="bulk-bar" style="margin-bottom:14px; display:none">
         <div class="flex items-center justify-between flex-wrap gap-3">
-          <span class="text-[13px]" style="font-weight:600"><span id="bulk-count">0</span> selected</span>
-          <div class="flex gap-3">
-            <button type="button" class="btn btn-sm" id="bulk-select-all">Select all</button>
-            <button type="button" class="btn btn-sm" id="bulk-clear">Clear selection</button>
-            <button type="button" class="btn btn-primary btn-sm" id="bulk-approve">Approve selected</button>
-            <button type="button" class="btn btn-sm" id="bulk-reject">Reject selected</button>
+          <div class="bulk-count-row flex-1 min-w-[200px]">
+            <span class="text-[13px]" style="font-weight:600"><span id="bulk-count">0</span> selected</span>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-sm" id="bulk-select-all">Select all</button>
+              <button type="button" class="btn btn-sm" id="bulk-clear">Clear</button>
+            </div>
+          </div>
+          <div class="bulk-actions flex gap-3">
+            <button type="button" class="btn btn-approve btn-sm" id="bulk-approve">Approve selected</button>
+            <button type="button" class="btn btn-reject btn-sm" id="bulk-reject">Reject selected</button>
           </div>
         </div>
       </div>
 
       <div class="flex flex-col gap-3 stagger" id="requests-list">
+        <!-- empty state: shown when every request is handled (script.js) -->
+        <div class="card p-6 hidden" id="approvals-empty" style="text-align:center">
+          <div style="display:flex; justify-content:center; margin-bottom:12px" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--k-green)">
+              <circle cx="12" cy="12" r="10"/><path d="m8.5 12.2 2.4 2.4 4.6-5.2"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-[16px]" style="margin:0 0 6px">All caught up</h3>
+          <p class="text-[13px] text-ink-3" style="margin:0 0 16px">No more visit applications awaiting your approval.<br>Your approval history lives in <b>Visits</b>.</p>
+          <a class="btn btn-primary btn-lg" href="staff-visits.html" style="display:inline-flex">
+            <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+            Go to Visits
+          </a>
+        </div>
         <div class="visit-row" data-req="KUNCI-DEMO-010">
           <label class="check" style="flex:none; padding:0 6px">
             <input type="checkbox" class="req-check" aria-label="Select KUNCI-DEMO-010">
           </label>
-          <button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
-          </button>
+          </button></div>
           <div class="flex-1 min-w-[200px]">
             <div class="v-ref">KUNCI-DEMO-010 · Pending approval</div>
             <div class="v-site">Nurul Aina binti Hassan · SMK Taman Universiti 2</div>
             <div class="v-meta">02 Dec 2026 · 09:00 – 12:00</div>
           </div>
-          <button type="button" class="btn btn-sm" data-request-detail>View details</button>
-          <button type="button" class="btn btn-primary btn-sm" data-approve>Approve</button>
-          <button type="button" class="btn btn-sm" data-reject>Reject</button>
+          <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button><button type="button" class="btn btn-approve btn-sm" data-approve>Approve</button><button type="button" class="btn btn-reject btn-sm" data-reject>Reject</button></div>
         </div>
         <div class="visit-row" data-req="KUNCI-DEMO-011">
           <label class="check" style="flex:none; padding:0 6px">
             <input type="checkbox" class="req-check" aria-label="Select KUNCI-DEMO-011">
           </label>
-          <button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
-          </button>
+          </button></div>
           <div class="flex-1 min-w-[200px]">
             <div class="v-ref">KUNCI-DEMO-011 · Pending approval</div>
             <div class="v-site">Tan Weng Choon · ABC Construction Sdn Bhd</div>
             <div class="v-meta">03 Dec 2026 · 14:00 – 17:00</div>
           </div>
-          <button type="button" class="btn btn-sm" data-request-detail>View details</button>
-          <button type="button" class="btn btn-primary btn-sm" data-approve>Approve</button>
-          <button type="button" class="btn btn-sm" data-reject>Reject</button>
+          <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button><button type="button" class="btn btn-approve btn-sm" data-approve>Approve</button><button type="button" class="btn btn-reject btn-sm" data-reject>Reject</button></div>
         </div>
         <div class="visit-row" data-req="KUNCI-DEMO-012">
           <label class="check" style="flex:none; padding:0 6px">
             <input type="checkbox" class="req-check" aria-label="Select KUNCI-DEMO-012">
           </label>
-          <button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
-          </button>
+          </button></div>
           <div class="flex-1 min-w-[200px]">
             <div class="v-ref">KUNCI-DEMO-012 · Pending approval</div>
             <div class="v-site">Siti Rahmah binti Omar · Jabatan Kerja Raya</div>
             <div class="v-meta">04 Dec 2026 · 10:00 – 11:00</div>
           </div>
-          <button type="button" class="btn btn-sm" data-request-detail>View details</button>
-          <button type="button" class="btn btn-primary btn-sm" data-approve>Approve</button>
-          <button type="button" class="btn btn-sm" data-reject>Reject</button>
+          <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button><button type="button" class="btn btn-approve btn-sm" data-approve>Approve</button><button type="button" class="btn btn-reject btn-sm" data-reject>Reject</button></div>
         </div>
       </div>
 
@@ -125,8 +139,8 @@
         <dt>Requested</dt><dd id="rq-requested">—</dd>
       </dl>
       <div class="flex gap-3" style="margin-top:18px">
-        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="rq-approve">Approve</button>
-        <button type="button" class="btn btn-lg" style="flex:1" id="rq-reject">Reject</button>
+        <button type="button" class="btn btn-approve btn-lg" style="flex:1" id="rq-approve">Approve</button>
+        <button type="button" class="btn btn-reject btn-lg" style="flex:1" id="rq-reject">Reject</button>
       </div>
     </div>
   </div>
@@ -150,7 +164,7 @@
       </div>
       <div class="flex gap-3">
         <button type="button" class="btn btn-lg" style="flex:1" id="confirm-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="confirm-ok">Yes, approve</button>
+        <button type="button" class="btn btn-approve btn-lg" style="flex:1" id="confirm-ok">Yes, approve</button>
       </div>
     </div>
   </div>
@@ -204,7 +218,7 @@
   <div class="modal" style="text-align:center">
     <div class="modal-b" style="padding-top:28px">
       <div style="display:flex; justify-content:center; margin-bottom:14px" aria-hidden="true">
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--k-gold-deep)">
+        <svg class="tick-success" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <path d="m8.5 12.2 2.4 2.4 4.6-5.2"/>
         </svg>
@@ -224,7 +238,7 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="shell.js"></script>
-<script src="script.js"></script>
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
 </body>
 </html>

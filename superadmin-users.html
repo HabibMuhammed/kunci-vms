@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     SUPER ADMIN — User Management. Lists ALL internal SAJ staff
+     with Entra ID accounts. The super admin can assign or remove
+     the approver privilege and the admin privilege per user (the
+     super admin privilege itself is managed in Entra ID), and can
+     add new users to KUNCI. Search, filter by department and
+     privileges, clear.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">User Management</h2>
+          <p class="greet-sub">Super admin — internal SAJ staff (Entra ID), privileges and access.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-add-user">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          Add user
+        </button>
+      </div>
+
+      <!-- filter bar: text search + department + privilege + clear -->
+      <div class="card p-4" id="users-filter" style="margin-bottom:16px">
+        <div class="grid-form">
+          <div class="field" style="margin:0">
+            <label for="uf-search">Search</label>
+            <input class="input" id="uf-search" type="search" placeholder="Name, email, department…">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="uf-dept">Department</label>
+            <select class="select" id="uf-dept">
+              <option value="">All departments</option>
+              <option>Operations</option>
+              <option>Engineering</option>
+              <option>Finance</option>
+              <option>HR</option>
+              <option>HSE</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="uf-priv">Privileges</label>
+            <select class="select" id="uf-priv">
+              <option value="">All privileges</option>
+              <option value="approver">Approver</option>
+              <option value="admin">Admin</option>
+              <option value="superadmin">Super admin</option>
+              <option value="staff">Staff (no privileges)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between" style="margin-top:12px">
+          <p class="field-hint" id="uf-count" style="margin:0">Showing all staff</p>
+          <button type="button" class="btn btn-sm" id="uf-clear">Clear filter</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap card">
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Department</th><th>Privileges</th><th>Action</th></tr>
+            </thead>
+            <tbody id="users-body">
+              <tr data-user="sample.staff.a">
+                <td>Sample Staff A (Operations)</td>
+                <td class="t-meta">sample.staff.a@saj.com.my</td>
+                <td class="t-meta">Operations</td>
+                <td class="t-status" data-privs>
+                  <span class="badge badge-approved">Approver</span>
+                  <span class="badge badge-checkedin">Admin</span>
+                  <span class="badge badge-pending">Super admin</span>
+                </td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.a">Edit privileges</button>
+                </td>
+              </tr>
+              <tr data-user="sample.approver.hse">
+                <td>Sample Approver (HSE)</td>
+                <td class="t-meta">sample.approver.hse@saj.com.my</td>
+                <td class="t-meta">HSE</td>
+                <td class="t-status" data-privs>
+                  <span class="badge badge-approved">Approver</span>
+                </td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.approver.hse">Edit privileges</button>
+                </td>
+              </tr>
+              <tr data-user="sample.staff.d">
+                <td>Sample Staff D (HR)</td>
+                <td class="t-meta">sample.staff.d@saj.com.my</td>
+                <td class="t-meta">HR</td>
+                <td class="t-status" data-privs>
+                  <span class="badge badge-approved">Approver</span>
+                </td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.d">Edit privileges</button>
+                </td>
+              </tr>
+              <tr data-user="sample.staff.e">
+                <td>Sample Staff E (Engineering)</td>
+                <td class="t-meta">sample.staff.e@saj.com.my</td>
+                <td class="t-meta">Engineering</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.e">Edit privileges</button>
+                </td>
+              </tr>
+              <tr data-user="sample.staff.f">
+                <td>Sample Staff F (Finance)</td>
+                <td class="t-meta">sample.staff.f@saj.com.my</td>
+                <td class="t-meta">Finance</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.f">Edit privileges</button>
+                </td>
+              </tr>
+              <tr data-user="sample.staff.g">
+                <td>Sample Staff G (Operations)</td>
+                <td class="t-meta">sample.staff.g@saj.com.my</td>
+                <td class="t-meta">Operations</td>
+                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
+                <td class="t-act">
+                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.g">Edit privileges</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- privilege editor modal: toggles for the approver / admin
+     privileges. The super admin privilege is managed in Entra ID
+     and stays read-only here. -->
+<div class="modal-veil hidden" id="privs-modal" role="dialog" aria-modal="true" aria-labelledby="privs-modal-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="privs-modal-title">Edit privileges</h3>
+      <button type="button" class="modal-x" id="privs-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <dl class="review-dl" aria-label="User summary" style="margin-top:0">
+        <dt>User</dt><dd id="pm-user">—</dd>
+        <dt>Email</dt><dd id="pm-email">—</dd>
+        <dt>Department</dt><dd id="pm-dept">—</dd>
+      </dl>
+      <div class="flex flex-col gap-3" style="margin-top:16px">
+        <label class="check flex items-center gap-3" style="padding:10px 12px; border:1px solid var(--k-line); border-radius:12px">
+          <input type="checkbox" id="pm-approver">
+          <span class="text-[13px]" style="font-weight:600">
+            Approver privilege
+            <span class="block text-[11.5px] font-normal text-ink-3">Can receive visit applications and approve or reject them.</span>
+          </span>
+        </label>
+        <label class="check flex items-center gap-3" style="padding:10px 12px; border:1px solid var(--k-line); border-radius:12px">
+          <input type="checkbox" id="pm-admin">
+          <span class="text-[13px]" style="font-weight:600">
+            Admin privilege
+            <span class="block text-[11.5px] font-normal text-ink-3">Approver assignment and audit log access (System Admin section).</span>
+          </span>
+        </label>
+        <div style="padding:10px 12px; border:1px dashed var(--k-line); border-radius:12px" class="flex items-center gap-3">
+          <input type="checkbox" checked disabled aria-label="Super admin privilege (read-only)">
+          <span class="text-[13px]" style="font-weight:600">
+            Super admin privilege
+            <span class="block text-[11.5px] font-normal text-ink-3">Managed in Microsoft Entra ID — read-only here.</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-lg" style="flex:1" id="pm-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="pm-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- add user modal: grant KUNCI access to an Entra ID account -->
+<div class="modal-veil hidden" id="adduser-modal" role="dialog" aria-modal="true" aria-labelledby="adduser-modal-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="adduser-modal-title">Add user</h3>
+      <button type="button" class="modal-x" id="au-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="notice info" role="status" style="margin-top:0">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        </span>
+        <div>Grant KUNCI access to an existing SAJ Entra ID account. The user signs in with Microsoft Entra ID.</div>
+      </div>
+      <div class="flex flex-col gap-4" style="margin-top:14px">
+        <div class="field" id="f-au-name">
+          <label for="au-name">Full name *</label>
+          <input class="input" id="au-name" type="text" placeholder="e.g. Sample Staff H (Operations)">
+          <p class="field-err">Enter the full name</p>
+        </div>
+        <div class="field" id="f-au-email">
+          <label for="au-email">Entra ID email *</label>
+          <input class="input" id="au-email" type="email" placeholder="firstname.lastname@saj.com.my">
+          <p class="field-err">Enter a valid SAJ email address</p>
+        </div>
+        <div class="field" id="f-au-dept">
+          <label for="au-dept">Department *</label>
+          <select class="select" id="au-dept">
+            <option value="">Select department</option>
+            <option>Operations</option>
+            <option>Engineering</option>
+            <option>Finance</option>
+            <option>HR</option>
+            <option>HSE</option>
+          </select>
+          <p class="field-err">Select a department</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="au-save" style="margin-top:18px">Add user</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
+</body>
+</html>

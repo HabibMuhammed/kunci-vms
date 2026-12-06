@@ -120,31 +120,121 @@
     }
   });
 
-  /* ---------------- policy modals (shared) ---------------- */
+  /* ---------------- policy modals (shared) ----------------
+     Policies open in a scroll-to-agree modal: the Agree button stays
+     disabled until the policy text is scrolled to the bottom, then
+     agreeing closes the modal and auto-ticks the matching
+     acknowledgement checkbox (ack-pdpa / ack-dnd). */
   var POLICIES = {
     dnd: {
       title: 'Do & Don\u2019ts Policy',
+      ack: 'ack-dnd',
       body: '<p><b>Do:</b></p><ul><li>Wear your visitor pass at all times.</li><li>Follow the host\u2019s instructions and site signage.</li><li>Check in and check out at the guard post.</li></ul><p><b>Don\u2019t:</b></p><ul><li>Enter restricted areas without an escort.</li><li>Photograph site equipment or documents.</li><li>Remove any site property.</li></ul><p><i>Mock content — replace with the approved Ranhill SAJ policy text at integration.</i></p>'
     },
     pdpa: {
-      title: 'PDPA Policy',
-      body: '<p>Your personal data (name, MyKad, email, telephone, photo) is collected and processed solely for visitor access management and site safety at Ranhill SAJ premises, in accordance with the Personal Data Protection Act 2010.</p><p><i>Mock content — replace with the approved Ranhill SAJ policy text at integration.</i></p>'
+      title: 'PDPA Policy — Personal Data Protection Notice',
+      ack: 'ack-pdpa',
+      body: (
+        '<p><b>1. Introduction</b></p>' +
+        '<p>Ranhill SAJ Sdn Bhd ("Ranhill SAJ", "we", "us") is committed to protecting your personal data in accordance with the Personal Data Protection Act 2010 ("PDPA"). This notice explains what personal data we collect when you use the KUNCI Visitor Management System, why we collect it, how we use and protect it, and the choices you have.</p>' +
+        '<p><b>2. Personal data we collect</b></p>' +
+        '<p>When you apply for a visit, we collect: your full name, MyKad or identification number, email address, telephone number, residential address, photograph, your employer or institution, vehicle details, and the purpose, date, time, and location of your visit. At check-in, the guard post records your arrival and departure times and a photograph of your vehicle.</p>' +
+        '<p><b>3. Why we collect it</b></p>' +
+        '<p>Your data is collected solely for visitor access management and site safety at Ranhill SAJ premises: to process and approve your visit application, to issue your QR pass, to verify your identity at the guard post, to maintain site security records, and to comply with legal and regulatory obligations.</p>' +
+        '<p><b>4. Disclosure of your data</b></p>' +
+        '<p>Your visit details are shared only with the approver for your visit, the site host you are visiting, and the guard post staff on duty. We do not sell, rent, or trade your personal data to any third party. Data may be disclosed to law enforcement or regulatory authorities where required by law.</p>' +
+        '<p><b>5. Retention</b></p>' +
+        '<p>Visit applications, QR passes, and check-in records are retained for the period required by our security and regulatory obligations, after which they are securely deleted.</p>' +
+        '<p><b>6. Security</b></p>' +
+        '<p>Your data is stored on secured systems with access limited to authorised personnel. Access is role-based: approvers see applications for their department; guard staff see check-in records; administrators see audit logs. All access is logged.</p>' +
+        '<p><b>7. Your rights</b></p>' +
+        '<p>Under the PDPA you may request access to, or correction of, your personal data, and may withdraw consent to further processing by contacting the KUNCI helpdesk. Withdrawal may prevent us from processing further visit applications.</p>' +
+        '<p><b>8. Contact</b></p>' +
+        '<p>Questions about this notice or your personal data may be directed to the KUNCI helpdesk via the Helpdesk page in this application.</p>' +
+        '<p><i>Mock content — replace with the approved Ranhill SAJ policy text at integration.</i></p>'
+      )
     }
   };
 
   var modal = $('#policy-modal');
   if (modal) {
-    function openPolicy(kind) {
-      $('#policy-title').textContent = POLICIES[kind].title;
-      $('#policy-body').innerHTML = POLICIES[kind].body;
-      modal.classList.remove('hidden');
-      $('#policy-close').focus();
+    var policyKind = null;
+    // scroll-to-agree UI injected into the modal body
+    function policyFooterHtml() {
+      return '<div class="policy-scroll">' +
+          '<div id="policy-text"></div>' +
+          '<p class="policy-scroll-hint" id="policy-scroll-hint">Scroll to the bottom of the policy to enable the Agree button.</p>' +
+        '</div>' +
+        '<div class="flex gap-3" style="margin-top:14px">' +
+          '<button type="button" class="btn btn-lg" style="flex:1" id="policy-cancel">Cancel</button>' +
+          '<button type="button" class="btn btn-primary btn-lg" style="flex:1" id="policy-agree" disabled>Agree</button>' +
+        '</div>';
     }
-    function closePolicy() { modal.classList.add('hidden'); }
+    function openPolicy(kind) {
+      policyKind = kind;
+      var p = POLICIES[kind];
+      $('#policy-title').textContent = p.title;
+      $('#policy-body').innerHTML = policyFooterHtml();
+      $('#policy-text').innerHTML = p.body;
+      modal.classList.remove('hidden');
+      // reset the agree gate each time the policy opens
+      var agree = $('#policy-agree');
+      agree.disabled = true;
+      $('#policy-text').scrollTop = 0;
+      $('#policy-cancel').focus();
+    }
+    function closePolicy() { modal.classList.add('hidden'); policyKind = null; }
+
+    // the Agree button unlocks only when the policy text is scrolled to
+    // the bottom (the capped .policy-scroll container is the scroller)
+    function wireScrollGate() {
+      var wrap = modal.querySelector('.policy-scroll');
+      var agree = $('#policy-agree');
+      var hint = $('#policy-scroll-hint');
+      if (!wrap || !agree) return;
+      function checkBottom() {
+        var atBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 6;
+        var short = wrap.scrollHeight <= wrap.clientHeight + 4;
+        if (atBottom || short) {
+          agree.disabled = false;
+          if (hint) hint.textContent = 'You have reached the end of the policy — you may now agree.';
+        }
+      }
+      wrap.addEventListener('scroll', checkBottom);
+      // cover the case where the text is already fully visible on tall screens
+      setTimeout(checkBottom, 50);
+    }
+
+    // agree → close + auto-tick the matching acknowledgement checkbox.
+    // The checkboxes start DISABLED: they can only be ticked through the
+    // read-to-bottom + agree flow — not by hand.
+    document.addEventListener('click', function (e) {
+      var agreeBtn = e.target.closest ? e.target.closest('#policy-agree') : null;
+      if (agreeBtn && !agreeBtn.disabled) {
+        var p = POLICIES[policyKind];
+        var ack = p && p.ack ? $('#' + p.ack) : null;
+        if (ack) {
+          ack.disabled = false;
+          ack.checked = true;
+          ack.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        // mark the corresponding "Read the policy" pill as agreed
+        $$('[data-policy]').forEach(function (link) {
+          if (link.getAttribute('data-policy') === policyKind) link.classList.add('agreed');
+        });
+        closePolicy();
+        toast('Policy accepted — acknowledgement updated', 'ok');
+        return;
+      }
+      var cancelBtn = e.target.closest ? e.target.closest('#policy-cancel') : null;
+      if (cancelBtn) closePolicy();
+    });
+
     $$('[data-policy]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
         openPolicy(btn.getAttribute('data-policy'));
+        wireScrollGate();
       });
     });
     $('#policy-close').addEventListener('click', closePolicy);
@@ -230,17 +320,22 @@
       });
     }
 
-    /* HERO PADLOCK — swing the shackle open on verified sign-in
-       (desktop brand panel only; the element is absent on mobile).
+    /* HERO PADLOCK — swing the shackle open on verified sign-in.
+       Desktop animates the large brand-panel mark; mobile animates the
+       compact hero above the login card (whichever is in the DOM).
        Returns a promise that resolves when the unlock has played,
        so the redirect waits for it. */
     function playUnlock() {
-      var padlock = $('#padlock-hero');
-      if (!padlock) return Promise.resolve();
-      padlock.classList.add('padlock-open');
-      // pause the idle float while the unlock plays so the two
-      // transforms don't fight on the same element
-      padlock.classList.add('padlock-unlocking');
+      var padlocks = ['#padlock-hero', '#padlock-hero-mobile']
+        .map(function (sel) { return $(sel); })
+        .filter(Boolean);
+      if (!padlocks.length) return Promise.resolve();
+      padlocks.forEach(function (padlock) {
+        padlock.classList.add('padlock-open');
+        // pause the idle float while the unlock plays so the two
+        // transforms don't fight on the same element
+        padlock.classList.add('padlock-unlocking');
+      });
       var done = new Promise(function (resolve) { setTimeout(resolve, 800); });
       // honour prefers-reduced-motion: CSS collapses the transition,
       // so don't make the user wait for an animation they won't see
@@ -250,40 +345,58 @@
       return done;
     }
 
+    /* busy state for auth buttons: swap the label for an inline
+       spinner + "Signing in…" so the wait is visible without a
+       redirecting-text toast. */
+    function setAuthBusy(btn, busy) {
+      if (!btn) return;
+      if (busy) {
+        btn.dataset.label = btn.innerHTML;
+        btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Signing in…';
+      } else if (btn.dataset.label) {
+        btn.innerHTML = btn.dataset.label;
+      }
+    }
+
     /* GOOGLE SIGN IN (Visitor / Guard) */
+    /* marks the post-sign-in entry: the first page the user lands on
+       shows a skeleton buffer while it "loads" (profile + first data) */
+    function markSignedIn() {
+      try { sessionStorage.setItem('kunci-signed-in', '1'); } catch (e) {}
+    }
+
     var btnGoogle = $('#btn-google');
     if (btnGoogle) {
       btnGoogle.addEventListener('click', function () {
         btnGoogle.disabled = true; btnGoogle.setAttribute('aria-busy', 'true');
+        setAuthBusy(btnGoogle, true);
         AuthAdapter.googleSignIn().then(function () {
+          setAuthBusy(btnGoogle, false);
           btnGoogle.disabled = false; btnGoogle.setAttribute('aria-busy', 'false');
-          if (currentRole === 'visitor') {
-            toast('Signed in with Google — redirecting to VISITOR page…', 'ok');
-            playUnlock().then(function () {
-              window.location.href = 'visitor-dashboard.html';
-            });
-          } else {
-            toast('Signed in with Google — redirecting to GUARD page…', 'ok');
-            playUnlock().then(function () {
-              window.location.href = 'guard-checkin.html';
-            });
-          }
+          playUnlock().then(function () {
+            markSignedIn();
+            window.location.href = currentRole === 'visitor' ? 'visitor-dashboard.html' : 'guard-checkin.html';
+          });
         });
       });
     }
 
     /* Microsoft Entra ID (Internal Staff SAJ) — single sign-in path.
-       In production the staff vs approver role is resolved from the Entra
-       account after sign-in; the shell always shows the full staff nav
-       (Approvals/Visits marked "approver only"). */
+       In production the staff / approver / admin / super admin roles
+       are resolved from the Entra account after sign-in; the shell
+       then shows the approver nav ("approver only") and, by tier,
+       the System Admin section ("admin") and the Super Admin
+       section ("super admin"). */
     var btnEntra = $('#btn-entra');
     if (btnEntra) {
       btnEntra.addEventListener('click', function () {
         btnEntra.disabled = true; btnEntra.setAttribute('aria-busy', 'true');
+        setAuthBusy(btnEntra, true);
         AuthAdapter.entraSignIn().then(function () {
+          setAuthBusy(btnEntra, false);
           btnEntra.disabled = false; btnEntra.setAttribute('aria-busy', 'false');
-          toast('Microsoft Entra ID — verified, redirecting…', 'ok');
           playUnlock().then(function () {
+            markSignedIn();
             window.location.href = 'staff-dashboard.html';
           });
         });
@@ -319,24 +432,57 @@
       'staff-my-visit.html':    { nav: 'staff-my-visit', shell: 'staff' },
       'staff-new-visit.html':   { nav: 'staff-new-visit', shell: 'staff' },
       'staff-my-account.html':  { nav: 'staff-my-account', shell: 'staff' },
+      'systemadmin-users.html':  { nav: 'systemadmin-users', shell: 'staff' },
+      'superadmin-users.html':   { nav: 'superadmin-users', shell: 'staff' },
+      'admin-tickets.html':     { nav: 'admin-tickets', shell: 'staff' },
+      'admin-audit.html':       { nav: 'admin-audit', shell: 'staff' },
       'helpdesk.html':          { nav: null, shell: 'helpdesk' } // role-aware below
     };
     var thisFile = (location.pathname.split('/').pop() || 'visitor-dashboard.html');
     var page = PAGE_NAV[thisFile] || { nav: 'dashboard', shell: 'visitor' };
+
+    /* Role memory: every concrete page declares its role above, so store
+       it once (sessionStorage) as the helpdesk page's source of truth.
+       helpdesk.html is shared by every role and its own entry must NOT
+       overwrite the stored role — the previous non-helpdesk page wins.
+       document.referrer alone is unreliable: empty on direct opens and
+       self-referencing when the sidebar Helpdesk button is clicked
+       while already on the helpdesk page. */
+    function helpdeskShellFor() {
+      var refFile = (document.referrer || '').split('/').pop() || '';
+      if (/^(staff|admin-|superadmin-|systemadmin-)/.test(refFile)) return 'staff';
+      if (/^guard-/.test(refFile)) return 'guard';
+      return null;
+    }
+    if (thisFile !== 'helpdesk.html') {
+      try {
+        sessionStorage.setItem('kunci-role', page.shell === 'helpdesk' ? '' : page.shell);
+      } catch (e) { /* storage unavailable — referrer fallback below */ }
+    }
+    var storedRole = null;
+    try { storedRole = sessionStorage.getItem('kunci-role'); } catch (e) {}
+
     if (page.shell === 'guard') {
       window.KUNCI_SHELL.buildGuard(page.nav || 'guard-checkin');
     } else if (page.shell === 'staff') {
       window.KUNCI_SHELL.buildStaff(page.nav || 'staff-dashboard');
     } else if (page.shell === 'helpdesk') {
-      // helpdesk is shared by every role: pick the shell from the referrer
-      // (falls back to the visitor shell when opened directly).
-      var refFile = (document.referrer || '').split('/').pop() || '';
-      if (/^staff/.test(refFile)) {
+      // helpdesk is shared by every role: use the remembered role from
+      // the last non-helpdesk page; fall back to the referrer, then to
+      // the visitor shell when opened directly.
+      var role = (storedRole === 'staff' || storedRole === 'guard' || storedRole === 'visitor')
+        ? storedRole
+        : helpdeskShellFor();
+      if (role === 'staff') {
+        // staff/guard shells have no helpdesk nav item to highlight —
+        // no page marked active, exactly one tier shows the state
         window.KUNCI_SHELL.buildStaff(null);
-      } else if (/^guard-/.test(refFile)) {
+      } else if (role === 'guard') {
         window.KUNCI_SHELL.buildGuard(null);
       } else {
-        window.KUNCI_SHELL.build(null);
+        // visitor shell (or unknown/direct open): mark the shared
+        // Helpdesk nav item as the active page
+        window.KUNCI_SHELL.build('helpdesk');
       }
     } else {
       window.KUNCI_SHELL.build(page.nav || 'dashboard');
@@ -374,19 +520,570 @@
       $('#hd-detail').value = '';
     });
 
+    /* Helpdesk tickets — super admin (admin-tickets.html). Data-driven
+       table (same style as User Management / Audit Log) with search,
+       sort by submitted date (newest/oldest) and clear. View details
+       opens the full submission (with a Resolved-at timestamp once
+       resolved, plus a Resolve button for open tickets); Resolve opens
+       a modal with an optional remark. Confirming flips the row to
+       Resolved and drops the button. */
+    var tkList = $('#tickets-body');
+    if (tkList) {
+      /* mock timestamp in the mockup's shared "02 Dec 2026 · 08:41"
+         format; production would use the server's resolve time */
+      function formatNowStamp() {
+        var d = new Date();
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        return pad(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() +
+          ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+      var TICKETS = [
+        { ref: 'KUNCI-DEMO-101', email: 'sample.visitor@example.com', detail: 'Cannot sign in with Google after changing phone.', submitted: '02 Dec 2026 · 08:41', order: 202612020841, status: 'open' },
+        { ref: 'KUNCI-DEMO-102', email: 'sample.staff.b@saj.com.my', detail: 'Entra ID sign-in loops back to the role selection screen.', submitted: '01 Dec 2026 · 16:20', order: 202612011620, status: 'open' },
+        { ref: 'KUNCI-DEMO-099', email: 'sample.guard@saj.com.my', detail: 'QR scanner camera not available on the guard post tablet.', submitted: '28 Nov 2026 · 09:12', order: 202611280912, status: 'resolved', resolvedAt: '28 Nov 2026 · 13:45', resolver: 'Sample Staff A (Operations)', remark: 'Camera permission was blocked — enabled in the tablet settings.' }
+      ];
+      var tkFilter = { q: '', sort: 'newest' };
+      var tkVisible = TICKETS.slice();
+      var rsModal = $('#resolve-modal');
+      var tkModal = $('#ticket-modal');
+      var rsRef = null, rsEmail = null;
+
+      function tkBadge(t) {
+        return t.status === 'open'
+          ? '<span class="badge badge-pending">Open</span>'
+          : '<span class="badge badge-completed">Resolved</span>';
+      }
+      function tkRow(t) {
+        var resolverLine = (t.status === 'resolved' && t.resolver) ? ' · Resolved by ' + t.resolver : '';
+        return '<tr data-ticket="' + t.ref + '">' +
+          '<td>' + t.ref + '</td>' +
+          '<td class="t-meta">' + t.email + '</td>' +
+          '<td class="t-meta">' + t.detail + '</td>' +
+          '<td class="t-meta">' + t.submitted + resolverLine + '</td>' +
+          '<td class="t-status">' + tkBadge(t) + '</td>' +
+          '<td class="t-act"><div class="t-act-row">' +
+            '<button type="button" class="btn btn-sm" data-ticket-detail>View details</button>' +
+            (t.status === 'open' ? '<button type="button" class="btn btn-primary btn-sm" data-resolve-ticket="' + t.ref + '" data-resolve-email="' + t.email + '">Resolve</button>' : '') +
+          '</div></td>' +
+        '</tr>';
+      }
+      function tkApplyFilter() {
+        var q = tkFilter.q.toLowerCase();
+        tkVisible = TICKETS.filter(function (t) {
+          if (q && (t.ref + ' ' + t.email + ' ' + t.detail).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+        tkVisible.sort(function (a, b) {
+          return tkFilter.sort === 'oldest' ? a.order - b.order : b.order - a.order;
+        });
+        tkList.innerHTML = tkVisible.map(tkRow).join('') ||
+          '<tr><td colspan="6" style="padding:14px; color:var(--k-ink-3); font-size:13px">No tickets match the current filter.</td></tr>';
+        var filtered = !!tkFilter.q;
+        $('#tf-count').textContent = 'Showing ' + tkVisible.length + ' of ' + TICKETS.length + ' tickets' +
+          (filtered ? ' (filtered)' : '');
+      }
+
+      $('#tf-search').addEventListener('input', function () { tkFilter.q = this.value.trim(); tkApplyFilter(); });
+      $$('#tf-sort-bar [data-sort-ticket]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $$('#tf-sort-bar [data-sort-ticket]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          tkFilter.sort = btn.getAttribute('data-sort-ticket');
+          tkApplyFilter();
+        });
+      });
+      $('#tf-clear').addEventListener('click', function () {
+        tkFilter = { q: '', sort: 'newest' };
+        $('#tf-search').value = '';
+        $$('#tf-sort-bar [data-sort-ticket]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-sort-ticket') === 'newest');
+        });
+        tkApplyFilter();
+        toast('Filters cleared', 'info');
+      });
+
+      /* view details — rows re-render, so delegate. Open tickets also
+         show a Resolve button that opens the resolve confirmation. */
+      var tkResolveBtn = $('#tk-resolve-btn');
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-ticket-detail]') : null;
+        if (!btn) return;
+        var ref = btn.closest('tr[data-ticket]').getAttribute('data-ticket');
+        var t = TICKETS.filter(function (x) { return x.ref === ref; })[0];
+        if (!t) return;
+        $('#tk-ref').textContent = t.ref;
+        var status = $('#tk-status');
+        if (t.status === 'open') { status.className = 'badge badge-pending'; status.textContent = 'Open'; }
+        else { status.className = 'badge badge-completed'; status.textContent = 'Resolved'; }
+        $('#tk-email').textContent = t.email;
+        $('#tk-detail').textContent = t.detail;
+        $('#tk-submitted').textContent = t.submitted;
+        $('#tk-resolvedat').textContent = t.resolvedAt || '—';
+        $('#tk-resolver').textContent = t.resolver || '—';
+        $('#tk-remark').textContent = t.remark || '—';
+        if (tkResolveBtn) {
+          tkResolveBtn.classList.toggle('hidden', t.status !== 'open');
+          tkResolveBtn.setAttribute('data-resolve-ticket', t.ref);
+          tkResolveBtn.setAttribute('data-resolve-email', t.email);
+        }
+        tkModal.classList.remove('hidden');
+        $('#ticket-modal-close').focus();
+      });
+      $('#ticket-modal-close').addEventListener('click', function () { tkModal.classList.add('hidden'); });
+      tkModal.addEventListener('click', function (e) { if (e.target === tkModal) tkModal.classList.add('hidden'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !tkModal.classList.contains('hidden')) tkModal.classList.add('hidden');
+      });
+
+      /* resolve — modal with optional remark (delegated for rerender).
+         Reached from a row's Resolve button or from the details modal's
+         Resolve button; the details modal closes first. */
+      function closeResolve() { rsModal.classList.add('hidden'); }
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-resolve-ticket]') : null;
+        if (!btn) return;
+        rsRef = btn.getAttribute('data-resolve-ticket');
+        rsEmail = btn.getAttribute('data-resolve-email') || '—';
+        if (!tkModal.classList.contains('hidden')) tkModal.classList.add('hidden');
+        $('#rs-ref').textContent = rsRef;
+        $('#rs-email').textContent = rsEmail;
+        $('#rs-remark').value = '';
+        clearInvalid($('#f-rs-remark'));
+        rsModal.classList.remove('hidden');
+        $('#rs-remark').focus();
+      });
+      $('#resolve-close').addEventListener('click', closeResolve);
+      $('#resolve-cancel').addEventListener('click', closeResolve);
+      rsModal.addEventListener('click', function (e) { if (e.target === rsModal) closeResolve(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !rsModal.classList.contains('hidden')) closeResolve();
+      });
+      $('#resolve-ok').addEventListener('click', function () {
+        // remark is optional — empty is fine, it just resolves without one
+        var remark = $('#rs-remark').value.trim();
+        // TODO(integration): POST /api/admin/tickets/{ref}/resolve { remark }.
+        var t = TICKETS.filter(function (x) { return x.ref === rsRef; })[0];
+        if (t) {
+          t.status = 'resolved';
+          t.resolvedAt = formatNowStamp();
+          t.resolver = 'Sample Staff A (Operations)';
+          t.remark = remark || null;
+        }
+        closeResolve();
+        tkApplyFilter();
+        toast('Ticket ' + rsRef + ' resolved — ' + rsEmail + ' will be notified' + (remark ? ' with your remark' : ''), 'ok');
+      });
+
+      tkApplyFilter(); // initial render
+    }
+
+    /* User Management (approver assignment) — system admin
+       (systemadmin-users.html). Internal SAJ staff table with search,
+       filter by department, clear. "Edit Privilege" opens a modal
+       where the admin can only toggle the approver privilege;
+       higher privileges are read-only (managed by a super admin). */
+    var dfBody = $('#df-body');
+    if (dfBody) {
+      var STAFF_LIST = {
+        'sample.staff.d': { name: 'Sample Staff D (HR)', email: 'sample.staff.d@saj.com.my', dept: 'HR' },
+        'sample.approver.hse': { name: 'Sample Approver (HSE)', email: 'sample.approver.hse@saj.com.my', dept: 'HSE' },
+        'sample.staff.e': { name: 'Sample Staff E (Engineering)', email: 'sample.staff.e@saj.com.my', dept: 'Engineering' },
+        'sample.staff.f': { name: 'Sample Staff F (Finance)', email: 'sample.staff.f@saj.com.my', dept: 'Finance' },
+        'sample.staff.g': { name: 'Sample Staff G (Operations)', email: 'sample.staff.g@saj.com.my', dept: 'Operations' }
+      };
+      var dfFilter = { q: '', dept: '' };
+      var dpModal = $('#df-privs-modal');
+      var dpStaff = null;
+
+      function dfVisibleRows() {
+        var q = dfFilter.q.toLowerCase();
+        return $$('#df-body tr[data-staff]').filter(function (row) {
+          var id = row.getAttribute('data-staff');
+          var s = STAFF_LIST[id] || {};
+          var hay = (s.name + ' ' + s.email + ' ' + s.dept).toLowerCase();
+          if (q && hay.indexOf(q) < 0) return false;
+          if (dfFilter.dept && s.dept !== dfFilter.dept) return false;
+          return true;
+        });
+      }
+      function dfApplyFilter() {
+        var rows = dfVisibleRows();
+        $$('#df-body tr[data-staff]').forEach(function (row) {
+          row.style.display = rows.indexOf(row) >= 0 ? '' : 'none';
+        });
+        var filtered = !!(dfFilter.q || dfFilter.dept);
+        $('#df-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#df-body tr[data-staff]').length + ' staff' +
+          (filtered ? ' (filtered)' : '');
+      }
+      $('#df-search').addEventListener('input', function () { dfFilter.q = this.value.trim(); dfApplyFilter(); });
+      $('#df-dept').addEventListener('change', function () { dfFilter.dept = this.value; dfApplyFilter(); });
+      $('#df-clear').addEventListener('click', function () {
+        dfFilter = { q: '', dept: '' };
+        $('#df-search').value = ''; $('#df-dept').value = '';
+        dfApplyFilter();
+        toast('Filters cleared', 'info');
+      });
+
+      /* Edit Privilege modal: system admin scope is the approver
+         privilege only. */
+      function closeDfPrivs() { dpModal.classList.add('hidden'); }
+      function openDfPrivs(id) {
+        dpStaff = id;
+        var s = STAFF_LIST[id] || { name: id, email: '—', dept: '—' };
+        var row = $('tr[data-staff="' + id + '"]');
+        var isApprover = false;
+        if (row) {
+          var cell = $('[data-privs]', row);
+          isApprover = cell ? /Approver/.test(cell.textContent) : false;
+        }
+        $('#dp-staff').textContent = s.name;
+        $('#dp-email').textContent = s.email;
+        $('#dp-dept').textContent = s.dept;
+        $('#dp-approver').checked = isApprover;
+        dpModal.classList.remove('hidden');
+        $('#dp-approver').focus();
+      }
+      $$('#df-body [data-edit-privilege]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openDfPrivs(btn.getAttribute('data-edit-privilege')); });
+      });
+      $('#df-privs-close').addEventListener('click', closeDfPrivs);
+      $('#dp-cancel').addEventListener('click', closeDfPrivs);
+      dpModal.addEventListener('click', function (e) { if (e.target === dpModal) closeDfPrivs(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !dpModal.classList.contains('hidden')) closeDfPrivs();
+      });
+      $('#dp-save').addEventListener('click', function () {
+        var s = STAFF_LIST[dpStaff] || { name: dpStaff };
+        var row = $('tr[data-staff="' + dpStaff + '"]');
+        if (row) {
+          var cell = $('[data-privs]', row);
+          if (cell) {
+            cell.innerHTML = $('#dp-approver').checked
+              ? '<span class="badge badge-approved">Approver</span>'
+              : '<span class="badge badge-completed">Staff</span>';
+          }
+        }
+        closeDfPrivs();
+        toast('Privilege updated for ' + s.name + ' — ' + ($('#dp-approver').checked ? 'approver granted' : 'approver removed'), 'ok');
+      });
+
+      dfApplyFilter(); // initial render
+    }
+
+    /* Audit log — system admin (admin-audit.html). Data-driven table
+       with search, date-range filter, action chips, sort by timestamp
+       (newest/oldest), clear, and CSV export honouring the current
+       filtration. */
+    var afBody = $('#af-body');
+    if (afBody) {
+      var AUDIT_EVENTS = [
+        { date: '2026-12-02', ts: '02 Dec 2026 · 09:15', actor: 'Sample Approver (HSE)', action: 'approved', label: 'Visit approved', detail: 'KUNCI-DEMO-013 · QR pass emailed to the visitor' },
+        { date: '2026-12-02', ts: '02 Dec 2026 · 08:41', actor: 'sample.visitor@example.com', action: 'ticket', label: 'Helpdesk ticket', detail: 'KUNCI-DEMO-101 · sign-in issue reported' },
+        { date: '2026-12-01', ts: '01 Dec 2026 · 17:32', actor: 'Sample Staff A (Operations)', action: 'role', label: 'Role changed', detail: 'Sample Staff D (HR) — approver rights granted (delegation)' },
+        { date: '2026-12-01', ts: '01 Dec 2026 · 09:04', actor: 'Sample Guard', action: 'checkin', label: 'Visitor checked in', detail: 'KUNCI-DEMO-001 · vehicle photo recorded' },
+        { date: '2026-11-30', ts: '30 Nov 2026 · 16:48', actor: 'Sample Approver (Engineering)', action: 'rejected', label: 'Visit rejected', detail: 'KUNCI-DEMO-009 · remark: visit window clashes with maintenance' },
+        { date: '2026-11-30', ts: '30 Nov 2026 · 10:05', actor: 'Sample Guard', action: 'checkout', label: 'Visitor checked out', detail: 'KUNCI-DEMO-008' },
+        { date: '2026-11-28', ts: '28 Nov 2026 · 09:12', actor: 'sample.guard@saj.com.my', action: 'ticket', label: 'Helpdesk ticket', detail: 'KUNCI-DEMO-099 · QR scanner issue reported' },
+        { date: '2026-11-28', ts: '28 Nov 2026 · 11:30', actor: 'Sample Staff A (Operations)', action: 'role', label: 'Role changed', detail: 'Sample Staff E (Engineering) — approver rights granted' }
+      ];
+      var afFilter = { q: '', from: '', to: '', actions: [], sort: 'newest' }; // actions: [] = all
+      var afVisible = AUDIT_EVENTS.slice();
+
+      function afRow(ev) {
+        return '<tr data-date="' + ev.date + '">' +
+          '<td class="t-meta">' + ev.ts + '</td>' +
+          '<td>' + ev.actor + '</td>' +
+          '<td>' + ev.label + '</td>' +
+          '<td class="t-meta">' + ev.detail + '</td>' +
+        '</tr>';
+      }
+      function afApplyFilter() {
+        var q = afFilter.q.toLowerCase();
+        afVisible = AUDIT_EVENTS.filter(function (ev) {
+          if (q && (ev.actor + ' ' + ev.label + ' ' + ev.action + ' ' + ev.detail).toLowerCase().indexOf(q) < 0) return false;
+          if (afFilter.from && ev.date < afFilter.from) return false;
+          if (afFilter.to && ev.date > afFilter.to) return false;
+          if (afFilter.actions.length && afFilter.actions.indexOf(ev.action) < 0) return false;
+          return true;
+        });
+        afVisible.sort(function (a, b) {
+          var cmp = a.date < b.date ? -1 : (a.date > b.date ? 1 : a.ts < b.ts ? -1 : (a.ts > b.ts ? 1 : 0));
+          return afFilter.sort === 'oldest' ? cmp : -cmp;
+        });
+        afBody.innerHTML = afVisible.map(afRow).join('') ||
+          '<tr><td colspan="4" style="padding:14px; color:var(--k-ink-3); font-size:13px">No audit events match the current filter.</td></tr>';
+        var filtered = !!(afFilter.q || afFilter.from || afFilter.to || afFilter.actions.length);
+        $('#af-count').textContent = 'Showing ' + afVisible.length + ' of ' + AUDIT_EVENTS.length + ' events' +
+          (filtered ? ' (filtered)' : '');
+      }
+
+      $('#af-search').addEventListener('input', function () { afFilter.q = this.value.trim(); afApplyFilter(); });
+      $('#af-from').addEventListener('change', function () { afFilter.from = this.value; afApplyFilter(); });
+      $('#af-to').addEventListener('change', function () { afFilter.to = this.value; afApplyFilter(); });
+      /* action chips: multi-select toggle (no selection = all actions) */
+      $$('#af-action-bar [data-audit-action]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var a = chip.getAttribute('data-audit-action');
+          var i = afFilter.actions.indexOf(a);
+          if (i >= 0) { afFilter.actions.splice(i, 1); chip.classList.remove('active'); }
+          else { afFilter.actions.push(a); chip.classList.add('active'); }
+          afApplyFilter();
+        });
+      });
+      $$('#af-sort-bar [data-audit-sort]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $$('#af-sort-bar [data-audit-sort]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          afFilter.sort = btn.getAttribute('data-audit-sort');
+          afApplyFilter();
+        });
+      });
+      $('#af-clear').addEventListener('click', function () {
+        afFilter = { q: '', from: '', to: '', actions: [], sort: 'newest' };
+        $('#af-search').value = ''; $('#af-from').value = ''; $('#af-to').value = '';
+        $$('#af-action-bar [data-audit-action]').forEach(function (c) { c.classList.remove('active'); });
+        $$('#af-sort-bar [data-audit-sort]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-audit-sort') === 'newest');
+        });
+        afApplyFilter();
+        toast('Filters cleared', 'info');
+      });
+
+      /* CSV export: the currently filtered rows only */
+      $('#btn-audit-export').addEventListener('click', function () {
+        var HEAD = ['Timestamp', 'Actor', 'Action', 'Detail'];
+        function cell(v) {
+          v = String(v == null ? '' : v);
+          return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+        }
+        var lines = [HEAD.join(',')];
+        afVisible.forEach(function (ev) {
+          lines.push([ev.ts, ev.actor, ev.label, ev.detail].map(cell).join(','));
+        });
+        // BOM so Excel opens the UTF-8 file with correct encoding
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'kunci-audit-log-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Exported ' + afVisible.length + ' audit event(s) to CSV', 'ok');
+      });
+
+      afApplyFilter(); // initial render
+    }
+
+    /* User privileges — super admin (superadmin-users.html). Internal SAJ
+       staff list (Entra ID accounts) with search, filter by department
+       and privileges, clear, an add-user modal, and an editor modal for
+       the approver / admin privileges; super admin stays read-only
+       (managed in Entra ID). */
+    var usersBody = $('#users-body');
+    if (usersBody) {
+      var ufFilter = { q: '', dept: '', priv: '' };
+      var pmModal = $('#privs-modal');
+      var auModal = $('#adduser-modal');
+      var pmUser = null;
+
+      /* privilege membership from a row's badge cell: the badge text
+         is the source of truth in this mockup (Approver / Admin /
+         Super admin; plain "Staff" = no privileges). */
+      function rowPrivs(row) {
+        var cell = $('[data-privs]', row);
+        var txt = cell ? cell.textContent : '';
+        return {
+          approver: /Approver/.test(txt),
+          admin: /Admin\b/.test(txt) && !/Super admin/.test(txt),
+          superadmin: /Super admin/.test(txt)
+        };
+      }
+      function ufVisibleRows() {
+        var q = ufFilter.q.toLowerCase();
+        return $$('#users-body tr[data-user]').filter(function (row) {
+          var name = row.cells[0].textContent;
+          var email = row.cells[1].textContent;
+          var dept = row.cells[2].textContent;
+          var hay = (name + ' ' + email + ' ' + dept).toLowerCase();
+          if (q && hay.indexOf(q) < 0) return false;
+          if (ufFilter.dept && dept !== ufFilter.dept) return false;
+          if (ufFilter.priv) {
+            var privs = rowPrivs(row);
+            if (ufFilter.priv === 'staff') {
+              if (privs.approver || privs.admin || privs.superadmin) return false;
+            } else if (!privs[ufFilter.priv]) return false;
+          }
+          return true;
+        });
+      }
+      function ufApplyFilter() {
+        var rows = ufVisibleRows();
+        $$('#users-body tr[data-user]').forEach(function (row) {
+          row.style.display = rows.indexOf(row) >= 0 ? '' : 'none';
+        });
+        var filtered = !!(ufFilter.q || ufFilter.dept || ufFilter.priv);
+        $('#uf-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#users-body tr[data-user]').length + ' staff' +
+          (filtered ? ' (filtered)' : '');
+      }
+      $('#uf-search').addEventListener('input', function () { ufFilter.q = this.value.trim(); ufApplyFilter(); });
+      $('#uf-dept').addEventListener('change', function () { ufFilter.dept = this.value; ufApplyFilter(); });
+      $('#uf-priv').addEventListener('change', function () { ufFilter.priv = this.value; ufApplyFilter(); });
+      $('#uf-clear').addEventListener('click', function () {
+        ufFilter = { q: '', dept: '', priv: '' };
+        $('#uf-search').value = ''; $('#uf-dept').value = ''; $('#uf-priv').value = '';
+        ufApplyFilter();
+        toast('Filters cleared', 'info');
+      });
+
+      function closePrivs() { pmModal.classList.add('hidden'); }
+      $$('[data-edit-privs]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pmUser = btn.getAttribute('data-edit-privs');
+          var row = $('tr[data-user="' + pmUser + '"]');
+          var badges = row ? $('[data-privs]', row) : null;
+          var has = { approver: false, admin: false };
+          if (badges) {
+            has.approver = /Approver/.test(badges.textContent);
+            has.admin = /Admin\b/.test(badges.textContent) && !/Super admin/.test(badges.textContent);
+          }
+          $('#pm-user').textContent = row ? row.cells[0].textContent : pmUser;
+          $('#pm-email').textContent = row ? row.cells[1].textContent : '—';
+          $('#pm-dept').textContent = row ? row.cells[2].textContent : '—';
+          $('#pm-approver').checked = has.approver;
+          $('#pm-admin').checked = has.admin;
+          pmModal.classList.remove('hidden');
+          $('#pm-approver').focus();
+        });
+      });
+      $('#privs-close').addEventListener('click', closePrivs);
+      $('#pm-cancel').addEventListener('click', closePrivs);
+      pmModal.addEventListener('click', function (e) { if (e.target === pmModal) closePrivs(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !pmModal.classList.contains('hidden')) closePrivs();
+      });
+      $('#pm-save').addEventListener('click', function () {
+        // TODO(integration): PUT /api/admin/users/{id}/privileges
+        // { approver, admin } — the super admin flag is Entra ID only.
+        var row = $('tr[data-user="' + pmUser + '"]');
+        if (row) {
+          var cell = $('[data-privs]', row);
+          if (cell) {
+            var html = '';
+            if ($('#pm-approver').checked) html += '<span class="badge badge-approved">Approver</span> ';
+            if ($('#pm-admin').checked) html += '<span class="badge badge-checkedin">Admin</span> ';
+            if (/Super admin/.test(cell.textContent)) html += '<span class="badge badge-pending">Super admin</span>';
+            cell.innerHTML = html || '<span class="badge badge-completed">Staff</span>';
+          }
+        }
+        closePrivs();
+        toast('Privileges updated for ' + ($('#pm-user').textContent || pmUser), 'ok');
+      });
+
+      /* add user — grants KUNCI access to an existing SAJ Entra ID
+         account. The row lands in the table as plain staff. */
+      function closeAddUser() { auModal.classList.add('hidden'); }
+      var addBtn = $('#btn-add-user');
+      if (addBtn) addBtn.addEventListener('click', function () {
+        ['f-au-name', 'f-au-email', 'f-au-dept'].forEach(function (f) { clearInvalid($('#' + f)); });
+        $('#au-name').value = '';
+        $('#au-email').value = '';
+        $('#au-dept').value = '';
+        auModal.classList.remove('hidden');
+        $('#au-name').focus();
+      });
+      $('#au-close').addEventListener('click', closeAddUser);
+      auModal.addEventListener('click', function (e) { if (e.target === auModal) closeAddUser(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !auModal.classList.contains('hidden')) closeAddUser();
+      });
+      $('#au-save').addEventListener('click', function () {
+        var name = $('#au-name'), email = $('#au-email'), dept = $('#au-dept');
+        var bad = null;
+        clearInvalid($('#f-au-name')); clearInvalid($('#f-au-email')); clearInvalid($('#f-au-dept'));
+        if (name.value.trim().length < 2) { markInvalid($('#f-au-name'), name); bad = name; }
+        // SAJ corporate Entra ID address
+        if (!/@saj\.com\.my$/i.test(email.value.trim())) { markInvalid($('#f-au-email'), email); if (!bad) bad = email; }
+        if (!dept.value) { markInvalid($('#f-au-dept'), dept); if (!bad) bad = dept; }
+        if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
+        // TODO(integration): POST /api/admin/users — provision KUNCI
+        // access for the Entra ID account.
+        var id = 'sample.staff.' + String.fromCharCode(97 + Math.floor(Math.random() * 26)) + Date.now() % 100;
+        var tr = document.createElement('tr');
+        tr.setAttribute('data-user', id);
+        tr.innerHTML =
+          '<td>' + name.value.trim() + '</td>' +
+          '<td class="t-meta">' + email.value.trim() + '</td>' +
+          '<td class="t-meta">' + dept.value + '</td>' +
+          '<td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>' +
+          '<td class="t-act"><button type="button" class="btn btn-sm" data-edit-privs="' + id + '">Edit privileges</button></td>';
+        usersBody.appendChild(tr);
+        // bind the editor modal to the newly added row's button
+        bindEditPrivs(tr.querySelector('[data-edit-privs]'));
+        closeAddUser();
+        ufApplyFilter();
+        toast('User added — ' + name.value.trim() + ' can now sign in with Entra ID', 'ok');
+      });
+      // helper: bind a single Edit privileges button (used for added rows)
+      function bindEditPrivs(btn) {
+        btn.addEventListener('click', function () {
+          pmUser = btn.getAttribute('data-edit-privs');
+          var row = btn.closest('tr');
+          var badges = row ? $('[data-privs]', row) : null;
+          var has = { approver: false, admin: false };
+          if (badges) {
+            has.approver = /Approver/.test(badges.textContent);
+            has.admin = /Admin\b/.test(badges.textContent) && !/Super admin/.test(badges.textContent);
+          }
+          $('#pm-user').textContent = row ? row.cells[0].textContent : pmUser;
+          $('#pm-email').textContent = row ? row.cells[1].textContent : '—';
+          $('#pm-dept').textContent = row ? row.cells[2].textContent : '—';
+          $('#pm-approver').checked = has.approver;
+          $('#pm-admin').checked = has.admin;
+          pmModal.classList.remove('hidden');
+          $('#pm-approver').focus();
+        });
+      }
+
+      ufApplyFilter(); // initial render
+    }
+
     /* QR / detail modal — dashboard + my-visit pages (visitor & staff).
        Row-level visit data keyed by the row's data-visit ref; the QR view
        for approved visits, full details otherwise. */
     var dModal = $('#detail-modal');
     if (dModal) {
       var MY_VISITS = {
-        'KUNCI-DEMO-001': { status: 'approved', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '17 Nov 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)' },
-        'KUNCI-DEMO-002': { status: 'pending', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff A (Operations)', dept: 'Operations', purpose: 'Site visit', loc: 'WTP Semangar · LRA/WTP', when: '21 Nov 2026 · 14:00 – 17:00' },
-        'KUNCI-DEMO-003': { status: 'completed', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Document drop-off', loc: 'FMD Office, HQ · HQ', when: '03 Nov 2026 · 10:00 – 11:00', approvedBy: 'Sample Staff C (Finance) (delegated)', checkedIn: '10:05', checkedOut: '10:52' },
-        'KUNCI-DEMO-004': { status: 'rejected', visitor: 'Sample Visitor', type: 'Contractor — XYZ Works Sdn Bhd', host: 'Sample Approver (Engineering)', dept: 'Engineering', purpose: 'Construction', loc: 'WTP Congok · LRA/WTP', when: '28 Oct 2026 · 08:00 – 17:00', rejectedBy: 'Sample Approver (Engineering)', remark: 'Visit window clashes with scheduled shutdown works' },
-        'KUNCI-DEMO-020': { status: 'approved', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '02 Dec 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)' },
-        'KUNCI-DEMO-021': { status: 'pending', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Meeting', loc: 'HQ Johor Bahru · HQ', when: '05 Dec 2026 · 10:00 – 11:00' },
-        'KUNCI-DEMO-022': { status: 'rejected', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff B (Engineering)', dept: 'Engineering', purpose: 'Site visit', loc: 'Depot Parit Raja · Depot', when: '20 Nov 2026 · 14:00 – 17:00', rejectedBy: 'Sample Staff B (Engineering)', remark: 'Visit window clashing with shutdown works' }
+        'KUNCI-DEMO-001': { status: 'approved', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '17 Nov 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
+          { label: 'Visit submitted', ts: '14 Nov 2026 · 10:22', by: 'Sample Visitor' },
+          { label: 'Visit approved', ts: '14 Nov 2026 · 16:05', by: 'Sample Approver (HSE)' }
+        ] },
+        'KUNCI-DEMO-002': { status: 'pending', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff A (Operations)', dept: 'Operations', purpose: 'Site visit', loc: 'WTP Semangar · LRA/WTP', when: '21 Nov 2026 · 14:00 – 17:00', chronology: [
+          { label: 'Visit submitted', ts: '30 Nov 2026 · 09:14', by: 'Sample Visitor' },
+          { label: 'Pending approval', ts: '—', by: 'Waiting for ' + 'Sample Staff A (Operations)' }
+        ] },
+        'KUNCI-DEMO-003': { status: 'completed', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Document drop-off', loc: 'FMD Office, HQ · HQ', when: '03 Nov 2026 · 10:00 – 11:00', approvedBy: 'Sample Staff C (Finance) (delegated)', checkedIn: '10:05', checkedOut: '10:52', chronology: [
+          { label: 'Visit submitted', ts: '31 Oct 2026 · 15:40', by: 'Sample Visitor' },
+          { label: 'Visit approved', ts: '01 Nov 2026 · 08:31', by: 'Sample Staff C (Finance) (delegated)' },
+          { label: 'Checked in at guard post', ts: '03 Nov 2026 · 10:05', by: 'Sample Guard' },
+          { label: 'Checked out at guard post', ts: '03 Nov 2026 · 10:52', by: 'Sample Guard' }
+        ] },
+        'KUNCI-DEMO-004': { status: 'rejected', visitor: 'Sample Visitor', type: 'Contractor — XYZ Works Sdn Bhd', host: 'Sample Approver (Engineering)', dept: 'Engineering', purpose: 'Construction', loc: 'WTP Congok · LRA/WTP', when: '28 Oct 2026 · 08:00 – 17:00', rejectedBy: 'Sample Approver (Engineering)', remark: 'Visit window clashes with scheduled shutdown works', chronology: [
+          { label: 'Visit submitted', ts: '25 Oct 2026 · 11:02', by: 'Sample Visitor' },
+          { label: 'Visit rejected', ts: '26 Oct 2026 · 09:47', by: 'Sample Approver (Engineering)' }
+        ] },
+        'KUNCI-DEMO-020': { status: 'approved', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '02 Dec 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
+          { label: 'Visit submitted', ts: '29 Nov 2026 · 14:18', by: 'Sample Staff A (Operations)' },
+          { label: 'Visit approved', ts: '30 Nov 2026 · 08:52', by: 'Sample Approver (HSE)' }
+        ] },
+        'KUNCI-DEMO-021': { status: 'pending', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Meeting', loc: 'HQ Johor Bahru · HQ', when: '05 Dec 2026 · 10:00 – 11:00', chronology: [
+          { label: 'Visit submitted', ts: '02 Dec 2026 · 11:36', by: 'Sample Staff A (Operations)' },
+          { label: 'Pending approval', ts: '—', by: 'Waiting for Sample Staff C (Finance)' }
+        ] },
+        'KUNCI-DEMO-022': { status: 'rejected', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff B (Engineering)', dept: 'Engineering', purpose: 'Site visit', loc: 'Depot Parit Raja · Depot', when: '20 Nov 2026 · 14:00 – 17:00', rejectedBy: 'Sample Staff B (Engineering)', remark: 'Visit window clashing with shutdown works', chronology: [
+          { label: 'Visit submitted', ts: '17 Nov 2026 · 16:09', by: 'Sample Staff A (Operations)' },
+          { label: 'Visit rejected', ts: '18 Nov 2026 · 10:24', by: 'Sample Staff B (Engineering)' }
+        ] }
       };
       function myStatusBadge(s) {
         var map = { approved: ['badge-approved', 'Approved'], pending: ['badge-pending', 'Pending approval'], completed: ['badge-completed', 'Completed'], rejected: ['badge-rejected', 'Rejected'] };
@@ -407,7 +1104,28 @@
           '<dt>Checked in</dt><dd>' + (v.checkedIn || '—') + '</dd>' +
           '<dt>Checked out</dt><dd>' + (v.checkedOut || '—') + '</dd>' +
           (v.remark ? '<dt>Remark</dt><dd>' + v.remark + '</dd>' : '') +
-        '</dl>';
+        '</dl>' + myChronologyHtml(v);
+      }
+      /* Chronology timeline: the visit's lifecycle events in order
+         (submitted → approved/rejected → checked in → checked out).
+         Uses the same .chrono timeline style as the guard pages'
+         chronology modal; visits without chronology data (mock
+         fallback rows) show no timeline. */
+      function myChronologyHtml(v) {
+        var events = v.chronology || [];
+        if (!events.length) return '';
+        var items = events.map(function (ev, i) {
+          var last = i === events.length - 1;
+          return '<li class="' + (last ? 'done' : '') + '">' +
+            '<div class="c-t">' + ev.label + '</div>' +
+            '<div class="c-d">' + (ev.ts && ev.ts !== '—' ? ev.ts : 'Pending') + '</div>' +
+            '<div class="c-m">' + (ev.by || '') + '</div>' +
+          '</li>';
+        }).join('');
+        return '<div class="chrono-section" aria-label="Visit chronology">' +
+          '<div class="chrono-h">Chronology</div>' +
+          '<ol class="chrono">' + items + '</ol>' +
+        '</div>';
       }
       function openDetail(title, bodyHtml) {
         $('#detail-title').textContent = title;
@@ -416,27 +1134,54 @@
         $('#detail-close').focus();
       }
       function closeDetail() { dModal.classList.add('hidden'); }
-      $$('[data-qr]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var ref = (btn.closest('.visit-row') || {}).getAttribute ? btn.closest('.visit-row').getAttribute('data-visit') : null;
-          var v = MY_VISITS[ref] || MY_VISITS['KUNCI-DEMO-001'];
-          openDetail('QR Pass — ' + (ref || 'KUNCI-DEMO-001'),
-            '<div style="display:flex; flex-direction:column; align-items:center; gap:12px">' +
-            '<div class="qr-box" aria-label="Mock QR code">' +
-            '<svg viewBox="0 0 21 21" width="100" height="100" shape-rendering="crispEdges">' +
-            Array.from({ length: 21 }, function (_, r) {
-              return Array.from({ length: 21 }, function (_, c) {
-                var on = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7) ? (r % 6 === 0 || c % 6 === 0 || (r > 1 && r < 5 && c > 1 && c < 5)) : ((r * 7 + c * 13) % 5 < 2);
-                return on ? '<rect x="' + c + '" y="' + r + '" width="1" height="1" fill="#1E293B"/>' : '';
-              }).join('');
-            }).join('') +
-            '</svg></div>' +
-            '<div><b>' + (v.loc || '—') + '</b> · ' + (v.when || '—') + '</div>' +
-            myStatusBadge('approved') +
-            '</div>' +
-            '<div style="margin-top:14px">' + myDetailHtml(v) + '</div>');
+
+      /* QR PASS — full-screen view. The code fills the screen (up to
+         ~82% of the smaller viewport dimension) so the guard can scan
+         it easily at the post, especially on the visitor's phone. */
+      var qrModal = $('#qr-modal');
+      if (qrModal) {
+        function openQrPass(ref, v) {
+          var cells = '';
+          for (var r = 0; r < 21; r++) {
+            for (var c = 0; c < 21; c++) {
+              var on = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7)
+                ? (r % 6 === 0 || c % 6 === 0 || (r > 1 && r < 5 && c > 1 && c < 5))
+                : ((r * 7 + c * 13) % 5 < 2);
+              if (on) cells += '<rect x="' + c + '" y="' + r + '" width="1" height="1" fill="#1E293B"/>';
+            }
+          }
+          $('#qr-modal-title').textContent = 'QR Pass';
+          $('#qr-modal-body').innerHTML =
+            '<div class="qr-pass">' +
+              '<div class="qr-ref-line">' + ref + '</div>' +
+              '<div class="qr-stage">' +
+                '<div class="qr-big" aria-label="Mock QR code">' +
+                  '<svg viewBox="0 0 21 21" shape-rendering="crispEdges">' + cells + '</svg>' +
+                '</div>' +
+                '<div class="qr-line"><b>' + (v.loc || '—') + '</b> · ' + (v.when || '—') + '</div>' +
+                myStatusBadge('approved') +
+                '<p class="qr-hint">Show this pass to the guard at the post for scanning.</p>' +
+              '</div>' +
+              '<div class="qr-details">' + myDetailHtml(v) + '</div>' +
+            '</div>';
+          qrModal.classList.remove('hidden');
+          $('#qr-modal-close').focus();
+        }
+        function closeQrPass() { qrModal.classList.add('hidden'); }
+        $('#qr-modal-close').addEventListener('click', closeQrPass);
+        qrModal.addEventListener('click', function (e) { if (e.target === qrModal) closeQrPass(); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !qrModal.classList.contains('hidden')) closeQrPass();
         });
-      });
+        $$('[data-qr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var ref = (btn.closest('.visit-row') || {}).getAttribute ? (btn.closest('.visit-row').getAttribute('data-visit') || 'KUNCI-DEMO-001') : 'KUNCI-DEMO-001';
+            if (btn.closest('tr')) ref = (btn.closest('tr').getAttribute('data-visit') || 'KUNCI-DEMO-001');
+            var v = MY_VISITS[ref] || MY_VISITS['KUNCI-DEMO-001'];
+            openQrPass(ref, v);
+          });
+        });
+      }
       $$('[data-detail]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var row = btn.closest('.visit-row');
@@ -488,18 +1233,60 @@
 
     function goToStage(n, direction) {
       if (n < 1 || n > TOTAL_STAGES) return;
+      /* forward transitions buffer with a skeleton of the next step's
+         layout (form grids / review rows) — production fetches hosts,
+         locations and the review snapshot between steps */
+      if (direction !== 'back' && !nvStageLoading(n)) return;
+    }
+
+    /* skeleton mirroring each new-visit step's layout, shown ~600ms */
+    var nvLoading = false;
+    function nvSkeletonFor(n) {
+      if (n === 2) {
+        // visit details: two-column field grid + a photo block + actions
+        return '<div class="sk-fields">' +
+          '<div class="sk-field"><div class="sk-lab" data-sk></div><div class="sk-in" data-sk></div></div>'.repeat(4) +
+          '<div class="sk-field"><div class="sk-lab" data-sk></div><div class="sk-in" data-sk></div></div>' +
+          '<div class="sk-field sk-full"><div class="sk-lab" data-sk></div><div class="sk-in" data-sk></div></div>' +
+        '</div>' +
+        '<div class="sk-fields">' +
+          '<div class="sk-field"><div class="sk-lab" data-sk></div><div class="sk-in" data-sk></div></div>'.repeat(2) +
+        '</div>' +
+        '<div class="sk-actions"><div class="sk-btn" data-sk></div><div class="sk-btn primary" aria-hidden="true"></div></div>';
+      }
+      // review & acknowledge: dl rows + acknowledgement blocks + submit
+      return '<div class="sk-rows">' +
+        '<div class="sk-row"><div class="sk-lbl" data-sk></div><div class="sk-val" data-sk></div></div>'.repeat(7) +
+      '</div>' +
+      '<div class="sk-field" style="margin-top:6px"><div class="sk-lab" data-sk style="width:30%"></div><div class="sk-in" data-sk></div></div>' +
+      '<div class="sk-actions"><div class="sk-btn" data-sk></div><div class="sk-btn primary" aria-hidden="true"></div></div>';
+    }
+    function nvStageLoading(n) {
+      if (nvLoading) return false;
+      nvLoading = true;
+      var target = stages[n];
       stages[stage].classList.add('hidden');
       stage = n;
-      var target = stages[stage];
-      // directional slide animation
-      target.classList.remove('wz-stage', 'back');
-      void target.offsetWidth;
-      target.classList.add('wz-stage');
-      if (direction === 'back') target.classList.add('back');
-      target.classList.remove('hidden');
+      target.classList.remove('wz-stage', 'back', 'hidden');
+      var pos = getComputedStyle(target).position;
+      if (pos === 'static') target.style.position = 'relative';
+      var ov = document.createElement('div');
+      ov.className = 'wz-skeleton';
+      ov.setAttribute('role', 'status');
+      ov.setAttribute('aria-label', 'Loading next step');
+      ov.innerHTML = nvSkeletonFor(n);
+      target.appendChild(ov);
       renderStepper();
       if (liveEl) liveEl.textContent = 'Step ' + stage + ' of ' + TOTAL_STAGES + ': ' + STAGE_NAMES[stage];
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(function () {
+        ov.remove();
+        nvLoading = false;
+        target.classList.remove('wz-stage');
+        void target.offsetWidth;
+        target.classList.add('wz-stage');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 600);
+      return true;
     }
 
     /* ---- stage-gate validation ---- */
@@ -551,8 +1338,22 @@
     $('#btn-next-2').addEventListener('click', function () {
       if (stage2Valid()) { buildReview(); goToStage(3); }
     });
-    $('#btn-back-2').addEventListener('click', function () { goToStage(1, 'back'); });
-    $('#btn-back-3').addEventListener('click', function () { goToStage(2, 'back'); });
+    /* back navigation swaps instantly with the reverse slide — no
+       fetch is needed to revisit an already-completed step */
+    function nvGoBack(n) {
+      stages[stage].classList.add('hidden');
+      stage = n;
+      var target = stages[stage];
+      target.classList.remove('wz-stage', 'back');
+      void target.offsetWidth;
+      target.classList.add('wz-stage', 'back');
+      target.classList.remove('hidden');
+      renderStepper();
+      if (liveEl) liveEl.textContent = 'Step ' + stage + ' of ' + TOTAL_STAGES + ': ' + STAGE_NAMES[stage];
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    $('#btn-back-2').addEventListener('click', function () { nvGoBack(1); });
+    $('#btn-back-3').addEventListener('click', function () { nvGoBack(2); });
 
     /* ---- stage 3: review summary ---- */
     function buildReview() {
@@ -609,11 +1410,101 @@
       clearInvalid($('#' + fieldId));
     }
 
+    /* Searchable combobox for the host field: typing filters the
+       staff list (match anywhere in the name), the chevron opens the
+       full list, arrow keys move, Enter picks, Escape closes. The
+       input keeps the id nv-host so .value reads work unchanged. */
+    function makeCombo(input, listEl, getOptions) {
+      var root = input.closest('.combo');
+      var activeIdx = -1;
+      var filtered = [];
+
+      function renderList(items) {
+        filtered = items;
+        activeIdx = -1;
+        if (!items.length) {
+          listEl.innerHTML = '<li class="combo-empty" role="option" aria-disabled="true">No matches</li>';
+        } else {
+          listEl.innerHTML = items.map(function (o) {
+            var sel = input.value === o ? ' aria-selected="true"' : '';
+            return '<li role="option" data-value="' + o + '"' + sel + '>' + o + '</li>';
+          }).join('');
+        }
+        listEl.classList.remove('hidden');
+        root.classList.add('open');
+        input.setAttribute('aria-expanded', 'true');
+      }
+      function closeList() {
+        listEl.classList.add('hidden');
+        root.classList.remove('open');
+        input.setAttribute('aria-expanded', 'false');
+      }
+      function pick(value) {
+        input.value = value;
+        closeList();
+        clearInvalid(input.closest('.field'));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      function matches(q) {
+        var opts = getOptions();
+        if (!q) return opts;
+        q = q.toLowerCase();
+        return opts.filter(function (o) { return o.toLowerCase().indexOf(q) >= 0; });
+      }
+      function setActive(idx) {
+        var lis = listEl.querySelectorAll('li[data-value]');
+        if (!lis.length) return;
+        activeIdx = (idx + lis.length) % lis.length;
+        lis.forEach(function (li, i) { li.classList.toggle('active', i === activeIdx); });
+        lis[activeIdx].scrollIntoView({ block: 'nearest' });
+      }
+
+      input.addEventListener('focus', function () { renderList(matches(input.value)); });
+      input.addEventListener('input', function () { renderList(matches(input.value)); });
+      input.addEventListener('keydown', function (e) {
+        if (listEl.classList.contains('hidden')) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { renderList(matches(input.value)); setActive(0); e.preventDefault(); }
+          return;
+        }
+        if (e.key === 'ArrowDown') { setActive(activeIdx + 1); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { setActive(activeIdx - 1); e.preventDefault(); }
+        else if (e.key === 'Enter') {
+          var lis = listEl.querySelectorAll('li[data-value]');
+          if (activeIdx >= 0 && lis[activeIdx]) pick(lis[activeIdx].getAttribute('data-value'));
+          else if (lis.length === 1) pick(lis[0].getAttribute('data-value'));
+          e.preventDefault();
+        } else if (e.key === 'Escape') { closeList(); e.stopPropagation(); }
+      });
+      listEl.addEventListener('mousedown', function (e) {
+        var li = e.target.closest('li[data-value]');
+        if (li) { pick(li.getAttribute('data-value')); e.preventDefault(); }
+      });
+      var toggle = root.querySelector('.combo-toggle');
+      if (toggle) toggle.addEventListener('click', function () {
+        if (listEl.classList.contains('hidden')) { input.focus(); renderList(matches('')); }
+        else closeList();
+      });
+      document.addEventListener('click', function (e) {
+        if (!root.contains(e.target)) closeList();
+      });
+    }
+
+    var hostInput = $('#nv-host');
+    var hostList = $('#nv-host-list');
+    var hostOptions = [];
+    if (hostInput && hostList) makeCombo(hostInput, hostList, function () { return hostOptions; });
+
     $('#nv-loc-type').addEventListener('change', function () {
       fillDependent($('#nv-loc'), 'f-loc-2', LOCATIONS, this.value, this.value ? 'Select location' : 'Select type of location first');
     });
     $('#nv-dept').addEventListener('change', function () {
-      fillDependent($('#nv-host'), 'f-host', STAFF, this.value, this.value ? 'Select host' : 'Select department first');
+      /* host options follow the department; the combo input replaces
+         the old disabled select */
+      hostOptions = STAFF[this.value] || [];
+      hostInput.value = '';
+      hostInput.disabled = hostOptions.length === 0;
+      hostInput.setAttribute('placeholder', hostOptions.length ? 'Type to search or browse hosts' : 'Select department first');
+      clearInvalid($('#f-host'));
     });
 
     /* "Other" free-text reveal for purpose (#5) */
@@ -727,13 +1618,74 @@
 
     function gGoStage(n, direction) {
       if (n < 1 || n > G_STAGES) return;
+      /* forward transitions show a brief loading buffer over the card —
+         in production the next step's data (visit details, photos) needs
+         fetching after the scan; the buffer makes that wait visible */
+      if (direction !== 'back' && !gStageLoading(n)) return;
+    }
+
+    /* skeleton buffer: the incoming step renders as a shimmering skeleton
+       that mirrors its own layout while it "loads" (~600ms mock buffer;
+       production fetches visit details/photos between steps). Returns
+       false when already loading. */
+    var gLoading = false;
+    function gSkeletonFor(n) {
+      if (n === 2) {
+        // review step: dt/dd detail rows + the visitor photo block + actions
+        return '<div class="sk-rows">' +
+          '<div class="sk-row"><div class="sk-lbl" data-sk></div><div class="sk-val" data-sk></div></div>'.repeat(6) +
+        '</div>' +
+          '<div class="sk-lbl-lg" data-sk></div>' +
+          '<div class="sk-photo" data-sk></div>' +
+          '<div class="sk-actions"><div class="sk-btn" data-sk></div><div class="sk-btn primary" aria-hidden="true"></div></div>';
+      }
+      // photo & check-in step: visit row + fields + actions
+      return '<div class="sk-rows">' +
+        '<div class="sk-row"><div class="sk-lbl" data-sk></div><div class="sk-val" data-sk></div></div>' +
+      '</div>' +
+      '<div class="sk-fields">' +
+        '<div class="sk-field sk-full"><div class="sk-lab" data-sk></div><div class="sk-in" data-sk></div></div>' +
+      '</div>' +
+      '<div class="sk-actions"><div class="sk-btn" data-sk></div><div class="sk-btn primary" aria-hidden="true"></div></div>';
+    }
+    function gStageLoading(n) {
+      if (gLoading) return false;
+      gLoading = true;
+      var target = gStages[n];
+      // reveal the target stage immediately but cover it with the skeleton
+      gStages[gStage].classList.add('hidden');
+      gStage = n;
+      target.classList.remove('wz-stage', 'back', 'hidden');
+      var pos = getComputedStyle(target).position;
+      if (pos === 'static') target.style.position = 'relative';
+      var ov = document.createElement('div');
+      ov.className = 'wz-skeleton';
+      ov.setAttribute('role', 'status');
+      ov.setAttribute('aria-label', 'Loading next step');
+      ov.innerHTML = gSkeletonFor(n);
+      target.appendChild(ov);
+      gRenderStepper();
+      if (gLive) gLive.textContent = 'Step ' + gStage + ' of ' + G_STAGES + ': ' + G_STAGE_NAMES[gStage];
+      setTimeout(function () {
+        ov.remove();
+        gLoading = false;
+        // now run the slide-in animation on the revealed content
+        target.classList.remove('wz-stage');
+        void target.offsetWidth;
+        target.classList.add('wz-stage');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 600);
+      return true;
+    }
+
+    /* back navigation swaps instantly (no fetch needed to go back) */
+    function gGoBack(n) {
       gStages[gStage].classList.add('hidden');
       gStage = n;
       var target = gStages[gStage];
       target.classList.remove('wz-stage', 'back');
       void target.offsetWidth;
-      target.classList.add('wz-stage');
-      if (direction === 'back') target.classList.add('back');
+      target.classList.add('wz-stage', 'back');
       target.classList.remove('hidden');
       gRenderStepper();
       if (gLive) gLive.textContent = 'Step ' + gStage + ' of ' + G_STAGES + ': ' + G_STAGE_NAMES[gStage];
@@ -770,14 +1722,14 @@
     });
 
     /* ---- stage 2 → 3 ---- */
-    $('#btn-back-2').addEventListener('click', function () { gGoStage(1, 'back'); });
+    $('#btn-back-2').addEventListener('click', function () { gGoBack(1); });
     $('#btn-next-2').addEventListener('click', function () { gGoStage(3); });
 
     /* ---- stage 3: vehicle photo (in-app camera), then check in ---- */
     $('#btn-photo-checkin').addEventListener('click', function () {
       // TODO(integration): in-app camera capture.
       gPhotoIn = true;
-      this.querySelector('.btn-ic').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      this.querySelector('.btn-ic').innerHTML = '<svg class="tick-success" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
       clearInvalid($('#f-photo-checkin'));
       toast('Vehicle photo captured (mock)', 'ok');
     });
@@ -792,7 +1744,7 @@
       return true;
     }
 
-    $('#btn-back-3').addEventListener('click', function () { gGoStage(2, 'back'); });
+    $('#btn-back-3').addEventListener('click', function () { gGoBack(2); });
 
     $('#btn-checkin').addEventListener('click', function () {
       if (!gCheckinValid()) return;
@@ -814,6 +1766,25 @@
         window.location.href = 'guard-checkin.html';
       }
     });
+
+    /* ---- stage 2: visitor photo expand ----
+       Click the photo placeholder to view it large — same viewer
+       pattern as the visits/history pages. */
+    var gPhModal = $('#photo-modal');
+    var gPhotoBtn = $('#btn-visitor-photo');
+    if (gPhModal && gPhotoBtn) {
+      gPhotoBtn.addEventListener('click', function () {
+        $('#photo-modal-title').textContent = 'Visitor photo';
+        $('#photo-modal-sub').textContent = ($('#rv-ref').textContent || 'KUNCI-DEMO-001') + ' · from the application';
+        gPhModal.classList.remove('hidden');
+        $('#photo-modal-close').focus();
+      });
+      $('#photo-modal-close').addEventListener('click', function () { gPhModal.classList.add('hidden'); });
+      gPhModal.addEventListener('click', function (e) { if (e.target === gPhModal) gPhModal.classList.add('hidden'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !gPhModal.classList.contains('hidden')) gPhModal.classList.add('hidden');
+      });
+    }
   }
 
   /* ============================================================
@@ -937,7 +1908,12 @@
       if (e.key === 'Escape' && !phModal.classList.contains('hidden')) phModal.classList.add('hidden');
     });
 
-    /* ---- check-out (checked-in rows) ---- */
+    /* ---- check-out (checked-in rows) ----
+       The guard must first confirm the visitor returned the physical
+       pass — the Check Out button stays disabled until the
+       confirmation checkbox is ticked. */
+    var coPassReturned = $('#co-pass-returned');
+    var coBtnTimeout = $('#btn-timeout');
     function openCheckout(ref) {
       coRef = ref;
       var v = VISITS[ref] || { visitor: '—', date: '', checkedIn: '—', window: '—' };
@@ -945,10 +1921,20 @@
       $('#co-visitor').textContent = v.visitor;
       $('#co-in').textContent = (v.date ? v.date + ' · ' : '') + v.checkedIn;
       $('#co-window').textContent = v.window;
+      if (coPassReturned) {
+        coPassReturned.checked = false;
+        if (coBtnTimeout) coBtnTimeout.disabled = true;
+      }
       coModal.classList.remove('hidden');
-      $('#btn-timeout').focus();
+      if (coPassReturned) coPassReturned.focus();
+      else if (coBtnTimeout) coBtnTimeout.focus();
     }
     function closeCheckout() { coModal.classList.add('hidden'); }
+    if (coPassReturned && coBtnTimeout) {
+      coPassReturned.addEventListener('change', function () {
+        coBtnTimeout.disabled = !coPassReturned.checked;
+      });
+    }
 
     $$('[data-checkout]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1243,6 +2229,15 @@
     var cfModal = $('#confirm-modal');
     var approveTargets = []; // refs pending confirmation
 
+    /* when the last request is handled, show the all-done state with a
+       shortcut to the approval history in Visits */
+    function checkApprovalsEmpty() {
+      var remaining = document.querySelectorAll('#requests-list .visit-row').length;
+      var empty = $('#approvals-empty');
+      if (empty) empty.classList.toggle('hidden', remaining > 0);
+    }
+    checkApprovalsEmpty(); // initial (mock list starts non-empty)
+
     function confirmApprove(refs) {
       approveTargets = refs.slice();
       if (!approveTargets.length) return;
@@ -1270,6 +2265,7 @@
         var row = $('.visit-row[data-req="' + ref + '"]');
         if (row) row.remove();
       });
+      checkApprovalsEmpty();
       if (approveTargets.length === 1) {
         var v = REQUESTS[approveTargets[0]] || { visitor: 'Visitor', when: '—' };
         $('#staff-modal-title').textContent = 'Approved';
@@ -1365,6 +2361,7 @@
         var row = $('.visit-row[data-req="' + ref + '"]');
         if (row) row.remove();
       });
+      checkApprovalsEmpty();
       closeReject();
       if (refs.length === 1) {
         var v = REQUESTS[refs[0]] || { visitor: 'Visitor' };
@@ -1392,19 +2389,69 @@
   if (document.body.contains($('#sv-list'))) {
 
     // yyyymmdd for range comparison; visits across the five statuses & dates.
+    // chronology events + vehicle photo state follow the status (script.js renders).
     var SV_VISITS = [
-      { ref: 'KUNCI-DEMO-010', date: '2026-12-02', disp: '02 Dec 2026', visitor: 'Nurul Aina binti Hassan', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'me (Operations)', purpose: 'School / University visit', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'pending' },
-      { ref: 'KUNCI-DEMO-011', date: '2026-12-03', disp: '03 Dec 2026', visitor: 'Tan Weng Choon', org: 'ABC Construction Sdn Bhd', type: 'Contractor', host: 'me (Operations)', purpose: 'Contractor site visit', loc: 'WTP Semangar', time: '14:00 – 17:00', status: 'pending' },
-      { ref: 'KUNCI-DEMO-012', date: '2026-12-04', disp: '04 Dec 2026', visitor: 'Siti Rahmah binti Omar', org: 'Jabatan Kerja Raya', type: 'Government', host: 'me (Operations)', purpose: 'Agency / department visit', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'pending' },
-      { ref: 'KUNCI-DEMO-013', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Faizal bin Karim', org: 'Ranhill Utilities', type: 'SAJ / Group', host: 'me (Operations)', purpose: 'Meeting', loc: 'HQ Johor Bahru', time: '09:00 – 10:30', status: 'approved' },
-      { ref: 'KUNCI-DEMO-014', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Mei Ling Sample', org: 'Pump House Kulai', type: 'SAJ / Group', host: 'Sample Staff B (Engineering)', purpose: 'Site visit', loc: 'Pump House Kulai', time: '11:00 – 12:00', status: 'approved' },
-      { ref: 'KUNCI-DEMO-001', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Sample Visitor', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'Sample Approver (Operations)', purpose: 'Meeting', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'checkedin', checkedIn: '09:04' },
-      { ref: 'KUNCI-DEMO-008', date: '2026-11-30', disp: '30 Nov 2026', visitor: 'Chong Mei Sample', org: 'Depot Parit Raja', type: 'Contractor', host: 'Sample Staff C (Finance)', purpose: 'Document drop-off', loc: 'Depot Parit Raja', time: '10:00 – 11:00', status: 'checkedin', checkedIn: '10:22' },
-      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', type: 'Contractor', host: 'Sample Approver (Engineering)', purpose: 'Construction', loc: 'WTP Congok', time: '08:00 – 17:00', status: 'completed', checkedIn: '08:12', checkedOut: '16:48' },
-      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'FMD Office, HQ', type: 'Government', host: 'Sample Staff D (HR)', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'completed', checkedIn: '10:05', checkedOut: '10:52' },
-      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Depot Senai', type: 'SAJ / Group', host: 'Sample Approver (HSE)', purpose: 'Meeting', loc: 'Depot Senai', time: '09:30 – 11:30', status: 'completed', checkedIn: '09:28', checkedOut: '11:40' },
-      { ref: 'KUNCI-DEMO-009', date: '2026-11-10', disp: '10 Nov 2026', visitor: 'Gopal a/l Sample', org: 'Agency Batu Pahat', type: 'Government', host: 'me (Operations)', purpose: 'Site visit', loc: 'Agency Batu Pahat', time: '11:00 – 13:00', status: 'rejected', remark: 'Visit window clashes with scheduled maintenance' },
-      { ref: 'KUNCI-DEMO-005', date: '2026-11-08', disp: '08 Nov 2026', visitor: 'Wan Ahmad Sample', org: 'Agency Johor Bahru', type: 'Government', host: 'me (Operations)', purpose: 'Meeting', loc: 'Agency Johor Bahru', time: '15:00 – 16:00', status: 'rejected', remark: 'Incomplete supporting documents' }
+      { ref: 'KUNCI-DEMO-010', date: '2026-12-02', disp: '02 Dec 2026', visitor: 'Nurul Aina binti Hassan', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'me (Operations)', purpose: 'School / University visit', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'pending', chronology: [
+        { label: 'Visit application submitted', ts: '30 Nov 2026 · 14:22', by: 'By visitor via web' },
+        { label: 'Pending approval', ts: null, by: 'Waiting for me (Operations)' }
+      ] },
+      { ref: 'KUNCI-DEMO-011', date: '2026-12-03', disp: '03 Dec 2026', visitor: 'Tan Weng Choon', org: 'ABC Construction Sdn Bhd', type: 'Contractor', host: 'me (Operations)', purpose: 'Contractor site visit', loc: 'WTP Semangar', time: '14:00 – 17:00', status: 'pending', chronology: [
+        { label: 'Visit application submitted', ts: '01 Dec 2026 · 09:10', by: 'By visitor via web' },
+        { label: 'Pending approval', ts: null, by: 'Waiting for me (Operations)' }
+      ] },
+      { ref: 'KUNCI-DEMO-012', date: '2026-12-04', disp: '04 Dec 2026', visitor: 'Siti Rahmah binti Omar', org: 'Jabatan Kerja Raya', type: 'Government', host: 'me (Operations)', purpose: 'Agency / department visit', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'pending', chronology: [
+        { label: 'Visit application submitted', ts: '02 Dec 2026 · 11:36', by: 'By visitor via web' },
+        { label: 'Pending approval', ts: null, by: 'Waiting for me (Operations)' }
+      ] },
+      { ref: 'KUNCI-DEMO-013', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Faizal bin Karim', org: 'Ranhill Utilities', type: 'SAJ / Group', host: 'me (Operations)', purpose: 'Meeting', loc: 'HQ Johor Bahru', time: '09:00 – 10:30', status: 'approved', chronology: [
+        { label: 'Visit application submitted', ts: '28 Nov 2026 · 10:14', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '29 Nov 2026 · 08:52', by: 'By me (Operations)' }
+      ] },
+      { ref: 'KUNCI-DEMO-014', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Mei Ling Sample', org: 'Pump House Kulai', type: 'SAJ / Group', host: 'Sample Staff B (Engineering)', purpose: 'Site visit', loc: 'Pump House Kulai', time: '11:00 – 12:00', status: 'approved', chronology: [
+        { label: 'Visit application submitted', ts: '27 Nov 2026 · 16:40', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '28 Nov 2026 · 09:15', by: 'By Sample Staff B (Engineering)' }
+      ] },
+      { ref: 'KUNCI-DEMO-001', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Sample Visitor', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'Sample Approver (Operations)', purpose: 'Meeting', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'checkedin', checkedIn: '09:04', vehiclePhoto: true, chronology: [
+        { label: 'Visit application submitted', ts: '28 Nov 2026 · 10:22', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '29 Nov 2026 · 08:30', by: 'By Sample Approver (Operations)' },
+        { label: 'QR pass scanned at guard post', ts: '01 Dec 2026 · 09:04', by: 'By Sample Guard' },
+        { label: 'Checked in', ts: '01 Dec 2026 · 09:04', by: 'Vehicle photo recorded' }
+      ] },
+      { ref: 'KUNCI-DEMO-008', date: '2026-11-30', disp: '30 Nov 2026', visitor: 'Chong Mei Sample', org: 'Depot Parit Raja', type: 'Contractor', host: 'Sample Staff C (Finance)', purpose: 'Document drop-off', loc: 'Depot Parit Raja', time: '10:00 – 11:00', status: 'checkedin', checkedIn: '10:22', chronology: [
+        { label: 'Visit application submitted', ts: '27 Nov 2026 · 13:05', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '28 Nov 2026 · 09:44', by: 'By Sample Staff C (Finance)' },
+        { label: 'QR pass scanned at guard post', ts: '30 Nov 2026 · 10:22', by: 'By Sample Guard' },
+        { label: 'Checked in', ts: '30 Nov 2026 · 10:22', by: 'Vehicle photo pending — add it in the details' }
+      ] },
+      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', type: 'Contractor', host: 'Sample Approver (Engineering)', purpose: 'Construction', loc: 'WTP Congok', time: '08:00 – 17:00', status: 'completed', checkedIn: '08:12', checkedOut: '16:48', vehiclePhoto: true, chronology: [
+        { label: 'Visit application submitted', ts: '16 Nov 2026 · 15:20', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '16 Nov 2026 · 17:02', by: 'By Sample Approver (Engineering)' },
+        { label: 'QR pass scanned at guard post', ts: '17 Nov 2026 · 08:12', by: 'By Sample Guard' },
+        { label: 'Checked in', ts: '17 Nov 2026 · 08:12', by: 'Vehicle photo recorded' },
+        { label: 'Checked out', ts: '17 Nov 2026 · 16:48', by: 'By Sample Guard · pass returned' }
+      ] },
+      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'FMD Office, HQ', type: 'Government', host: 'Sample Staff D (HR)', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'completed', checkedIn: '10:05', checkedOut: '10:52', vehiclePhoto: true, chronology: [
+        { label: 'Visit application submitted', ts: '15 Nov 2026 · 09:40', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '15 Nov 2026 · 11:15', by: 'By Sample Staff D (HR) (delegated)' },
+        { label: 'QR pass scanned at guard post', ts: '16 Nov 2026 · 10:05', by: 'By Sample Guard' },
+        { label: 'Checked in', ts: '16 Nov 2026 · 10:05', by: 'Vehicle photo recorded' },
+        { label: 'Checked out', ts: '16 Nov 2026 · 10:52', by: 'By Sample Guard · pass returned' }
+      ] },
+      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Depot Senai', type: 'SAJ / Group', host: 'Sample Approver (HSE)', purpose: 'Meeting', loc: 'Depot Senai', time: '09:30 – 11:30', status: 'completed', checkedIn: '09:28', checkedOut: '11:40', vehiclePhoto: true, chronology: [
+        { label: 'Visit application submitted', ts: '12 Nov 2026 · 14:18', by: 'By visitor via web' },
+        { label: 'Visit approved', ts: '13 Nov 2026 · 08:40', by: 'By Sample Approver (HSE)' },
+        { label: 'QR pass scanned at guard post', ts: '15 Nov 2026 · 09:28', by: 'By Sample Guard' },
+        { label: 'Checked in', ts: '15 Nov 2026 · 09:28', by: 'Vehicle photo recorded' },
+        { label: 'Checked out', ts: '15 Nov 2026 · 11:40', by: 'By Sample Guard · pass returned' }
+      ] },
+      { ref: 'KUNCI-DEMO-009', date: '2026-11-10', disp: '10 Nov 2026', visitor: 'Gopal a/l Sample', org: 'Agency Batu Pahat', type: 'Government', host: 'me (Operations)', purpose: 'Site visit', loc: 'Agency Batu Pahat', time: '11:00 – 13:00', status: 'rejected', remark: 'Visit window clashes with scheduled maintenance', chronology: [
+        { label: 'Visit application submitted', ts: '08 Nov 2026 · 09:22', by: 'By visitor via web' },
+        { label: 'Visit rejected', ts: '09 Nov 2026 · 10:05', by: 'By me (Operations)' }
+      ] },
+      { ref: 'KUNCI-DEMO-005', date: '2026-11-08', disp: '08 Nov 2026', visitor: 'Wan Ahmad Sample', org: 'Agency Johor Bahru', type: 'Government', host: 'me (Operations)', purpose: 'Meeting', loc: 'Agency Johor Bahru', time: '15:00 – 16:00', status: 'rejected', remark: 'Incomplete supporting documents', chronology: [
+        { label: 'Visit application submitted', ts: '06 Nov 2026 · 11:48', by: 'By visitor via web' },
+        { label: 'Visit rejected', ts: '07 Nov 2026 · 09:30', by: 'By me (Operations)' }
+      ] }
     ];
     var SV_BADGE = {
       pending:   ['badge-pending', 'Pending approval'],
@@ -1452,6 +2499,7 @@
 
     /* ---- visit detail modal (rows are re-rendered, so delegate) ---- */
     var svdModal = $('#sv-detail-modal');
+    var svdVehicleRef = null;
     document.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-sv-detail]') : null;
       if (!btn) return;
@@ -1472,8 +2520,55 @@
       $('#svd-in').textContent = v.checkedIn || '—';
       $('#svd-out').textContent = v.checkedOut || '—';
       $('#svd-remark').textContent = v.remark || '—';
+
+      /* vehicle photo block: visits checked in / out can carry one; if the
+         guard post missed it, the host can add it here */
+      var hasVehicle = !!v.vehiclePhoto;
+      var canAddVehicle = v.status === 'checkedin' || v.status === 'completed';
+      svdVehicleRef = v.ref;
+      $('#svd-vehicle-empty').classList.toggle('hidden', hasVehicle);
+      $('#svd-vehicle-photo').classList.toggle('hidden', !hasVehicle);
+      var addBtn = $('#svd-vehicle-add');
+      if (addBtn) addBtn.disabled = !canAddVehicle;
+      var emptyNote = $('#svd-vehicle-empty .notice');
+      if (emptyNote) {
+        emptyNote.querySelector('div').innerHTML = canAddVehicle
+          ? 'No vehicle photo on record yet — capture it here if the guard post missed it.'
+          : 'The vehicle photo is captured by the guard post at check-in — it can be added here once the visitor has checked in.';
+      }
+
+      /* chronology timeline (same .chrono style as the other pages) */
+      var chrono = $('#svd-chrono');
+      if (chrono) {
+        var events = v.chronology || [];
+        var items = events.map(function (ev, i) {
+          var last = i === events.length - 1;
+          return '<li class="' + (last ? 'done' : '') + '">' +
+            '<div class="c-t">' + ev.label + '</div>' +
+            '<div class="c-d">' + (ev.ts || 'Pending') + '</div>' +
+            '<div class="c-m">' + (ev.by || '') + '</div>' +
+          '</li>';
+        }).join('');
+        chrono.innerHTML = events.length
+          ? '<div class="chrono-section"><div class="chrono-h">Chronology</div><ol class="chrono">' + items + '</ol></div>'
+          : '';
+      }
       svdModal.classList.remove('hidden');
       $('#sv-detail-close').focus();
+    });
+
+    /* add-vehicle-photo: mock capture flips the visit's state; available
+       only after check-in (checkedin / completed statuses) */
+    document.addEventListener('click', function (e) {
+      var addBtn = e.target.closest ? e.target.closest('#svd-vehicle-add') : null;
+      if (!addBtn || addBtn.disabled) return;
+      var v = SV_VISITS.filter(function (x) { return x.ref === svdVehicleRef; })[0];
+      if (!v) return;
+      // TODO(integration): camera capture / file upload + POST /api/visits/{ref}/vehicle-photo.
+      v.vehiclePhoto = true;
+      $('#svd-vehicle-empty').classList.add('hidden');
+      $('#svd-vehicle-photo').classList.remove('hidden');
+      toast('Vehicle photo added for ' + v.ref + ' (mock)', 'ok');
     });
     $('#sv-detail-close').addEventListener('click', function () { svdModal.classList.add('hidden'); });
     svdModal.addEventListener('click', function (e) { if (e.target === svdModal) svdModal.classList.add('hidden'); });

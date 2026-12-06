@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     SUPER ADMIN — Helpdesk Tickets. Every ticket submitted from
+     the login page or the helpdesk page lands here for a super
+     admin to resolve. Table listing (same style as User
+     Management / Audit Log) with View details + Resolve actions.
+     Resolving opens a confirmation modal with an optional remark
+     that is emailed to the requester. Search, sort by submitted
+     date (oldest/newest), clear filter.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Helpdesk Tickets</h2>
+          <p class="greet-sub">Super admin — review and resolve submitted support tickets.</p>
+        </div>
+      </div>
+
+      <!-- filter bar: text search + sort by date + clear -->
+      <div class="card p-4" id="tickets-filter" style="margin-bottom:16px">
+        <div class="grid-form">
+          <div class="field" style="margin:0">
+            <label for="tf-search">Search</label>
+            <input class="input" id="tf-search" type="search" placeholder="Ref no, requester, issue…">
+          </div>
+          <div class="field" style="margin:0">
+            <label>Sort by date</label>
+            <div class="flex gap-2" id="tf-sort-bar">
+              <button type="button" class="btn btn-sm sort-btn active" data-sort-ticket="newest">Newest first</button>
+              <button type="button" class="btn btn-sm sort-btn" data-sort-ticket="oldest">Oldest first</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between" style="margin-top:12px">
+          <p class="field-hint" id="tf-count" style="margin:0">Showing all tickets</p>
+          <button type="button" class="btn btn-sm" id="tf-clear">Clear filter</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap card">
+        <div class="tbl-scroll">
+          <table class="tbl tbl-wide">
+            <thead>
+              <tr><th>Ref No</th><th>Requester</th><th>Issue</th><th>Submitted</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="tickets-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ticket detail modal: the full submission as the requester wrote it.
+     Open tickets also offer a Resolve button that continues into the
+     resolve confirmation flow. -->
+<div class="modal-veil hidden" id="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="ticket-modal-title">Ticket details</h3>
+      <button type="button" class="modal-x" id="ticket-modal-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <dl class="review-dl" aria-label="Ticket details" style="margin-top:0">
+        <dt>Ref No</dt><dd id="tk-ref">—</dd>
+        <dt>Status</dt><dd><span class="badge badge-pending" id="tk-status">Open</span></dd>
+        <dt>Requester</dt><dd id="tk-email">—</dd>
+        <dt>Issue detail</dt><dd id="tk-detail">—</dd>
+        <dt>Submitted</dt><dd id="tk-submitted">—</dd>
+        <dt>Resolved at</dt><dd id="tk-resolvedat">—</dd>
+        <dt>Resolved by</dt><dd id="tk-resolver">—</dd>
+        <dt>Resolution remark</dt><dd id="tk-remark">—</dd>
+      </dl>
+      <button type="button" class="btn btn-primary btn-block btn-lg hidden" id="tk-resolve-btn" style="margin-top:16px">Resolve ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- resolve modal: optional remark, then confirm. The remark is
+     included in the resolution email to the requester. -->
+<div class="modal-veil hidden" id="resolve-modal" role="dialog" aria-modal="true" aria-labelledby="resolve-modal-title">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="resolve-modal-title">Resolve ticket</h3>
+      <button type="button" class="modal-x" id="resolve-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <dl class="review-dl" aria-label="Ticket to resolve" style="margin-top:0">
+        <dt>Ref No</dt><dd id="rs-ref">—</dd>
+        <dt>Requester</dt><dd id="rs-email">—</dd>
+      </dl>
+      <div class="field mb-5" id="f-rs-remark" style="margin-top:16px">
+        <label for="rs-remark">Remark for the requester (optional)</label>
+        <textarea class="input" id="rs-remark" placeholder="e.g. Password reset completed — try signing in again"></textarea>
+        <p class="field-hint">Included in the resolution email. Leave empty to resolve without a remark.</p>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" class="btn btn-lg" style="flex:1" id="resolve-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="resolve-ok">Confirm resolve</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
+</body>
+</html>

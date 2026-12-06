@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>My Visit — KUNCI Staff</title>
-<link rel="stylesheet" href="tailwind.css">
-<script src="theme.js"></script>
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=26">
+<script src="theme.js?v=26"></script>
 </head>
 <body>
 
@@ -78,9 +78,24 @@
 </div>
 
 <!-- Toast region -->
+
+<!-- full-screen QR pass modal: the code fills the screen so the guard
+     can scan it easily at the post -->
+<div class="modal-veil hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="qr-modal-title">QR Pass</h3>
+      <button type="button" class="modal-x" id="qr-modal-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b" id="qr-modal-body"></div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="shell.js"></script>
-<script src="script.js"></script>
+<script src="shell.js?v=26"></script>
+<script src="script.js?v=26"></script>
 </body>
 </html>

@@ -5,6 +5,9 @@
    New Visit · My Visit · My Account · Helpdesk.
    Logo → Dashboard (homepage). Helpdesk page is role-agnostic —
    other roles (guard/staff) will link to helpdesk.html too.
+   The staff shell adds "Super Admin" and "System Admin" nav sections
+   (each item badged "super admin" / "admin") when the Entra ID
+   account carries those roles.
    ============================================================ */
 (function () {
   'use strict';
@@ -64,6 +67,8 @@
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
       wireSmoothNav(document.getElementById('sidebar'));
+      wireSkeleton(document.getElementById('sidebar'));
+      firstEntrySkeleton(document.querySelector('.shell-body'));
     }
     return mount;
   }
@@ -82,6 +87,27 @@
     { id: 'staff-new-visit',   label: 'New Visit', href: 'staff-new-visit.html', icon: '<path d="M12 5v14M5 12h14"/>' },
     { id: 'staff-my-account',  label: 'My Account', href: 'staff-my-account.html', icon: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' }
   ];
+
+  /* System Admin section — resolved from the Entra ID account after
+     sign-in. Admins manage the approver assignment for internal SAJ
+     staff (User Management) and read the audit log. Each item carries
+     an "admin" shield badge; non-admin staff never see this section. */
+  var ADMIN_NAV = [
+    { id: 'systemadmin-users', label: 'User Management', href: 'systemadmin-users.html', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+    { id: 'admin-audit',  label: 'Audit Log',        href: 'admin-audit.html',  icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/><path d="M12 6V3"/><path d="M6 12H3"/><path d="M18 12h3"/>' }
+  ];
+  var ADMIN_ONLY = { 'systemadmin-users': true, 'admin-audit': true };
+
+  /* Super Admin section — a higher admin tier also resolved from the
+     Entra ID account. Super admins manage internal SAJ users and their
+     privileges (approver, admin), resolve helpdesk tickets, and read
+     the audit log (same Audit Log screen as the system admin). */
+  var SUPER_ADMIN_NAV = [
+    { id: 'superadmin-users',  label: 'User Management',  href: 'superadmin-users.html',  icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+    { id: 'admin-tickets', label: 'Helpdesk Tickets', href: 'admin-tickets.html', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>' },
+    { id: 'admin-audit',   label: 'Audit Log',        href: 'admin-audit.html',  icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/><path d="M12 6V3"/><path d="M6 12H3"/><path d="M18 12h3"/>' }
+  ];
+  var SUPER_ADMIN_ONLY = { 'superadmin-users': true, 'admin-tickets': true };
 
   /* Guard shell — same layout as the visitor shell, different nav.
      Helpdesk is shared across roles (helpdesk.html). */
@@ -127,6 +153,8 @@
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
       wireSmoothNav(document.getElementById('sidebar'));
+      wireSkeleton(document.getElementById('sidebar'));
+      firstEntrySkeleton(document.querySelector('.shell-body'));
     }
     return mount;
   }
@@ -143,15 +171,76 @@
         ' aria-current="' + (n.id === activeId ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span>' + badge + '</a>';
     }).join('');
   }
-  function buildStaffShell(activeId, navList, showBadges, homeHref) {
+
+  /* System Admin + Super Admin sections of the staff sidebar: labelled
+     groups below the regular staff nav. Each item carries its tier's
+     shield badge; sections are omitted for staff below that tier.
+     In production the flags are resolved from the Entra ID account
+     after sign-in. */
+  var SHIELD = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>';
+
+  /* Which sidebar link was actually clicked: when the same screen is
+     reachable from two sections (Audit Log lives in both the Super
+     Admin and System Admin navs), the clicked link's section keeps
+     the highlight — remembered across the shared page so the section
+     you entered from stays selected. Falls back to the higher tier
+     (Super Admin) on direct entry. */
+  function rememberClickedNav(section) {
+    try { sessionStorage.setItem('kunci-nav-section', section); } catch (e) {}
+  }
+  function clickedNav() {
+    try { return sessionStorage.getItem('kunci-nav-section'); } catch (e) { return null; }
+  }
+  function wireNavSectionMemory(root) {
+    if (!root) return;
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var nav = a.closest('nav');
+        var label = nav ? nav.getAttribute('aria-label') : '';
+        rememberClickedNav(label === 'Super admin pages' ? 'super' : (label === 'System admin pages' ? 'system' : ''));
+      });
+    });
+  }
+
+  function buildAdminLinks(activeId, auditActive) {
+    return ADMIN_NAV.map(function (n) {
+      var isActive = n.id === activeId && (n.id !== 'admin-audit' || auditActive);
+      var badge = '<em class="nav-role-tag nav-role-tag-admin" title="Admin — system admin role required">' + svg(SHIELD, 9) + 'admin</em>';
+      return '<a class="s-link' + (isActive ? ' active' : '') + '" href="' + n.href + '"' +
+        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span>' + badge + '</a>';
+    }).join('');
+  }
+  function buildSuperAdminLinks(activeId, auditActive) {
+    return SUPER_ADMIN_NAV.map(function (n) {
+      var isActive = n.id === activeId && (n.id !== 'admin-audit' || auditActive);
+      var badge = '<em class="nav-role-tag nav-role-tag-superadmin" title="Super admin — super admin role required">' + svg(SHIELD, 9) + 'super admin</em>';
+      return '<a class="s-link' + (isActive ? ' active' : '') + '" href="' + n.href + '"' +
+        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span>' + badge + '</a>';
+    }).join('');
+  }
+  function buildStaffShell(activeId, navList, showBadges, homeHref, isAdmin, isSuperAdmin) {
     var links = buildStaffLinks(activeId, navList, showBadges);
+    /* Which section's Audit Log link is highlighted: the section the
+       user last clicked into (sessionStorage), defaulting to Super
+       Admin for direct entry. */
+    var from = clickedNav();
+    var auditActiveSuper = isSuperAdmin && (!from || from === 'super');
+    var auditActiveSystem = isAdmin && from === 'system';
+    var superAdminSection = isSuperAdmin
+      ? '<div class="s-group" aria-label="Super admin section">Super Admin</div>' + buildSuperAdminLinks(activeId, auditActiveSuper)
+      : '';
+    var adminSection = (isAdmin || isSuperAdmin)
+      ? '<div class="s-group" aria-label="System admin section">System Admin</div>' + buildAdminLinks(activeId, auditActiveSystem)
+      : '';
 
     var sidebar =
       '<aside class="sidebar" id="sidebar" aria-label="Staff navigation">' +
         '<a class="s-brand" href="' + homeHref + '" aria-label="KUNCI staff home — Dashboard">' +
           '<img class="nav-logo" src="assets/kunci-logo-reversed.svg" width="106" height="34" alt="KUNCI">' +
         '</a>' +
-        '<nav class="flex flex-col gap-1">' + links + '</nav>' +
+        '<nav class="flex flex-col gap-1" aria-label="Staff pages">' + links + '</nav>' +
+        '<nav class="flex flex-col gap-1" aria-label="Super admin pages">' + superAdminSection + '</nav>' +
+        '<nav class="flex flex-col gap-1" aria-label="System admin pages">' + adminSection + '</nav>' +
         '<div class="s-footer">' +
           '<div class="s-helpcard">' +
             '<div class="h-t">Need help?</div>' +
@@ -182,15 +271,96 @@
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
       wireSmoothNav(document.getElementById('sidebar'));
+      wireSkeleton(document.getElementById('sidebar'));
+      firstEntrySkeleton(document.querySelector('.shell-body'));
+      wireNavSectionMemory(document.getElementById('sidebar'));
     }
     return mount;
   }
 
+  /* Mock demo account: the signed-in staff member is both a system
+     admin and a super admin, so both sections show. TODO(integration):
+     pass the real isAdmin / isSuperAdmin flags resolved from the
+     Entra ID token. */
   function buildStaff(activeId) {
-    return buildStaffShell(activeId, STAFF_NAV, true, 'staff-dashboard.html');
+    return buildStaffShell(activeId, STAFF_NAV, true, 'staff-dashboard.html', true, true);
   }
 
-  /* mobile drawer open/close */
+  /* Skeleton loading: when a sidebar link is clicked, swap the page
+     content for a full-page skeleton that mirrors the destination
+     layout — heading + CTA, filter card, and content rows that fill
+     the remaining body height — then navigate after a short mock
+     buffer (~800ms). A real deployment shows this while the next
+     page's data loads; slow networks read as loading, not frozen. */
+  function showSkeleton() {
+    var body = document.querySelector('.shell-body');
+    if (!body || body.querySelector('.skeleton')) return;
+    // clear the page content so the skeleton is the whole layout
+    Array.prototype.slice.call(body.children).forEach(function (el) {
+      if (el.classList.contains('skeleton')) return;
+      el.style.display = 'none';
+    });
+    var sk = document.createElement('div');
+    sk.className = 'skeleton';
+    sk.setAttribute('role', 'status');
+    sk.setAttribute('aria-label', 'Loading page');
+    sk.innerHTML =
+      '<div class="sk-head">' +
+        '<div><div class="sk-title" data-sk></div><div class="sk-sub" data-sk></div></div>' +
+        '<div class="sk-cta" data-sk></div>' +
+      '</div>' +
+      '<div class="sk-filter" data-sk></div>' +
+      '<div class="sk-rows">' +
+        '<div class="sk-row" data-sk></div>' +
+        '<div class="sk-row" data-sk></div>' +
+        '<div class="sk-row" data-sk></div>' +
+        '<div class="sk-row" data-sk></div>' +
+      '</div>';
+    body.appendChild(sk);
+  }
+  /* the mock buffer: navigation is held ~800ms so the skeleton is
+     visible in the mockup; wireSkeleton delays the actual jump */
+  var SK_NAV_MS = 800;
+
+  /* post-sign-in entry: the first page the user lands on buffers with
+     the same skeleton while the profile + first data "load" (~900ms
+     mock). One-shot — the flag clears after the first page, so
+     ordinary navigation and reloads render immediately. */
+  function firstEntrySkeleton(body) {
+    if (!body) return;
+    var flag = null;
+    try { flag = sessionStorage.getItem('kunci-signed-in'); } catch (e) {}
+    if (!flag) return;
+    try { sessionStorage.removeItem('kunci-signed-in'); } catch (e) {}
+    // hide the page content and show the skeleton for the entry buffer
+    var hidden = [];
+    Array.prototype.slice.call(body.children).forEach(function (el) {
+      if (el.classList.contains('skeleton')) return;
+      var prev = el.style.display;
+      el.style.display = 'none';
+      hidden.push({ el: el, prev: prev });
+    });
+    showSkeleton();
+    setTimeout(function () {
+      var sk = body.querySelector('.skeleton');
+      if (sk) sk.remove();
+      hidden.forEach(function (h) { h.el.style.display = h.prev; });
+    }, 900);
+  }
+  function wireSkeleton(root) {
+    if (!root) return;
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+        showSkeleton();
+        e.preventDefault();
+        setTimeout(function () { window.location.href = href; }, SK_NAV_MS);
+      });
+    });
+  }
+
   function wireDrawer() {
     var burger = document.getElementById('burger');
     var sidebar = document.getElementById('sidebar');
@@ -236,5 +406,5 @@
     });
   }
 
-  window.KUNCI_SHELL = { build: build, buildGuard: buildGuard, buildStaff: buildStaff, NAV: NAV, GUARD_NAV: GUARD_NAV, STAFF_NAV: STAFF_NAV, APPROVER_ONLY: APPROVER_ONLY };
+  window.KUNCI_SHELL = { build: build, buildGuard: buildGuard, buildStaff: buildStaff, NAV: NAV, GUARD_NAV: GUARD_NAV, STAFF_NAV: STAFF_NAV, ADMIN_NAV: ADMIN_NAV, SUPER_ADMIN_NAV: SUPER_ADMIN_NAV, APPROVER_ONLY: APPROVER_ONLY, ADMIN_ONLY: ADMIN_ONLY, SUPER_ADMIN_ONLY: SUPER_ADMIN_ONLY };
 })();
