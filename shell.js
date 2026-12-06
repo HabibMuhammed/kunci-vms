@@ -66,8 +66,7 @@
     if (mount) {
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
-      wireSmoothNav(document.getElementById('sidebar'));
-      wireSkeleton(document.getElementById('sidebar'));
+            wireSkeleton(document.getElementById('sidebar'));
       firstEntrySkeleton(document.querySelector('.shell-body'));
     }
     return mount;
@@ -152,8 +151,7 @@
     if (mount) {
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
-      wireSmoothNav(document.getElementById('sidebar'));
-      wireSkeleton(document.getElementById('sidebar'));
+            wireSkeleton(document.getElementById('sidebar'));
       firstEntrySkeleton(document.querySelector('.shell-body'));
     }
     return mount;
@@ -270,8 +268,7 @@
     if (mount) {
       mount.insertAdjacentHTML('afterbegin', sidebar + topbar);
       wireDrawer();
-      wireSmoothNav(document.getElementById('sidebar'));
-      wireSkeleton(document.getElementById('sidebar'));
+            wireSkeleton(document.getElementById('sidebar'));
       firstEntrySkeleton(document.querySelector('.shell-body'));
       wireNavSectionMemory(document.getElementById('sidebar'));
     }
@@ -354,6 +351,13 @@
         var href = a.getAttribute('href');
         if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+        /* one-shot: only the FIRST sidebar navigation of the session
+           buffers with the skeleton (mock demo of the load state);
+           every later click navigates immediately */
+        var first = null;
+        try { first = sessionStorage.getItem('kunci-nav-shown'); } catch (err) {}
+        if (first) return; // plain navigation — no skeleton
+        try { sessionStorage.setItem('kunci-nav-shown', '1'); } catch (err) {}
         showSkeleton();
         e.preventDefault();
         setTimeout(function () { window.location.href = href; }, SK_NAV_MS);

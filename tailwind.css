@@ -310,7 +310,7 @@ body {
 /* Stepper: numbered pills + connectors; current = pink, done = filled check */
 .stepper {
   display: flex; align-items: flex-start; gap: 0;
-  margin: 4px 0 22px;
+  margin: 6px 0 26px;
 }
 .st-step { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1; min-width: 0; }
 .st-dot {
@@ -805,8 +805,8 @@ button.visitor-photo:hover .visitor-photo-zoom { color: var(--k-gold-deep); bord
 .link:hover { color: var(--k-gold-deep); }
 
 /* ============ Form ============ */
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field label { font-size: 12.5px; font-weight: 600; color: var(--k-ink-2); }
+.field { display: flex; flex-direction: column; gap: 9px; }
+.field label { font-size: 12.5px; font-weight: 600; color: var(--k-ink-2); margin-bottom: 1px; }
 .input, .select {
   width: 100%; min-height: 44px; padding: 10px 14px;
   font: 400 16px/1.4 'Inter', sans-serif; color: var(--k-ink);
@@ -833,8 +833,16 @@ textarea.input { min-height: 96px; resize: vertical; }
 .field.invalid .field-err { display: flex; gap: 4px; align-items: center; }
 .field-hint { font-size: 11.5px; color: var(--k-ink-3); margin: 0; }
 
+/* wizard card forms: breathing room between consecutive fields and
+   field-groups (Type of location / Location / Department / Host /
+   dates / times / purpose all sit as siblings in the card) */
+.wz-stage .field { margin-bottom: 4px; }
+.wz-stage .field:last-child { margin-bottom: 0; }
+.wz-stage .grid-form + .field, .wz-stage .field + .field, .wz-stage .field + .grid-form,
+.wz-stage .grid-form + .grid-form { margin-top: 14px; }
+
 /* two-column form grid — collapses to one column on phones */
-.grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
 @media (max-width: 640px) { .grid-form { grid-template-columns: 1fr; } }
 
 /* ============ Checkbox rows (remember me, PDPA, acknowledgements) ============ */
@@ -1003,9 +1011,9 @@ textarea.input { min-height: 96px; resize: vertical; }
 .shell-body { padding: 24px clamp(16px, 4vw, 32px) 40px; width: 100%; max-width: 1160px; margin: 0 auto; }
 
 /* page header row (greeting + primary action) */
-.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 10px 0 26px; }
 .page-head .greet { font: 800 22px/1.2 'Plus Jakarta Sans','Inter',sans-serif; letter-spacing: -0.025em; }
-.page-head .greet-sub { font-size: 12.5px; color: var(--k-ink-3); margin-top: 4px; }
+.page-head .greet-sub { font-size: 12.5px; color: var(--k-ink-3); margin-top: 6px; }
 
 /* notification banner */
 .notif {

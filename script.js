@@ -83,14 +83,20 @@
   }
 
   // Cross-page links: let the browser animate the document swap.
+  // Sidebar links are EXCLUDED — shell.js's wireSkeleton owns those
+  // (skeleton buffer + delayed navigation); double-binding here made
+  // the navigate race ahead of the buffer.
   function enhanceLinks() {
     $$('a[href$=".html"], a[href*=".html#"]').forEach(function (a) {
       // only same-site page links, never the sign-out button (handled separately)
       if (a.id === 'btn-signout') return;
+      if (a.classList.contains('s-link')) return; // sidebar — shell.js handles
+      if (a.closest('.sidebar')) return;
       a.addEventListener('click', function (e) {
         var href = a.getAttribute('href');
         if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (e.defaultPrevented) return; // someone else (skeleton flow) already handled it
         e.preventDefault();
         // prefers-reduced-motion or no support: navigate immediately
         if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -362,7 +368,10 @@
     /* marks the post-sign-in entry: the first page the user lands on
        shows a skeleton buffer while it "loads" (profile + first data) */
     function markSignedIn() {
-      try { sessionStorage.setItem('kunci-signed-in', '1'); } catch (e) {}
+      try {
+        sessionStorage.setItem('kunci-signed-in', '1');
+        sessionStorage.removeItem('kunci-nav-shown'); // fresh session → demo the nav skeleton once
+      } catch (e) {}
     }
 
     var btnGoogle = $('#btn-google');
@@ -1544,8 +1553,8 @@
       clearInvalid($('#f-type-specify'));
     });
 
-    /* photo buttons — mock only */
-    ['btn-photo-take', 'btn-photo-upload'].forEach(function (id) {
+    /* photo button — mock only (take photo; the upload option was removed) */
+    ['btn-photo-take'].forEach(function (id) {
       var b = $('#' + id);
       if (b) b.addEventListener('click', function () {
         // TODO(integration): camera capture / file upload.
