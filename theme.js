@@ -1,7 +1,8 @@
 /* ============================================================
-   KUNCI · theme (light/dark) — runs before body renders.
-   Applies <html data-theme> from localStorage or system
-   preference; the toggle button is injected on every page.
+   KUNCI · theme (light/dark) + language (BM/ENG) — runs before
+   body renders. Applies <html data-theme> from localStorage or
+   system preference; the toggle buttons are injected on every
+   page.
    ============================================================ */
 (function () {
   'use strict';
@@ -47,9 +48,35 @@
     btn.innerHTML = MOON + SUN;
     btn.addEventListener('click', toggle);
     document.body.appendChild(btn);
+  });
 
-    // login page: swap the wordmark to the reversed logo in dark mode
-    document.querySelectorAll('.logo-flip').forEach(function (img) {
+  /* ---------------- language toggle (BM/ENG) ----------------
+     UI only for now — the button sits beside the theme toggle
+     and remembers its state, but no content is translated yet.
+     TODO(i18n): wire the dictionary + swap text per data-lang. */
+  var LANG_KEY = 'kunci-lang';
+  var lang = 'en';
+  try { lang = localStorage.getItem(LANG_KEY) === 'bm' ? 'bm' : 'en'; } catch (e) {}
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lang-toggle';
+    btn.id = 'lang-toggle';
+    btn.setAttribute('aria-label', 'Toggle language — Bahasa Melayu / English');
+    btn.setAttribute('aria-pressed', lang === 'bm' ? 'true' : 'false');
+    btn.textContent = lang === 'bm' ? 'BM' : 'EN';
+    btn.addEventListener('click', function () {
+      lang = lang === 'bm' ? 'en' : 'bm';
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+      btn.textContent = lang === 'bm' ? 'BM' : 'EN';
+      btn.setAttribute('aria-pressed', lang === 'bm' ? 'true' : 'false');
+    });
+    document.body.appendChild(btn);
+  });
+
+  // login page: swap the wordmark to the reversed logo in dark mode
+  document.querySelectorAll('.logo-flip').forEach(function (img) {
       var original = img.getAttribute('src');
       var reversed = 'assets/kunci-logo-reversed.svg';
       function syncLogo() {
@@ -60,5 +87,4 @@
       // keep in sync if the theme changes later on this page
       new MutationObserver(syncLogo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     });
-  });
 })();

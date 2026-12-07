@@ -99,14 +99,17 @@
 
   /* Super Admin section — a higher admin tier also resolved from the
      Entra ID account. Super admins manage internal SAJ users and their
-     privileges (approver, admin), resolve helpdesk tickets, and read
-     the audit log (same Audit Log screen as the system admin). */
+     privileges (approver, admin), resolve helpdesk tickets, read
+     the audit log (same Audit Log screen as the system admin), and
+     maintain the reference lists (Configuration) used across the
+     visit application forms. */
   var SUPER_ADMIN_NAV = [
     { id: 'superadmin-users',  label: 'User Management',  href: 'superadmin-users.html',  icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
     { id: 'admin-tickets', label: 'Helpdesk Tickets', href: 'admin-tickets.html', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>' },
-    { id: 'admin-audit',   label: 'Audit Log',        href: 'admin-audit.html',  icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/><path d="M12 6V3"/><path d="M6 12H3"/><path d="M18 12h3"/>' }
+    { id: 'admin-audit',   label: 'Audit Log',        href: 'admin-audit.html',  icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/><path d="M12 6V3"/><path d="M6 12H3"/><path d="M18 12h3"/>' },
+    { id: 'superadmin-configuration', label: 'Configuration', href: 'superadmin-configuration.html', icon: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>' }
   ];
-  var SUPER_ADMIN_ONLY = { 'superadmin-users': true, 'admin-tickets': true };
+  var SUPER_ADMIN_ONLY = { 'superadmin-users': true, 'admin-tickets': true, 'superadmin-configuration': true };
 
   /* Guard shell — same layout as the visitor shell, different nav.
      Helpdesk is shared across roles (helpdesk.html). */

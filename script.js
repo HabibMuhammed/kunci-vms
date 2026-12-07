@@ -443,6 +443,7 @@
       'staff-my-account.html':  { nav: 'staff-my-account', shell: 'staff' },
       'systemadmin-users.html':  { nav: 'systemadmin-users', shell: 'staff' },
       'superadmin-users.html':   { nav: 'superadmin-users', shell: 'staff' },
+      'superadmin-configuration.html': { nav: 'superadmin-configuration', shell: 'staff' },
       'admin-tickets.html':     { nav: 'admin-tickets', shell: 'staff' },
       'admin-audit.html':       { nav: 'admin-audit', shell: 'staff' },
       'helpdesk.html':          { nav: null, shell: 'helpdesk' } // role-aware below
@@ -1055,6 +1056,168 @@
       }
 
       ufApplyFilter(); // initial render
+    }
+
+    /* Configuration — super admin (superadmin-configuration.html).
+       Five reference lists that feed the visit application dropdowns.
+       Chip tabs switch lists; add opens a modal (Location also picks a
+       parent type), rename opens a modal, remove asks for
+       confirmation. All changes are simulated (TODO: REST endpoints). */
+    var cfgBody = $('#cfg-body');
+    if (cfgBody) {
+      /* seed data mirrors the dropdowns in visitor/staff new-visit
+         forms; Locations carry their parent type of location */
+      var CFG_LISTS = {
+        'loc-type':   { label: 'Type of Location', items: ['LRA/WTP', 'HQ', 'Depot', 'Pump House', 'Agency'] },
+        'location':   { label: 'Location', items: [
+          { name: 'WTP Sg Layang',  parent: 'LRA/WTP' }, { name: 'WTP Semangar',  parent: 'LRA/WTP' },
+          { name: 'WTP Congok',     parent: 'LRA/WTP' }, { name: 'HQ Johor Bahru', parent: 'HQ' },
+          { name: 'FMD Office, HQ', parent: 'HQ' },      { name: 'Depot Parit Raja', parent: 'Depot' },
+          { name: 'Pump House Senai', parent: 'Pump House' }, { name: 'Agency Kota Tinggi', parent: 'Agency' }
+        ] },
+        'department': { label: 'Department', items: ['Operations', 'Engineering', 'Finance', 'HR', 'HSE'] },
+        'purpose':    { label: 'Purpose of Visit', items: ['Meeting', 'Site visit', 'Inspection', 'Maintenance', 'Delivery', 'Document drop-off'] },
+        'visit-type': { label: 'Type of Visit', items: ['School / University', 'Contractor', 'Government', 'SAJ / Group'] }
+      };
+      var cfgList = null; // id of the selected list
+      var cfgEditIdx = -1, cfgDelIdx = -1;
+      var cfgAddModal = $('#cfg-add-modal'), cfgEditModal = $('#cfg-edit-modal'), cfgDelModal = $('#cfg-del-modal');
+
+      function cfgIsLocation() { return cfgList === 'location'; }
+
+      function cfgRender() {
+        if (!cfgList) return;
+        var list = CFG_LISTS[cfgList];
+        $('#cfg-hint').textContent = list.label + ' — ' + list.items.length + ' item' + (list.items.length === 1 ? '' : 's') + '.';
+        $('#cfg-th-name').textContent = cfgIsLocation() ? 'Location' : list.label;
+        $('#cfg-th-meta').textContent = cfgIsLocation() ? 'Type of location' : 'Used in';
+        var rows = list.items.map(function (item, i) {
+          var name = cfgIsLocation() ? item.name : item;
+          var meta = cfgIsLocation() ? item.parent : (list.label === 'Purpose of Visit' ? 'Purpose dropdown (step 2)' : (list.label === 'Department' ? 'Department dropdown (step 2)' : 'Location dropdown (step 2)'));
+          return '<tr data-cfg-index="' + i + '">' +
+            '<td>' + name + '</td>' +
+            '<td class="t-meta">' + meta + '</td>' +
+            '<td class="t-act"><div class="t-act-row">' +
+              '<button type="button" class="btn btn-sm" data-cfg-edit="' + i + '">Rename</button>' +
+              '<button type="button" class="btn btn-reject btn-sm" data-cfg-del="' + i + '">Remove</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+        cfgBody.innerHTML = rows ||
+          '<tr><td colspan="3" style="padding:14px; color:var(--k-ink-3); font-size:13px">No items in this list yet — use Add item.</td></tr>';
+      }
+
+      /* tab switching */
+      $$('#cfg-tabs [data-cfg-list]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          $$('#cfg-tabs [data-cfg-list]').forEach(function (c) {
+            c.classList.remove('active'); c.setAttribute('aria-selected', 'false');
+          });
+          chip.classList.add('active'); chip.setAttribute('aria-selected', 'true');
+          cfgList = chip.getAttribute('data-cfg-list');
+          cfgRender();
+        });
+      });
+
+      /* add modal — Location needs the parent type picker */
+      function openCfgAdd() {
+        if (!cfgList) { toast('Select a list first', 'err'); return; }
+        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent'));
+        $('#cfg-input-name').value = '';
+        $('#cfg-input-name').placeholder = cfgIsLocation() ? 'e.g. WTP Senai' : 'e.g. New ' + CFG_LISTS[cfgList].label.toLowerCase();
+        var parentWrap = $('#f-cfg-parent'), parentSel = $('#cfg-input-parent');
+        parentWrap.classList.toggle('hidden', !cfgIsLocation());
+        if (cfgIsLocation()) {
+          parentSel.innerHTML = '<option value="">Select type of location</option>' +
+            CFG_LISTS['loc-type'].items.map(function (t) { return '<option>' + t + '</option>'; }).join('');
+          parentSel.value = '';
+        }
+        $('#cfg-add-title').textContent = 'Add — ' + CFG_LISTS[cfgList].label;
+        cfgAddModal.classList.remove('hidden');
+        $('#cfg-input-name').focus();
+      }
+      function closeCfgAdd() { cfgAddModal.classList.add('hidden'); }
+      $('#cfg-add').addEventListener('click', openCfgAdd);
+      $('#cfg-add-close').addEventListener('click', closeCfgAdd);
+      cfgAddModal.addEventListener('click', function (e) { if (e.target === cfgAddModal) closeCfgAdd(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !cfgAddModal.classList.contains('hidden')) closeCfgAdd();
+      });
+      $('#cfg-add-save').addEventListener('click', function () {
+        var name = $('#cfg-input-name');
+        var parent = $('#cfg-input-parent');
+        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent'));
+        var bad = false;
+        if (name.value.trim().length < 2) { markInvalid($('#f-cfg-name'), name); bad = true; }
+        if (cfgIsLocation() && !parent.value) { markInvalid($('#f-cfg-parent'), parent); bad = true; }
+        if (bad) return;
+        // TODO(integration): POST /api/admin/config/{list} — add item.
+        var value = name.value.trim();
+        if (cfgIsLocation()) CFG_LISTS.location.items.push({ name: value, parent: parent.value });
+        else CFG_LISTS[cfgList].items.push(value);
+        closeCfgAdd();
+        cfgRender();
+        toast(value + ' added to ' + CFG_LISTS[cfgList].label, 'ok');
+      });
+
+      /* rename / remove — rows re-render, so delegate */
+      document.addEventListener('click', function (e) {
+        var editBtn = e.target.closest ? e.target.closest('[data-cfg-edit]') : null;
+        if (editBtn) {
+          cfgEditIdx = parseInt(editBtn.getAttribute('data-cfg-edit'), 10);
+          var item = CFG_LISTS[cfgList].items[cfgEditIdx];
+          $('#cfg-input-rename').value = cfgIsLocation() ? item.name : item;
+          clearInvalid($('#f-cfg-rename'));
+          $('#cfg-edit-title').textContent = 'Rename — ' + CFG_LISTS[cfgList].label;
+          cfgEditModal.classList.remove('hidden');
+          $('#cfg-input-rename').focus();
+          return;
+        }
+        var delBtn = e.target.closest ? e.target.closest('[data-cfg-del]') : null;
+        if (delBtn) {
+          cfgDelIdx = parseInt(delBtn.getAttribute('data-cfg-del'), 10);
+          var dItem = CFG_LISTS[cfgList].items[cfgDelIdx];
+          $('#cfg-del-text').textContent = 'Remove "' + (cfgIsLocation() ? dItem.name : dItem) + '" from ' + CFG_LISTS[cfgList].label + '? This affects new visit applications.';
+          cfgDelModal.classList.remove('hidden');
+        }
+      });
+      function closeCfgEdit() { cfgEditModal.classList.add('hidden'); }
+      $('#cfg-edit-close').addEventListener('click', closeCfgEdit);
+      cfgEditModal.addEventListener('click', function (e) { if (e.target === cfgEditModal) closeCfgEdit(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !cfgEditModal.classList.contains('hidden')) closeCfgEdit();
+      });
+      $('#cfg-edit-save').addEventListener('click', function () {
+        var input = $('#cfg-input-rename');
+        clearInvalid($('#f-cfg-rename'));
+        if (input.value.trim().length < 2) { markInvalid($('#f-cfg-rename'), input); return; }
+        // TODO(integration): PUT /api/admin/config/{list}/{index} — rename.
+        var old = CFG_LISTS[cfgList].items[cfgEditIdx];
+        if (cfgIsLocation()) old.name = input.value.trim(); else CFG_LISTS[cfgList].items[cfgEditIdx] = input.value.trim();
+        closeCfgEdit();
+        cfgRender();
+        toast('Renamed to ' + input.value.trim(), 'ok');
+      });
+      function closeCfgDel() { cfgDelModal.classList.add('hidden'); }
+      $('#cfg-del-close').addEventListener('click', closeCfgDel);
+      $('#cfg-del-cancel').addEventListener('click', closeCfgDel);
+      cfgDelModal.addEventListener('click', function (e) { if (e.target === cfgDelModal) closeCfgDel(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !cfgDelModal.classList.contains('hidden')) closeCfgDel();
+      });
+      $('#cfg-del-ok').addEventListener('click', function () {
+        // TODO(integration): DELETE /api/admin/config/{list}/{index}.
+        var removed = CFG_LISTS[cfgList].items.splice(cfgDelIdx, 1)[0];
+        /* removing a type of location also drops its locations —
+           keeps the dependent dropdown consistent */
+        if (cfgList === 'loc-type') {
+          var typeName = removed;
+          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.parent !== typeName; });
+        }
+        closeCfgDel();
+        cfgRender();
+        toast((cfgIsLocation() ? removed.name : removed) + ' removed', 'ok');
+      });
     }
 
     /* QR / detail modal — dashboard + my-visit pages (visitor & staff).

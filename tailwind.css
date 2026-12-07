@@ -266,6 +266,26 @@
 @media (max-width: 640px) {
   .theme-toggle { top: 10px; right: 10px; width: 40px; height: 40px; }
 }
+
+/* Language toggle (BM/ENG) — sibling of the theme toggle, top-right.
+   Sits 56px left of the theme toggle so the two read as one control
+   cluster. UI only: no translation is wired yet. */
+.lang-toggle {
+  position: fixed; top: 14px; right: 68px; z-index: 70;
+  min-width: 44px; height: 44px; padding: 0 12px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--k-card); color: var(--k-ink-2);
+  border: 1px solid var(--k-line); cursor: pointer;
+  font: 700 12.5px 'Inter', ui-sans-serif, sans-serif; letter-spacing: .04em;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+              transform var(--dur-1) var(--ease-spring), border-color var(--dur-1) var(--ease-out);
+}
+.lang-toggle:hover { transform: translateY(-1px); border-color: var(--k-gold); color: var(--k-gold-deep); }
+.lang-toggle:active { transform: scale(.94); }
+@media (max-width: 640px) {
+  .lang-toggle { top: 10px; right: 60px; height: 40px; min-width: 40px; padding: 0 10px; }
+}
+
 body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   background: var(--k-canvas);
@@ -985,10 +1005,11 @@ textarea.input { min-height: 96px; resize: vertical; }
 }
 .burger:hover { background: rgba(148,163,184,.25); }
 .topbar-signout { background: var(--k-nav-card); border-color: var(--k-nav-line); color: var(--k-nav-fg); }
-/* The fixed theme toggle floats at the top-right corner over the mobile
-   topbar — reserve room so it never covers the sign-out button. */
+/* The fixed theme + language toggles float at the top-right corner over
+   the mobile topbar — reserve room so they never cover the sign-out
+   button (two 44px buttons + gutters). */
 @media (max-width: 1023.5px) {
-  .topbar { padding-right: 62px; }
+  .topbar { padding-right: 126px; }
 }
 
 /* sidebar/topbar wordmark: reversed logo on dark navbar, standard on light.
