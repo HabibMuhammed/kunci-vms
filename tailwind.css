@@ -543,6 +543,46 @@ button.visitor-photo:hover .visitor-photo-zoom { color: var(--k-gold-deep); bord
 
 /* ---- visits list sort bar (guard) ---- */
 .sort-btn { background: var(--k-card); border-color: var(--k-line); color: var(--k-ink-2); }
+
+/* ---- configuration list reordering (super admin) ---- */
+/* grip handle: the drag affordance at the start of each item name */
+.cfg-grip {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  margin-right: 10px; color: var(--k-ink-3); cursor: grab;
+  border-radius: 6px; padding: 3px; line-height: 0;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.cfg-grip:hover { color: var(--k-gold-deep); background: rgba(185,74,99,.08); }
+[data-theme="dark"] .cfg-grip:hover { color: var(--k-gold); }
+tr[data-cfg-index] { transition: background var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out); }
+tr.cfg-dragging { opacity: .45; }
+tr.cfg-dragging .cfg-grip { cursor: grabbing; }
+/* drop target: gold top edge so the insert position reads clearly —
+   fades in so the target appears smoothly as the drag passes rows */
+tr.cfg-over { background: rgba(185,74,99,.07); box-shadow: inset 0 2px 0 var(--k-gold); }
+[data-theme="dark"] tr.cfg-over { background: rgba(255,143,171,.12); }
+/* up/down move buttons stay compact inside the row's action cluster */
+.btn.cfg-move { min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 13px; line-height: 1; }
+.btn.cfg-move:disabled { opacity: .35; cursor: default; }
+/* keep the grip aligned on the Location rows too */
+td.cfg-cell { white-space: nowrap; }
+
+/* reorder FLIP animation: while a row glides to its new position
+   (transform is set inline by script.js), keep the row interactive
+   and above its neighbours; the moved row then gets a short settle
+   pulse on its left edge to confirm where it landed. */
+tr[data-cfg-index] { will-change: transform; }
+tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
+@keyframes cfg-land {
+  0%   { box-shadow: inset 3px 0 0 var(--k-gold); }
+  70%  { box-shadow: inset 3px 0 0 var(--k-gold); }
+  100% { box-shadow: inset 3px 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  tr.cfg-landed { animation: none; }
+  tr[data-cfg-index] { will-change: auto; }
+}
+
 .sort-btn.active {
   background: var(--k-gold); border-color: rgba(185,74,99,.5); color: #3D1420;
 }

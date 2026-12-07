@@ -1062,7 +1062,9 @@
        Five reference lists that feed the visit application dropdowns.
        Chip tabs switch lists; add opens a modal (Location also picks a
        parent type), rename opens a modal, remove asks for
-       confirmation. All changes are simulated (TODO: REST endpoints). */
+       confirmation, and items can be reordered by dragging the grip or
+       using the up/down buttons. All changes are simulated (TODO: REST
+       endpoints). */
     var cfgBody = $('#cfg-body');
     if (cfgBody) {
       /* seed data mirrors the dropdowns in visitor/staff new-visit
@@ -1082,22 +1084,25 @@
       var cfgList = null; // id of the selected list
       var cfgEditIdx = -1, cfgDelIdx = -1;
       var cfgAddModal = $('#cfg-add-modal'), cfgEditModal = $('#cfg-edit-modal'), cfgDelModal = $('#cfg-del-modal');
+      var cfgDragSrc = -1; // index of the row being dragged
 
       function cfgIsLocation() { return cfgList === 'location'; }
 
       function cfgRender() {
         if (!cfgList) return;
         var list = CFG_LISTS[cfgList];
-        $('#cfg-hint').textContent = list.label + ' — ' + list.items.length + ' item' + (list.items.length === 1 ? '' : 's') + '.';
+        $('#cfg-hint').textContent = list.label + ' — ' + list.items.length + ' item' + (list.items.length === 1 ? '' : 's') + '. Drag the grip or use the arrows to reorder.';
         $('#cfg-th-name').textContent = cfgIsLocation() ? 'Location' : list.label;
         $('#cfg-th-meta').textContent = cfgIsLocation() ? 'Type of location' : 'Used in';
         var rows = list.items.map(function (item, i) {
           var name = cfgIsLocation() ? item.name : item;
           var meta = cfgIsLocation() ? item.parent : (list.label === 'Purpose of Visit' ? 'Purpose dropdown (step 2)' : (list.label === 'Department' ? 'Department dropdown (step 2)' : 'Location dropdown (step 2)'));
-          return '<tr data-cfg-index="' + i + '">' +
-            '<td>' + name + '</td>' +
+          return '<tr data-cfg-index="' + i + '" draggable="true">' +
+            '<td class="cfg-cell"><span class="cfg-grip" data-cfg-grip="' + i + '" title="Drag to reorder" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></span>' + name + '</td>' +
             '<td class="t-meta">' + meta + '</td>' +
             '<td class="t-act"><div class="t-act-row">' +
+              '<button type="button" class="btn btn-sm cfg-move" data-cfg-up="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + name + ' up">↑</button>' +
+              '<button type="button" class="btn btn-sm cfg-move" data-cfg-down="' + i + '"' + (i === list.items.length - 1 ? ' disabled' : '') + ' aria-label="Move ' + name + ' down">↓</button>' +
               '<button type="button" class="btn btn-sm" data-cfg-edit="' + i + '">Rename</button>' +
               '<button type="button" class="btn btn-reject btn-sm" data-cfg-del="' + i + '">Remove</button>' +
             '</div></td>' +
@@ -1106,6 +1111,127 @@
         cfgBody.innerHTML = rows ||
           '<tr><td colspan="3" style="padding:14px; color:var(--k-ink-3); font-size:13px">No items in this list yet — use Add item.</td></tr>';
       }
+
+      /* reorder: move an item from one index to another. The rows then
+         animate to their new positions with a FLIP transition — each
+         row's pre-render position is captured, the list re-renders, and
+         every row that shifted starts translated back at its old
+         position and glides home (zeroed on transitionend). Rows that
+         didn't move don't animate. Honours prefers-reduced-motion.
+         TODO(integration): PUT /api/admin/config/{list}/order — persist
+         the new order. */
+      var CFG_MOVE_MS = 380;
+      /* clear any leftover animation state (inline transform/transition,
+         settle class) so rows are measured at their true resting
+         positions — transitionend can be missed entirely when the tab
+         renders in the background, so cleanup never depends on it. */
+      function cfgClearAnim() {
+        $$('#cfg-body tr[data-cfg-index]').forEach(function (row) {
+          row.style.transform = '';
+          row.style.transition = '';
+          row.classList.remove('cfg-landed');
+        });
+      }
+      function cfgFlip(from, to) {
+        cfgClearAnim();
+        // First: record where each row (keyed by item) sits now
+        var items = CFG_LISTS[cfgList].items;
+        var before = {};
+        $$('#cfg-body tr[data-cfg-index]').forEach(function (row) {
+          var i = parseInt(row.getAttribute('data-cfg-index'), 10);
+          before[items[i] && (cfgIsLocation() ? items[i].name : items[i])] = row.getBoundingClientRect().top;
+        });
+        // Last: apply the move + re-render
+        items.splice(to, 0, items.splice(from, 1)[0]);
+        cfgRender();
+        // Invert + Play: rows that moved get a translateY back to their
+        // old position, then transition to 0. The moved row also gets a
+        // brief settle pulse (cfg-landed) confirming where it landed.
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var moved = 0;
+        $$('#cfg-body tr[data-cfg-index]').forEach(function (row) {
+          var i = parseInt(row.getAttribute('data-cfg-index'), 10);
+          var key = items[i] && (cfgIsLocation() ? items[i].name : items[i]);
+          var oldTop = before[key];
+          if (oldTop == null) return;
+          var delta = oldTop - row.getBoundingClientRect().top;
+          if (Math.abs(delta) < 2) return;
+          moved++;
+          if (i === to) row.classList.add('cfg-landed');
+          row.style.transform = 'translateY(' + delta + 'px)';
+          row.style.transition = 'none';
+          // force a style flush so the inverted position is the start state
+          void row.offsetWidth;
+          row.style.transition = 'transform ' + CFG_MOVE_MS + 'ms cubic-bezier(.22,.9,.28,1)';
+          row.style.transform = 'translateY(0)';
+        });
+        // cleanup: transitionend when it fires, plus a timeout fallback
+        // that always runs (background tabs may never dispatch the event)
+        setTimeout(cfgClearAnim, CFG_MOVE_MS + 250);
+        return moved;
+      }
+
+      function cfgMove(from, to) {
+        if (from === to || from < 0 || to < 0) return;
+        var items = CFG_LISTS[cfgList].items;
+        if (from >= items.length || to >= items.length) return;
+        cfgFlip(from, to);
+        var name = cfgIsLocation() ? items[to].name : items[to];
+        toast(name + ' moved to position ' + (to + 1), 'ok');
+      }
+
+      /* up/down buttons — rows re-render, so delegate */
+      document.addEventListener('click', function (e) {
+        var upBtn = e.target.closest ? e.target.closest('[data-cfg-up]') : null;
+        if (upBtn && !upBtn.disabled) {
+          var i = parseInt(upBtn.getAttribute('data-cfg-up'), 10);
+          cfgMove(i, i - 1);
+          return;
+        }
+        var downBtn = e.target.closest ? e.target.closest('[data-cfg-down]') : null;
+        if (downBtn && !downBtn.disabled) {
+          var j = parseInt(downBtn.getAttribute('data-cfg-down'), 10);
+          cfgMove(j, j + 1);
+        }
+      });
+
+      /* HTML5 drag & drop on the table rows (the grip starts the drag).
+         dragover marks the drop target; drop reorders live. */
+      cfgBody.addEventListener('dragstart', function (e) {
+        var row = e.target.closest ? e.target.closest('tr[data-cfg-index]') : null;
+        if (!row) return;
+        cfgDragSrc = parseInt(row.getAttribute('data-cfg-index'), 10);
+        row.classList.add('cfg-dragging');
+        try { e.dataTransfer.setData('text/plain', String(cfgDragSrc)); } catch (err) {}
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      cfgBody.addEventListener('dragend', function (e) {
+        var row = e.target.closest ? e.target.closest('tr[data-cfg-index]') : null;
+        if (row) row.classList.remove('cfg-dragging');
+        $$('#cfg-body tr.cfg-over').forEach(function (r) { r.classList.remove('cfg-over'); });
+      });
+      cfgBody.addEventListener('dragover', function (e) {
+        var row = e.target.closest ? e.target.closest('tr[data-cfg-index]') : null;
+        if (!row) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        $$('#cfg-body tr.cfg-over').forEach(function (r) { if (r !== row) r.classList.remove('cfg-over'); });
+        row.classList.add('cfg-over');
+      });
+      cfgBody.addEventListener('dragleave', function (e) {
+        var row = e.target.closest ? e.target.closest('tr[data-cfg-index]') : null;
+        if (row && row.contains(e.relatedTarget)) return;
+        if (row) row.classList.remove('cfg-over');
+      });
+      cfgBody.addEventListener('drop', function (e) {
+        var row = e.target.closest ? e.target.closest('tr[data-cfg-index]') : null;
+        if (!row) return;
+        e.preventDefault();
+        var to = parseInt(row.getAttribute('data-cfg-index'), 10);
+        $$('#cfg-body tr.cfg-over').forEach(function (r) { r.classList.remove('cfg-over'); });
+        cfgMove(cfgDragSrc, to);
+        cfgDragSrc = -1;
+      });
 
       /* tab switching */
       $$('#cfg-tabs [data-cfg-list]').forEach(function (chip) {
@@ -1118,6 +1244,11 @@
           cfgRender();
         });
       });
+
+      /* entry state: open on the first list (Type of Location) — the
+         page never shows the "select a list" empty state on arrival */
+      cfgList = 'loc-type';
+      cfgRender();
 
       /* add modal — Location needs the parent type picker */
       function openCfgAdd() {
