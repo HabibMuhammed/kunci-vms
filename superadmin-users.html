@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=34">
+<link rel="stylesheet" href="tailwind.css?v=39">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -69,128 +69,105 @@
         </div>
       </div>
 
-      <div class="tbl-wrap card">
-        <div class="tbl-scroll">
-          <table class="tbl">
-            <thead>
-              <tr><th>Name</th><th>Email</th><th>Department</th><th>Privileges</th><th>Action</th></tr>
-            </thead>
-            <tbody id="users-body">
-              <tr data-user="sample.staff.a">
-                <td>Sample Staff A (Operations)</td>
-                <td class="t-meta">sample.staff.a@saj.com.my</td>
-                <td class="t-meta">Operations</td>
-                <td class="t-status" data-privs>
-                  <span class="badge badge-approved">Approver</span>
-                  <span class="badge badge-checkedin">Admin</span>
-                  <span class="badge badge-pending">Super admin</span>
-                </td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.a">Edit privileges</button>
-                </td>
-              </tr>
-              <tr data-user="sample.approver.hse">
-                <td>Sample Approver (HSE)</td>
-                <td class="t-meta">sample.approver.hse@saj.com.my</td>
-                <td class="t-meta">HSE</td>
-                <td class="t-status" data-privs>
-                  <span class="badge badge-approved">Approver</span>
-                </td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.approver.hse">Edit privileges</button>
-                </td>
-              </tr>
-              <tr data-user="sample.staff.d">
-                <td>Sample Staff D (HR)</td>
-                <td class="t-meta">sample.staff.d@saj.com.my</td>
-                <td class="t-meta">HR</td>
-                <td class="t-status" data-privs>
-                  <span class="badge badge-approved">Approver</span>
-                </td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.d">Edit privileges</button>
-                </td>
-              </tr>
-              <tr data-user="sample.staff.e">
-                <td>Sample Staff E (Engineering)</td>
-                <td class="t-meta">sample.staff.e@saj.com.my</td>
-                <td class="t-meta">Engineering</td>
-                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.e">Edit privileges</button>
-                </td>
-              </tr>
-              <tr data-user="sample.staff.f">
-                <td>Sample Staff F (Finance)</td>
-                <td class="t-meta">sample.staff.f@saj.com.my</td>
-                <td class="t-meta">Finance</td>
-                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.f">Edit privileges</button>
-                </td>
-              </tr>
-              <tr data-user="sample.staff.g">
-                <td>Sample Staff G (Operations)</td>
-                <td class="t-meta">sample.staff.g@saj.com.my</td>
-                <td class="t-meta">Operations</td>
-                <td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>
-                <td class="t-act">
-                  <button type="button" class="btn btn-sm" data-edit-privs="sample.staff.g">Edit privileges</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- user list: one card per staff member — two lines per the
+           approved layout sketch. Line 1: name · email · department.
+           Line 2: Approver / Admin / S. Admin checkboxes (S. Admin is
+           read-only — managed in Entra ID). Toggling a checkbox saves
+           immediately (simulated). -->
+      <div class="card user-list" id="users-list" style="padding:6px">
+
+        <div class="user-row" data-user="sample.staff.a" data-name="Sample Staff A (Operations)" data-email="sample.staff.a@saj.com.my" data-dept="Operations">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff A (Operations)</span>
+            <span class="ur-email">sample.staff.a@saj.com.my</span>
+            <span class="ur-dept">Operations</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver" checked><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin" checked><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" checked disabled><span>S. Admin</span>
+            </label>
+          </div>
         </div>
+
+        <div class="user-row" data-user="sample.approver.hse" data-name="Sample Approver (HSE)" data-email="sample.approver.hse@saj.com.my" data-dept="HSE">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Approver (HSE)</span>
+            <span class="ur-email">sample.approver.hse@saj.com.my</span>
+            <span class="ur-dept">HSE</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver" checked><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="user-row" data-user="sample.staff.d" data-name="Sample Staff D (HR)" data-email="sample.staff.d@saj.com.my" data-dept="HR">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff D (HR)</span>
+            <span class="ur-email">sample.staff.d@saj.com.my</span>
+            <span class="ur-dept">HR</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver" checked><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="user-row" data-user="sample.staff.e" data-name="Sample Staff E (Engineering)" data-email="sample.staff.e@saj.com.my" data-dept="Engineering">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff E (Engineering)</span>
+            <span class="ur-email">sample.staff.e@saj.com.my</span>
+            <span class="ur-dept">Engineering</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver"><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="user-row" data-user="sample.staff.f" data-name="Sample Staff F (Finance)" data-email="sample.staff.f@saj.com.my" data-dept="Finance">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff F (Finance)</span>
+            <span class="ur-email">sample.staff.f@saj.com.my</span>
+            <span class="ur-dept">Finance</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver"><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="user-row" data-user="sample.staff.g" data-name="Sample Staff G (Operations)" data-email="sample.staff.g@saj.com.my" data-dept="Operations">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff G (Operations)</span>
+            <span class="ur-email">sample.staff.g@saj.com.my</span>
+            <span class="ur-dept">Operations</span>
+          </div>
+          <div class="ur-line2">
+            <label class="check ur-priv"><input type="checkbox" data-priv="approver"><span>Approver</span></label>
+            <label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>
+            <label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only">
+              <input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span>
+            </label>
+          </div>
+        </div>
+
       </div>
 
-    </div>
-  </div>
-</div>
-
-<!-- privilege editor modal: toggles for the approver / admin
-     privileges. The super admin privilege is managed in Entra ID
-     and stays read-only here. -->
-<div class="modal-veil hidden" id="privs-modal" role="dialog" aria-modal="true" aria-labelledby="privs-modal-title">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-h">
-      <h3 class="font-display font-bold text-[17px]" id="privs-modal-title">Edit privileges</h3>
-      <button type="button" class="modal-x" id="privs-close" aria-label="Close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <div class="modal-b">
-      <dl class="review-dl" aria-label="User summary" style="margin-top:0">
-        <dt>User</dt><dd id="pm-user">—</dd>
-        <dt>Email</dt><dd id="pm-email">—</dd>
-        <dt>Department</dt><dd id="pm-dept">—</dd>
-      </dl>
-      <div class="flex flex-col gap-3" style="margin-top:16px">
-        <label class="check flex items-center gap-3" style="padding:10px 12px; border:1px solid var(--k-line); border-radius:12px">
-          <input type="checkbox" id="pm-approver">
-          <span class="text-[13px]" style="font-weight:600">
-            Approver privilege
-            <span class="block text-[11.5px] font-normal text-ink-3">Can receive visit applications and approve or reject them.</span>
-          </span>
-        </label>
-        <label class="check flex items-center gap-3" style="padding:10px 12px; border:1px solid var(--k-line); border-radius:12px">
-          <input type="checkbox" id="pm-admin">
-          <span class="text-[13px]" style="font-weight:600">
-            Admin privilege
-            <span class="block text-[11.5px] font-normal text-ink-3">Approver assignment and audit log access (System Admin section).</span>
-          </span>
-        </label>
-        <div style="padding:10px 12px; border:1px dashed var(--k-line); border-radius:12px" class="flex items-center gap-3">
-          <input type="checkbox" checked disabled aria-label="Super admin privilege (read-only)">
-          <span class="text-[13px]" style="font-weight:600">
-            Super admin privilege
-            <span class="block text-[11.5px] font-normal text-ink-3">Managed in Microsoft Entra ID — read-only here.</span>
-          </span>
-        </div>
-      </div>
-      <div class="flex gap-3" style="margin-top:18px">
-        <button type="button" class="btn btn-lg" style="flex:1" id="pm-cancel">Cancel</button>
-        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="pm-save">Save</button>
-      </div>
     </div>
   </div>
 </div>
@@ -244,6 +221,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=30"></script>
-<script src="script.js?v=34"></script>
+<script src="script.js?v=42"></script>
 </body>
 </html>

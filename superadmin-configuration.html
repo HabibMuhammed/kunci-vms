@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=34">
+<link rel="stylesheet" href="tailwind.css?v=39">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -40,6 +40,7 @@
       <div class="card p-4" style="margin-bottom:16px">
         <div class="flex items-center gap-2 flex-wrap" id="cfg-tabs" role="tablist" aria-label="Reference lists">
           <button type="button" class="btn btn-sm sort-btn active" role="tab" aria-selected="true" data-cfg-list="loc-type">Type of Location</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="district">District</button>
           <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="location">Location</button>
           <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="department">Department</button>
           <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="purpose">Purpose of Visit</button>
@@ -84,7 +85,7 @@
           <input class="input" id="cfg-input-name" type="text" placeholder="e.g. New item">
           <p class="field-err">Enter a name</p>
         </div>
-        <!-- only shown for the Location list: the parent type -->
+        <!-- only shown for the Location list: the parent type + district -->
         <div class="field hidden" id="f-cfg-parent">
           <label for="cfg-input-parent">Type of location *</label>
           <select class="select" id="cfg-input-parent">
@@ -92,17 +93,25 @@
           </select>
           <p class="field-err">Select a type of location</p>
         </div>
+        <div class="field hidden" id="f-cfg-district">
+          <label for="cfg-input-district">District *</label>
+          <select class="select" id="cfg-input-district">
+            <option value="">Select district</option>
+          </select>
+          <p class="field-err">Select a district</p>
+        </div>
       </div>
       <button type="button" class="btn btn-primary btn-block btn-lg" id="cfg-add-save" style="margin-top:18px">Add item</button>
     </div>
   </div>
 </div>
 
-<!-- rename modal -->
+<!-- modify modal: edit an existing item's name — and, for Location
+     items, its district — then Save or Cancel. -->
 <div class="modal-veil hidden" id="cfg-edit-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-edit-title">
   <div class="modal" style="max-width:480px">
     <div class="modal-h">
-      <h3 class="font-display font-bold text-[17px]" id="cfg-edit-title">Rename item</h3>
+      <h3 class="font-display font-bold text-[17px]" id="cfg-edit-title">Modify item</h3>
       <button type="button" class="modal-x" id="cfg-edit-close" aria-label="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -113,7 +122,19 @@
         <input class="input" id="cfg-input-rename" type="text">
         <p class="field-err">Enter a name</p>
       </div>
-      <button type="button" class="btn btn-primary btn-block btn-lg" id="cfg-edit-save" style="margin-top:18px">Save</button>
+      <!-- only shown for the Location list: reassign the location's
+           district from the District list -->
+      <div class="field hidden" id="f-cfg-edit-district" style="margin-top:14px">
+        <label for="cfg-input-edit-district">District (reassign) *</label>
+        <select class="select" id="cfg-input-edit-district">
+          <option value="">Select district</option>
+        </select>
+        <p class="field-err">Select a district</p>
+      </div>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-lg" style="flex:1" id="cfg-edit-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="cfg-edit-save">Save</button>
+      </div>
     </div>
   </div>
 </div>
@@ -146,6 +167,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=30"></script>
-<script src="script.js?v=34"></script>
+<script src="script.js?v=42"></script>
 </body>
 </html>

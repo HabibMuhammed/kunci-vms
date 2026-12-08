@@ -32,20 +32,86 @@
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
   var toastsEl = $('#toasts');
 
+  /* ---------------- location reference data ----------------
+     Single source of truth for the 3-level cascade used by BOTH the
+     visit application forms and the super admin Configuration page:
+     each location carries its type of location AND its district (the
+     assignment the super admin configures). Districts per type and
+     locations per type+district are derived, never duplicated. */
+  var LOC_DATA = [
+    { name: 'WTP Sg Layang',     type: 'LRA/WTP',   district: 'Johor Bahru' },
+    { name: 'WTP Semangar',      type: 'LRA/WTP',   district: 'Johor Bahru' },
+    { name: 'WTP Congok',        type: 'LRA/WTP',   district: 'Kota Tinggi' },
+    { name: 'HQ Johor Bahru',    type: 'HQ',        district: 'Johor Bahru' },
+    { name: 'FMD Office, HQ',    type: 'HQ',        district: 'Johor Bahru' },
+    { name: 'Depot Parit Raja',  type: 'Depot',     district: 'Batu Pahat' },
+    { name: 'Depot Senai',       type: 'Depot',     district: 'Kulai' },
+    { name: 'Pump House Kulai',  type: 'Pump House', district: 'Kulai' },
+    { name: 'Pump House Ulu Tiram', type: 'Pump House', district: 'Ulu Tiram' },
+    { name: 'Agency Johor Bahru', type: 'Agency',   district: 'Johor Bahru' },
+    { name: 'Agency Batu Pahat', type: 'Agency',    district: 'Batu Pahat' }
+  ];
+  /* districts available for a type = districts of the locations
+     assigned to that type */
+  function districtsForType(type) {
+    var seen = [];
+    LOC_DATA.forEach(function (l) {
+      if (l.type === type && seen.indexOf(l.district) < 0) seen.push(l.district);
+    });
+    return seen;
+  }
+  /* locations for a type + district pair (both must match) */
+  function locationsFor(type, district) {
+    return LOC_DATA.filter(function (l) {
+      return l.type === type && (!district || l.district === district);
+    }).map(function (l) { return l.name; });
+  }
+  /* all distinct districts (Configuration page's District list) */
+  function allDistricts() {
+    var seen = [];
+    LOC_DATA.forEach(function (l) {
+      if (l.district && seen.indexOf(l.district) < 0) seen.push(l.district);
+    });
+    return seen;
+  }
+  /* all distinct types of location (Configuration page's list, in
+     first-appearance order) */
+  function allTypes() {
+    var seen = [];
+    LOC_DATA.forEach(function (l) {
+      if (seen.indexOf(l.type) < 0) seen.push(l.type);
+    });
+    return seen;
+  }
+
+  /* Single-popup toast: one element, reused in place — a new message
+     replaces whatever is showing (restarts the fade-in), then the whole
+     popup fades out on its own. No stacking. */
+  var toastEl = null, toastHideTimer = null, toastRemoveTimer = null;
   function toast(message, kind) {
     if (!toastsEl) return;
-    var el = document.createElement('div');
-    el.className = 'toast ' + (kind || 'info');
-    el.setAttribute('role', 'status');
-    var tt = document.createElement('div');
-    tt.className = 't-tt';
-    tt.textContent = message;
-    el.appendChild(tt);
-    toastsEl.appendChild(el);
-    setTimeout(function () {
-      el.classList.add('out');
-      setTimeout(function () { el.remove(); }, 300);
-    }, 3200);
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.appendChild(document.createElement('div')).className = 't-tt';
+      toastsEl.appendChild(toastEl);
+    }
+    // cancel any pending hide/remove from the previous message
+    clearTimeout(toastHideTimer);
+    clearTimeout(toastRemoveTimer);
+    toastEl.className = 'toast ' + (kind || 'info');
+    toastEl.querySelector('.t-tt').textContent = message;
+    // restart the pop-in animation for the new message
+    toastEl.classList.remove('out');
+    void toastEl.offsetWidth;
+    toastEl.style.animation = 'none';
+    void toastEl.offsetWidth;
+    toastEl.style.animation = '';
+    toastHideTimer = setTimeout(function () {
+      toastEl.classList.add('out');
+      toastRemoveTimer = setTimeout(function () { toastEl.classList.add('gone'); }, 300);
+    }, 2600);
   }
 
   function shake(el) {
@@ -689,41 +755,35 @@
     }
 
     /* User Management (approver assignment) — system admin
-       (systemadmin-users.html). Internal SAJ staff table with search,
-       filter by department, clear. "Edit Privilege" opens a modal
-       where the admin can only toggle the approver privilege;
-       higher privileges are read-only (managed by a super admin). */
-    var dfBody = $('#df-body');
-    if (dfBody) {
-      var STAFF_LIST = {
-        'sample.staff.d': { name: 'Sample Staff D (HR)', email: 'sample.staff.d@saj.com.my', dept: 'HR' },
-        'sample.approver.hse': { name: 'Sample Approver (HSE)', email: 'sample.approver.hse@saj.com.my', dept: 'HSE' },
-        'sample.staff.e': { name: 'Sample Staff E (Engineering)', email: 'sample.staff.e@saj.com.my', dept: 'Engineering' },
-        'sample.staff.f': { name: 'Sample Staff F (Finance)', email: 'sample.staff.f@saj.com.my', dept: 'Finance' },
-        'sample.staff.g': { name: 'Sample Staff G (Operations)', email: 'sample.staff.g@saj.com.my', dept: 'Operations' }
-      };
+       (systemadmin-users.html). Same two-line card layout as the super
+       admin page: name · email · department on the left, privilege
+       checkboxes on the right. Only the Approver checkbox is editable —
+       Admin and S. Admin are read-only (managed by a super admin / in
+       Entra ID). Toggling Approver saves immediately. Search, filter
+       by department, clear. */
+    var dfList = $('#delegation-list');
+    if (dfList) {
       var dfFilter = { q: '', dept: '' };
-      var dpModal = $('#df-privs-modal');
-      var dpStaff = null;
 
       function dfVisibleRows() {
         var q = dfFilter.q.toLowerCase();
-        return $$('#df-body tr[data-staff]').filter(function (row) {
-          var id = row.getAttribute('data-staff');
-          var s = STAFF_LIST[id] || {};
-          var hay = (s.name + ' ' + s.email + ' ' + s.dept).toLowerCase();
+        return $$('#delegation-list .user-row[data-staff]').filter(function (row) {
+          var name = row.getAttribute('data-name') || '';
+          var email = row.getAttribute('data-email') || '';
+          var dept = row.getAttribute('data-dept') || '';
+          var hay = (name + ' ' + email + ' ' + dept).toLowerCase();
           if (q && hay.indexOf(q) < 0) return false;
-          if (dfFilter.dept && s.dept !== dfFilter.dept) return false;
+          if (dfFilter.dept && dept !== dfFilter.dept) return false;
           return true;
         });
       }
       function dfApplyFilter() {
         var rows = dfVisibleRows();
-        $$('#df-body tr[data-staff]').forEach(function (row) {
+        $$('#delegation-list .user-row[data-staff]').forEach(function (row) {
           row.style.display = rows.indexOf(row) >= 0 ? '' : 'none';
         });
         var filtered = !!(dfFilter.q || dfFilter.dept);
-        $('#df-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#df-body tr[data-staff]').length + ' staff' +
+        $('#df-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#delegation-list .user-row[data-staff]').length + ' staff' +
           (filtered ? ' (filtered)' : '');
       }
       $('#df-search').addEventListener('input', function () { dfFilter.q = this.value.trim(); dfApplyFilter(); });
@@ -735,47 +795,16 @@
         toast('Filters cleared', 'info');
       });
 
-      /* Edit Privilege modal: system admin scope is the approver
-         privilege only. */
-      function closeDfPrivs() { dpModal.classList.add('hidden'); }
-      function openDfPrivs(id) {
-        dpStaff = id;
-        var s = STAFF_LIST[id] || { name: id, email: '—', dept: '—' };
-        var row = $('tr[data-staff="' + id + '"]');
-        var isApprover = false;
-        if (row) {
-          var cell = $('[data-privs]', row);
-          isApprover = cell ? /Approver/.test(cell.textContent) : false;
-        }
-        $('#dp-staff').textContent = s.name;
-        $('#dp-email').textContent = s.email;
-        $('#dp-dept').textContent = s.dept;
-        $('#dp-approver').checked = isApprover;
-        dpModal.classList.remove('hidden');
-        $('#dp-approver').focus();
-      }
-      $$('#df-body [data-edit-privilege]').forEach(function (btn) {
-        btn.addEventListener('click', function () { openDfPrivs(btn.getAttribute('data-edit-privilege')); });
-      });
-      $('#df-privs-close').addEventListener('click', closeDfPrivs);
-      $('#dp-cancel').addEventListener('click', closeDfPrivs);
-      dpModal.addEventListener('click', function (e) { if (e.target === dpModal) closeDfPrivs(); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !dpModal.classList.contains('hidden')) closeDfPrivs();
-      });
-      $('#dp-save').addEventListener('click', function () {
-        var s = STAFF_LIST[dpStaff] || { name: dpStaff };
-        var row = $('tr[data-staff="' + dpStaff + '"]');
-        if (row) {
-          var cell = $('[data-privs]', row);
-          if (cell) {
-            cell.innerHTML = $('#dp-approver').checked
-              ? '<span class="badge badge-approved">Approver</span>'
-              : '<span class="badge badge-completed">Staff</span>';
-          }
-        }
-        closeDfPrivs();
-        toast('Privilege updated for ' + s.name + ' — ' + ($('#dp-approver').checked ? 'approver granted' : 'approver removed'), 'ok');
+      /* inline approver toggle — the checkbox IS the editor. The admin
+         and super admin checkboxes are disabled and never fire. */
+      dfList.addEventListener('change', function (e) {
+        var box = e.target;
+        if (!box.matches || !box.matches('input[type="checkbox"][data-priv="approver"]')) return;
+        var row = box.closest('.user-row');
+        // TODO(integration): PUT /api/admin/staff/{id}/approver
+        // { approver } — system admin scope is approver assignment only.
+        var name = row.getAttribute('data-name');
+        toast('Approver ' + (box.checked ? 'granted to ' : 'removed from ') + name, 'ok');
       });
 
       dfApplyFilter(); // initial render
@@ -886,35 +915,31 @@
     }
 
     /* User privileges — super admin (superadmin-users.html). Internal SAJ
-       staff list (Entra ID accounts) with search, filter by department
-       and privileges, clear, an add-user modal, and an editor modal for
-       the approver / admin privileges; super admin stays read-only
-       (managed in Entra ID). */
-    var usersBody = $('#users-body');
-    if (usersBody) {
+       staff list (Entra ID accounts) shown as two-line cards: name ·
+       email · department on the first line, Approver / Admin / S. Admin
+       checkboxes on the second (S. Admin read-only — managed in Entra
+       ID). Toggling a checkbox saves immediately. Search, filter by
+       department and privileges, clear, and an add-user modal. */
+    var usersList = $('#users-list');
+    if (usersList) {
       var ufFilter = { q: '', dept: '', priv: '' };
-      var pmModal = $('#privs-modal');
       var auModal = $('#adduser-modal');
-      var pmUser = null;
 
-      /* privilege membership from a row's badge cell: the badge text
-         is the source of truth in this mockup (Approver / Admin /
-         Super admin; plain "Staff" = no privileges). */
+      /* privilege membership read straight from a row's checkboxes —
+         they are the source of truth in this mockup */
       function rowPrivs(row) {
-        var cell = $('[data-privs]', row);
-        var txt = cell ? cell.textContent : '';
         return {
-          approver: /Approver/.test(txt),
-          admin: /Admin\b/.test(txt) && !/Super admin/.test(txt),
-          superadmin: /Super admin/.test(txt)
+          approver: !!(row.querySelector('[data-priv="approver"]') || {}).checked,
+          admin: !!(row.querySelector('[data-priv="admin"]') || {}).checked,
+          superadmin: !!(row.querySelector('[data-priv="superadmin"]') || {}).checked
         };
       }
       function ufVisibleRows() {
         var q = ufFilter.q.toLowerCase();
-        return $$('#users-body tr[data-user]').filter(function (row) {
-          var name = row.cells[0].textContent;
-          var email = row.cells[1].textContent;
-          var dept = row.cells[2].textContent;
+        return $$('#users-list .user-row[data-user]').filter(function (row) {
+          var name = row.getAttribute('data-name') || '';
+          var email = row.getAttribute('data-email') || '';
+          var dept = row.getAttribute('data-dept') || '';
           var hay = (name + ' ' + email + ' ' + dept).toLowerCase();
           if (q && hay.indexOf(q) < 0) return false;
           if (ufFilter.dept && dept !== ufFilter.dept) return false;
@@ -929,11 +954,11 @@
       }
       function ufApplyFilter() {
         var rows = ufVisibleRows();
-        $$('#users-body tr[data-user]').forEach(function (row) {
+        $$('#users-list .user-row[data-user]').forEach(function (row) {
           row.style.display = rows.indexOf(row) >= 0 ? '' : 'none';
         });
         var filtered = !!(ufFilter.q || ufFilter.dept || ufFilter.priv);
-        $('#uf-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#users-body tr[data-user]').length + ' staff' +
+        $('#uf-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#users-list .user-row[data-user]').length + ' staff' +
           (filtered ? ' (filtered)' : '');
       }
       $('#uf-search').addEventListener('input', function () { ufFilter.q = this.value.trim(); ufApplyFilter(); });
@@ -946,52 +971,33 @@
         toast('Filters cleared', 'info');
       });
 
-      function closePrivs() { pmModal.classList.add('hidden'); }
-      $$('[data-edit-privs]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          pmUser = btn.getAttribute('data-edit-privs');
-          var row = $('tr[data-user="' + pmUser + '"]');
-          var badges = row ? $('[data-privs]', row) : null;
-          var has = { approver: false, admin: false };
-          if (badges) {
-            has.approver = /Approver/.test(badges.textContent);
-            has.admin = /Admin\b/.test(badges.textContent) && !/Super admin/.test(badges.textContent);
+      /* inline privilege toggle — the checkbox IS the editor. The super
+         admin checkbox is disabled (Entra ID) and never fires here. */
+      usersList.addEventListener('change', function (e) {
+        var box = e.target;
+        if (!box.matches || !box.matches('input[type="checkbox"][data-priv]')) return;
+        var row = box.closest('.user-row');
+        var privs = rowPrivs(row);
+        if (privs.superadmin) {
+          // keep tiers coherent: an admin must also be an approver
+          if (privs.admin && !privs.approver) {
+            row.querySelector('[data-priv="approver"]').checked = true;
+            privs.approver = true;
           }
-          $('#pm-user').textContent = row ? row.cells[0].textContent : pmUser;
-          $('#pm-email').textContent = row ? row.cells[1].textContent : '—';
-          $('#pm-dept').textContent = row ? row.cells[2].textContent : '—';
-          $('#pm-approver').checked = has.approver;
-          $('#pm-admin').checked = has.admin;
-          pmModal.classList.remove('hidden');
-          $('#pm-approver').focus();
-        });
-      });
-      $('#privs-close').addEventListener('click', closePrivs);
-      $('#pm-cancel').addEventListener('click', closePrivs);
-      pmModal.addEventListener('click', function (e) { if (e.target === pmModal) closePrivs(); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !pmModal.classList.contains('hidden')) closePrivs();
-      });
-      $('#pm-save').addEventListener('click', function () {
+        } else if (privs.admin && !privs.approver) {
+          row.querySelector('[data-priv="approver"]').checked = true;
+          privs.approver = true;
+        }
         // TODO(integration): PUT /api/admin/users/{id}/privileges
         // { approver, admin } — the super admin flag is Entra ID only.
-        var row = $('tr[data-user="' + pmUser + '"]');
-        if (row) {
-          var cell = $('[data-privs]', row);
-          if (cell) {
-            var html = '';
-            if ($('#pm-approver').checked) html += '<span class="badge badge-approved">Approver</span> ';
-            if ($('#pm-admin').checked) html += '<span class="badge badge-checkedin">Admin</span> ';
-            if (/Super admin/.test(cell.textContent)) html += '<span class="badge badge-pending">Super admin</span>';
-            cell.innerHTML = html || '<span class="badge badge-completed">Staff</span>';
-          }
-        }
-        closePrivs();
-        toast('Privileges updated for ' + ($('#pm-user').textContent || pmUser), 'ok');
+        var name = row.getAttribute('data-name');
+        var privName = box.getAttribute('data-priv') === 'approver' ? 'Approver' : 'Admin';
+        toast(privName + (box.checked ? ' granted to ' : ' removed from ') + name, 'ok');
+        ufApplyFilter(); // a privilege filter may now include/exclude this row
       });
 
       /* add user — grants KUNCI access to an existing SAJ Entra ID
-         account. The row lands in the table as plain staff. */
+         account. The row lands in the list as plain staff. */
       function closeAddUser() { auModal.classList.add('hidden'); }
       var addBtn = $('#btn-add-user');
       if (addBtn) addBtn.addEventListener('click', function () {
@@ -1019,41 +1025,28 @@
         // TODO(integration): POST /api/admin/users — provision KUNCI
         // access for the Entra ID account.
         var id = 'sample.staff.' + String.fromCharCode(97 + Math.floor(Math.random() * 26)) + Date.now() % 100;
-        var tr = document.createElement('tr');
-        tr.setAttribute('data-user', id);
-        tr.innerHTML =
-          '<td>' + name.value.trim() + '</td>' +
-          '<td class="t-meta">' + email.value.trim() + '</td>' +
-          '<td class="t-meta">' + dept.value + '</td>' +
-          '<td class="t-status" data-privs><span class="badge badge-completed">Staff</span></td>' +
-          '<td class="t-act"><button type="button" class="btn btn-sm" data-edit-privs="' + id + '">Edit privileges</button></td>';
-        usersBody.appendChild(tr);
-        // bind the editor modal to the newly added row's button
-        bindEditPrivs(tr.querySelector('[data-edit-privs]'));
+        var rowEl = document.createElement('div');
+        rowEl.className = 'user-row';
+        rowEl.setAttribute('data-user', id);
+        rowEl.setAttribute('data-name', name.value.trim());
+        rowEl.setAttribute('data-email', email.value.trim());
+        rowEl.setAttribute('data-dept', dept.value);
+        rowEl.innerHTML =
+          '<div class="ur-line1">' +
+            '<span class="ur-name">' + name.value.trim() + '</span>' +
+            '<span class="ur-email">' + email.value.trim() + '</span>' +
+            '<span class="ur-dept">' + dept.value + '</span>' +
+          '</div>' +
+          '<div class="ur-line2">' +
+            '<label class="check ur-priv"><input type="checkbox" data-priv="approver"><span>Approver</span></label>' +
+            '<label class="check ur-priv"><input type="checkbox" data-priv="admin"><span>Admin</span></label>' +
+            '<label class="check ur-priv ur-priv-ro" title="Super admin is managed in Microsoft Entra ID — read-only"><input type="checkbox" data-priv="superadmin" disabled><span>S. Admin</span></label>' +
+          '</div>';
+        usersList.appendChild(rowEl);
         closeAddUser();
         ufApplyFilter();
         toast('User added — ' + name.value.trim() + ' can now sign in with Entra ID', 'ok');
       });
-      // helper: bind a single Edit privileges button (used for added rows)
-      function bindEditPrivs(btn) {
-        btn.addEventListener('click', function () {
-          pmUser = btn.getAttribute('data-edit-privs');
-          var row = btn.closest('tr');
-          var badges = row ? $('[data-privs]', row) : null;
-          var has = { approver: false, admin: false };
-          if (badges) {
-            has.approver = /Approver/.test(badges.textContent);
-            has.admin = /Admin\b/.test(badges.textContent) && !/Super admin/.test(badges.textContent);
-          }
-          $('#pm-user').textContent = row ? row.cells[0].textContent : pmUser;
-          $('#pm-email').textContent = row ? row.cells[1].textContent : '—';
-          $('#pm-dept').textContent = row ? row.cells[2].textContent : '—';
-          $('#pm-approver').checked = has.approver;
-          $('#pm-admin').checked = has.admin;
-          pmModal.classList.remove('hidden');
-          $('#pm-approver').focus();
-        });
-      }
 
       ufApplyFilter(); // initial render
     }
@@ -1067,16 +1060,17 @@
        endpoints). */
     var cfgBody = $('#cfg-body');
     if (cfgBody) {
-      /* seed data mirrors the dropdowns in visitor/staff new-visit
-         forms; Locations carry their parent type of location */
+      /* seed data is derived from the shared LOC_DATA (top of file) —
+         one source of truth shared with the visit application forms.
+         Types, districts and the location assignments (type + district
+         per location) all come from there; the lists below are live
+         views, so Configuration edits drive the form cascade. */
       var CFG_LISTS = {
-        'loc-type':   { label: 'Type of Location', items: ['LRA/WTP', 'HQ', 'Depot', 'Pump House', 'Agency'] },
-        'location':   { label: 'Location', items: [
-          { name: 'WTP Sg Layang',  parent: 'LRA/WTP' }, { name: 'WTP Semangar',  parent: 'LRA/WTP' },
-          { name: 'WTP Congok',     parent: 'LRA/WTP' }, { name: 'HQ Johor Bahru', parent: 'HQ' },
-          { name: 'FMD Office, HQ', parent: 'HQ' },      { name: 'Depot Parit Raja', parent: 'Depot' },
-          { name: 'Pump House Senai', parent: 'Pump House' }, { name: 'Agency Kota Tinggi', parent: 'Agency' }
-        ] },
+        'loc-type':   { label: 'Type of Location', items: allTypes() },
+        'district':   { label: 'District', items: allDistricts() },
+        'location':   { label: 'Location', items: LOC_DATA.map(function (l) {
+          return { name: l.name, parent: l.type, district: l.district };
+        }) },
         'department': { label: 'Department', items: ['Operations', 'Engineering', 'Finance', 'HR', 'HSE'] },
         'purpose':    { label: 'Purpose of Visit', items: ['Meeting', 'Site visit', 'Inspection', 'Maintenance', 'Delivery', 'Document drop-off'] },
         'visit-type': { label: 'Type of Visit', items: ['School / University', 'Contractor', 'Government', 'SAJ / Group'] }
@@ -1093,17 +1087,19 @@
         var list = CFG_LISTS[cfgList];
         $('#cfg-hint').textContent = list.label + ' — ' + list.items.length + ' item' + (list.items.length === 1 ? '' : 's') + '. Drag the grip or use the arrows to reorder.';
         $('#cfg-th-name').textContent = cfgIsLocation() ? 'Location' : list.label;
-        $('#cfg-th-meta').textContent = cfgIsLocation() ? 'Type of location' : 'Used in';
+        $('#cfg-th-meta').textContent = cfgIsLocation() ? 'Type of location · District' : 'Used in';
         var rows = list.items.map(function (item, i) {
           var name = cfgIsLocation() ? item.name : item;
-          var meta = cfgIsLocation() ? item.parent : (list.label === 'Purpose of Visit' ? 'Purpose dropdown (step 2)' : (list.label === 'Department' ? 'Department dropdown (step 2)' : 'Location dropdown (step 2)'));
+          var meta = cfgIsLocation()
+            ? item.parent + ' · ' + (item.district || '—')
+            : (list.label === 'Purpose of Visit' ? 'Purpose dropdown (step 2)' : (list.label === 'Department' ? 'Department dropdown (step 2)' : (list.label === 'District' ? 'District dropdown (step 2)' : 'Location dropdown (step 2)')));
           return '<tr data-cfg-index="' + i + '" draggable="true">' +
             '<td class="cfg-cell"><span class="cfg-grip" data-cfg-grip="' + i + '" title="Drag to reorder" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></span>' + name + '</td>' +
             '<td class="t-meta">' + meta + '</td>' +
             '<td class="t-act"><div class="t-act-row">' +
               '<button type="button" class="btn btn-sm cfg-move" data-cfg-up="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + name + ' up">↑</button>' +
               '<button type="button" class="btn btn-sm cfg-move" data-cfg-down="' + i + '"' + (i === list.items.length - 1 ? ' disabled' : '') + ' aria-label="Move ' + name + ' down">↓</button>' +
-              '<button type="button" class="btn btn-sm" data-cfg-edit="' + i + '">Rename</button>' +
+              '<button type="button" class="btn btn-sm" data-cfg-edit="' + i + '">Modify</button>' +
               '<button type="button" class="btn btn-reject btn-sm" data-cfg-del="' + i + '">Remove</button>' +
             '</div></td>' +
           '</tr>';
@@ -1250,18 +1246,23 @@
       cfgList = 'loc-type';
       cfgRender();
 
-      /* add modal — Location needs the parent type picker */
+      /* add modal — Location needs the parent type + district pickers */
       function openCfgAdd() {
         if (!cfgList) { toast('Select a list first', 'err'); return; }
-        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent'));
+        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent')); clearInvalid($('#f-cfg-district'));
         $('#cfg-input-name').value = '';
-        $('#cfg-input-name').placeholder = cfgIsLocation() ? 'e.g. WTP Senai' : 'e.g. New ' + CFG_LISTS[cfgList].label.toLowerCase();
+        $('#cfg-input-name').placeholder = cfgIsLocation() ? 'e.g. WTP Senai' : (cfgList === 'district' ? 'e.g. New district' : 'e.g. New ' + CFG_LISTS[cfgList].label.toLowerCase());
         var parentWrap = $('#f-cfg-parent'), parentSel = $('#cfg-input-parent');
+        var districtWrap = $('#f-cfg-district'), districtSel = $('#cfg-input-district');
         parentWrap.classList.toggle('hidden', !cfgIsLocation());
+        districtWrap.classList.toggle('hidden', !cfgIsLocation());
         if (cfgIsLocation()) {
           parentSel.innerHTML = '<option value="">Select type of location</option>' +
             CFG_LISTS['loc-type'].items.map(function (t) { return '<option>' + t + '</option>'; }).join('');
           parentSel.value = '';
+          districtSel.innerHTML = '<option value="">Select district</option>' +
+            CFG_LISTS['district'].items.map(function (d) { return '<option>' + d + '</option>'; }).join('');
+          districtSel.value = '';
         }
         $('#cfg-add-title').textContent = 'Add — ' + CFG_LISTS[cfgList].label;
         cfgAddModal.classList.remove('hidden');
@@ -1277,15 +1278,27 @@
       $('#cfg-add-save').addEventListener('click', function () {
         var name = $('#cfg-input-name');
         var parent = $('#cfg-input-parent');
-        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent'));
+        var district = $('#cfg-input-district');
+        clearInvalid($('#f-cfg-name')); clearInvalid($('#f-cfg-parent')); clearInvalid($('#f-cfg-district'));
         var bad = false;
         if (name.value.trim().length < 2) { markInvalid($('#f-cfg-name'), name); bad = true; }
         if (cfgIsLocation() && !parent.value) { markInvalid($('#f-cfg-parent'), parent); bad = true; }
+        if (cfgIsLocation() && !district.value) { markInvalid($('#f-cfg-district'), district); bad = true; }
         if (bad) return;
         // TODO(integration): POST /api/admin/config/{list} — add item.
         var value = name.value.trim();
-        if (cfgIsLocation()) CFG_LISTS.location.items.push({ name: value, parent: parent.value });
-        else CFG_LISTS[cfgList].items.push(value);
+        if (cfgIsLocation()) {
+          CFG_LISTS.location.items.push({ name: value, parent: parent.value, district: district.value });
+          // keep the shared dataset in sync — the visit form's cascade reads it
+          LOC_DATA.push({ name: value, type: parent.value, district: district.value });
+        } else {
+          CFG_LISTS[cfgList].items.push(value);
+          if (cfgList === 'loc-type' || cfgList === 'district') {
+            // a new type/district exists in the reference lists even
+            // before any location is assigned to it
+            // (no LOC_DATA entry until a location is added under it)
+          }
+        }
         closeCfgAdd();
         cfgRender();
         toast(value + ' added to ' + CFG_LISTS[cfgList].label, 'ok');
@@ -1299,7 +1312,15 @@
           var item = CFG_LISTS[cfgList].items[cfgEditIdx];
           $('#cfg-input-rename').value = cfgIsLocation() ? item.name : item;
           clearInvalid($('#f-cfg-rename'));
-          $('#cfg-edit-title').textContent = 'Rename — ' + CFG_LISTS[cfgList].label;
+          $('#cfg-edit-title').textContent = 'Modify — ' + CFG_LISTS[cfgList].label;
+          // Location rows also offer district reassignment from the District list
+          var editDistrictWrap = $('#f-cfg-edit-district');
+          var editDistrictSel = $('#cfg-input-edit-district');
+          editDistrictWrap.classList.toggle('hidden', !cfgIsLocation());
+          if (cfgIsLocation()) {
+            editDistrictSel.innerHTML = '<option value="">Select district</option>' +
+              CFG_LISTS['district'].items.map(function (d) { return '<option' + (d === item.district ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+          }
           cfgEditModal.classList.remove('hidden');
           $('#cfg-input-rename').focus();
           return;
@@ -1314,20 +1335,39 @@
       });
       function closeCfgEdit() { cfgEditModal.classList.add('hidden'); }
       $('#cfg-edit-close').addEventListener('click', closeCfgEdit);
+      $('#cfg-edit-cancel').addEventListener('click', closeCfgEdit);
       cfgEditModal.addEventListener('click', function (e) { if (e.target === cfgEditModal) closeCfgEdit(); });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && !cfgEditModal.classList.contains('hidden')) closeCfgEdit();
       });
       $('#cfg-edit-save').addEventListener('click', function () {
         var input = $('#cfg-input-rename');
-        clearInvalid($('#f-cfg-rename'));
+        clearInvalid($('#f-cfg-rename')); clearInvalid($('#f-cfg-edit-district'));
         if (input.value.trim().length < 2) { markInvalid($('#f-cfg-rename'), input); return; }
-        // TODO(integration): PUT /api/admin/config/{list}/{index} — rename.
+        var newDistrict = $('#cfg-input-edit-district').value;
+        if (cfgIsLocation() && !newDistrict) { markInvalid($('#f-cfg-edit-district'), $('#cfg-input-edit-district')); return; }
+        // TODO(integration): PUT /api/admin/config/{list}/{index} — rename,
+        // and for locations PUT /api/admin/config/location/{index}/district.
         var old = CFG_LISTS[cfgList].items[cfgEditIdx];
+        var oldName = cfgIsLocation() ? old.name : old;
+        var oldDistrict = cfgIsLocation() ? old.district : null;
         if (cfgIsLocation()) old.name = input.value.trim(); else CFG_LISTS[cfgList].items[cfgEditIdx] = input.value.trim();
+        /* keep the shared dataset in sync: renames and district
+           reassignments of locations, renames of types or districts
+           all propagate to the visit form's cascade */
+        if (cfgIsLocation()) {
+          var l = LOC_DATA.filter(function (x) { return x.name === oldName; })[0];
+          if (l) { l.name = input.value.trim(); l.district = newDistrict; }
+          old.district = newDistrict;
+        } else if (cfgList === 'loc-type') {
+          LOC_DATA.forEach(function (x) { if (x.type === oldName) x.type = input.value.trim(); });
+        } else if (cfgList === 'district') {
+          LOC_DATA.forEach(function (x) { if (x.district === oldName) x.district = input.value.trim(); });
+        }
         closeCfgEdit();
         cfgRender();
-        toast('Renamed to ' + input.value.trim(), 'ok');
+        var districtNote = (cfgIsLocation() && newDistrict !== oldDistrict) ? ' — district set to ' + newDistrict : '';
+        toast('Saved — ' + input.value.trim() + districtNote, 'ok');
       });
       function closeCfgDel() { cfgDelModal.classList.add('hidden'); }
       $('#cfg-del-close').addEventListener('click', closeCfgDel);
@@ -1339,11 +1379,23 @@
       $('#cfg-del-ok').addEventListener('click', function () {
         // TODO(integration): DELETE /api/admin/config/{list}/{index}.
         var removed = CFG_LISTS[cfgList].items.splice(cfgDelIdx, 1)[0];
-        /* removing a type of location also drops its locations —
-           keeps the dependent dropdown consistent */
+        /* removing a type of location or a district also drops the
+           locations that reference it — keeps the dependent dropdowns
+           consistent with the 3-level cascade. The shared LOC_DATA is
+           filtered the same way so the visit form cascade follows. */
         if (cfgList === 'loc-type') {
           var typeName = removed;
           CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.parent !== typeName; });
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.type !== typeName; });
+        }
+        if (cfgList === 'district') {
+          var districtName = removed;
+          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.district !== districtName; });
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.district !== districtName; });
+        }
+        if (cfgIsLocation()) {
+          var locName = removed.name;
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.name !== locName; });
         }
         closeCfgDel();
         cfgRender();
@@ -1606,7 +1658,7 @@
 
     function stage2Valid() {
       var required = [
-        $('#nv-loc-type'), $('#nv-loc'), $('#nv-dept'), $('#nv-host'),
+        $('#nv-loc-type'), $('#nv-loc-district'), $('#nv-loc'), $('#nv-dept'), $('#nv-host'),
         $('#nv-date-from'), $('#nv-date-to'), $('#nv-time-from'), $('#nv-time-to'),
         $('#nv-purpose'), $('#nv-type')
       ];
@@ -1667,6 +1719,7 @@
         ['Tel no', $('#nv-tel').value],
         ['Address', $('#nv-address').value],
         ['Type of location', $('#nv-loc-type').value],
+        ['District', $('#nv-loc-district').value],
         ['Location', $('#nv-loc').value],
         ['Department', $('#nv-dept').value],
         ['Host', $('#nv-host').value],
@@ -1681,14 +1734,9 @@
       }).join('');
     }
 
-    /* dependent dropdowns */
-    var LOCATIONS = {
-      'LRA/WTP':    ['WTP Sg Layang', 'WTP Semangar', 'WTP Congok'],
-      'HQ':         ['HQ Johor Bahru'],
-      'Depot':      ['Depot Parit Raja', 'Depot Senai'],
-      'Pump House': ['Pump House Kulai', 'Pump House Ulu Tiram'],
-      'Agency':     ['Agency Johor Bahru', 'Agency Batu Pahat']
-    };
+    /* dependent dropdowns — three-level location cascade:
+       type of location → district → location, driven by the shared
+       LOC_DATA (see top of file) */
     var STAFF = {
       'Operations':  ['Sample Approver (Operations)', 'Sample Staff A (Operations)'],
       'Engineering': ['Sample Approver (Engineering)', 'Sample Staff B (Engineering)'],
@@ -1698,7 +1746,11 @@
     };
 
     function fillDependent(selectEl, fieldId, map, key, placeholder) {
-      var opts = map[key] || [];
+      fillDependentList(selectEl, fieldId, map[key] || [], placeholder);
+    }
+    /* list variant: options are already an array (derived from
+       LOC_DATA's single source of truth) */
+    function fillDependentList(selectEl, fieldId, opts, placeholder) {
       selectEl.innerHTML = '';
       var ph = document.createElement('option');
       ph.value = '';
@@ -1798,7 +1850,15 @@
     if (hostInput && hostList) makeCombo(hostInput, hostList, function () { return hostOptions; });
 
     $('#nv-loc-type').addEventListener('change', function () {
-      fillDependent($('#nv-loc'), 'f-loc-2', LOCATIONS, this.value, this.value ? 'Select location' : 'Select type of location first');
+      // type → district (derived from the locations assigned to the type);
+      // location stays disabled until a district is picked
+      fillDependentList($('#nv-loc-district'), 'f-loc-district', districtsForType(this.value), this.value ? 'Select district' : 'Select type of location first');
+      fillDependentList($('#nv-loc'), 'f-loc-2', [], this.value ? 'Select district first' : 'Select type of location first');
+    });
+    $('#nv-loc-district').addEventListener('change', function () {
+      // district (+ type) → location: both must match
+      var type = $('#nv-loc-type').value;
+      fillDependentList($('#nv-loc'), 'f-loc-2', locationsFor(type, this.value), this.value ? 'Select location' : 'Select district first');
     });
     $('#nv-dept').addEventListener('change', function () {
       /* host options follow the department; the combo input replaces

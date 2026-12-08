@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=34">
+<link rel="stylesheet" href="tailwind.css?v=39">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -80,11 +80,20 @@
           <p class="field-err">Select a type of location</p>
         </div>
 
-        <!-- Dropdown #2 — dependent on #1 -->
+        <!-- Dropdown #2 — district, dependent on #1 -->
+        <div class="field" id="f-loc-district">
+          <label for="nv-loc-district">District *</label>
+          <select class="select" id="nv-loc-district" disabled>
+            <option value="">Select type of location first</option>
+          </select>
+          <p class="field-err">Select a district</p>
+        </div>
+
+        <!-- Dropdown #3 — location, dependent on #2 -->
         <div class="field" id="f-loc-2">
           <label for="nv-loc">Location *</label>
           <select class="select" id="nv-loc" disabled>
-            <option value="">Select type of location first</option>
+            <option value="">Select district first</option>
           </select>
           <p class="field-err">Select a location</p>
         </div>
@@ -271,6 +280,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=30"></script>
-<script src="script.js?v=34"></script>
+<script src="script.js?v=42"></script>
 </body>
 </html>
