@@ -2,9 +2,10 @@
    KUNCI · visitor app shell — sidebar + topbar markup builder
    Shared by all visitor app pages so nav order/state stays
    identical across pages. Nav order (locked): Dashboard ·
-   New Visit · My Visit · My Account · Helpdesk.
-   Logo → Dashboard (homepage). Helpdesk page is role-agnostic —
-   other roles (guard/staff) will link to helpdesk.html too.
+   New Visit · My Visit · My Account.
+   Logo → Dashboard (homepage).
+   Helpdesk is NOT part of this phase — its nav item and
+   sidebar card are hidden for every role until Phase 2.
    The staff shell adds "Super Admin" and "System Admin" nav sections
    (each item badged "super admin" / "admin") when the Entra ID
    account carries those roles.
@@ -16,8 +17,7 @@
     { id: 'dashboard', label: 'Dashboard', href: 'visitor-dashboard.html', icon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
     { id: 'new-visit', label: 'New Visit', href: 'visitor-new-visit.html', icon: '<path d="M12 5v14M5 12h14"/>' },
     { id: 'my-visit',  label: 'My Visit',  href: 'visitor-my-visit.html', icon: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/>' },
-    { id: 'account',   label: 'My Account', href: 'visitor-my-account.html', icon: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
-    { id: 'helpdesk',  label: 'Helpdesk', href: 'helpdesk.html', icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/>' }
+    { id: 'account',   label: 'My Account', href: 'visitor-my-account.html', icon: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' }
   ];
 
   function svg(path, size) {
@@ -38,11 +38,6 @@
         '</a>' +
         '<nav class="flex flex-col gap-1">' + links + '</nav>' +
         '<div class="s-footer">' +
-          '<div class="s-helpcard">' +
-            '<div class="h-t">Need help?</div>' +
-            '<div class="h-s">Contact the KUNCI helpdesk for account or visit issues.</div>' +
-            '<a class="btn btn-primary btn-sm" href="helpdesk.html">' + svg('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/>', 15) + 'Helpdesk</a>' +
-          '</div>' +
           '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +
@@ -99,17 +94,16 @@
 
   /* Super Admin section — a higher admin tier also resolved from the
      Entra ID account. Super admins manage internal SAJ users and their
-     privileges (approver, admin), resolve helpdesk tickets, read
-     the audit log (same Audit Log screen as the system admin), and
-     maintain the reference lists (Configuration) used across the
-     visit application forms. */
+     privileges (approver, admin), read the audit log (same Audit Log
+     screen as the system admin), and maintain the reference lists
+     (Configuration) used across the visit application forms.
+     Helpdesk Tickets is not part of this phase — hidden. */
   var SUPER_ADMIN_NAV = [
     { id: 'superadmin-users',  label: 'User Management',  href: 'superadmin-users.html',  icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
-    { id: 'admin-tickets', label: 'Helpdesk Tickets', href: 'admin-tickets.html', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>' },
     { id: 'admin-audit',   label: 'Audit Log',        href: 'admin-audit.html',  icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/><path d="M12 6V3"/><path d="M6 12H3"/><path d="M18 12h3"/>' },
     { id: 'superadmin-configuration', label: 'Configuration', href: 'superadmin-configuration.html', icon: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>' }
   ];
-  var SUPER_ADMIN_ONLY = { 'superadmin-users': true, 'admin-tickets': true, 'superadmin-configuration': true };
+  var SUPER_ADMIN_ONLY = { 'superadmin-users': true, 'superadmin-configuration': true };
 
   /* Guard shell — same layout as the visitor shell, different nav.
      Helpdesk is shared across roles (helpdesk.html). */
@@ -126,11 +120,6 @@
         '</a>' +
         '<nav class="flex flex-col gap-1">' + links + '</nav>' +
         '<div class="s-footer">' +
-          '<div class="s-helpcard">' +
-            '<div class="h-t">Need help?</div>' +
-            '<div class="h-s">Contact the KUNCI helpdesk for guard post issues.</div>' +
-            '<a class="btn btn-primary btn-sm" href="helpdesk.html">' + svg('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/>', 15) + 'Helpdesk</a>' +
-          '</div>' +
           '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +
@@ -243,11 +232,6 @@
         '<nav class="flex flex-col gap-1" aria-label="Super admin pages">' + superAdminSection + '</nav>' +
         '<nav class="flex flex-col gap-1" aria-label="System admin pages">' + adminSection + '</nav>' +
         '<div class="s-footer">' +
-          '<div class="s-helpcard">' +
-            '<div class="h-t">Need help?</div>' +
-            '<div class="h-s">Contact the KUNCI helpdesk for account or approval issues.</div>' +
-            '<a class="btn btn-primary btn-sm" href="helpdesk.html">' + svg('<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/>', 15) + 'Helpdesk</a>' +
-          '</div>' +
           '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +

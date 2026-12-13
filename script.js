@@ -235,10 +235,10 @@
     function policyFooterHtml() {
       return '<div class="policy-scroll">' +
           '<div id="policy-text"></div>' +
-          '<p class="policy-scroll-hint" id="policy-scroll-hint">Scroll to the bottom of the policy to enable the Agree button.</p>' +
+          '<p class="policy-scroll-hint" id="policy-scroll-hint">Scroll to bottom to agree to the policies.</p>' +
         '</div>' +
         '<div class="flex gap-3" style="margin-top:14px">' +
-          '<button type="button" class="btn btn-lg" style="flex:1" id="policy-cancel">Cancel</button>' +
+          '<button type="button" class="btn btn-cancel btn-lg" style="flex:1" id="policy-cancel">Cancel</button>' +
           '<button type="button" class="btn btn-primary btn-lg" style="flex:1" id="policy-agree" disabled>Agree</button>' +
         '</div>';
     }
@@ -1693,6 +1693,37 @@
     $('#btn-next-2').addEventListener('click', function () {
       if (stage2Valid()) { buildReview(); goToStage(3); }
     });
+
+    /* ---- linked From/To dates (hotel-style) ----
+       To date can never be earlier than From, From never later than To:
+       each picker's min/max is clamped from the other's current value
+       and re-clamped on every change, plus a same-day floor of today.
+       If a change would leave To before From, To snaps to the new date. */
+    (function () {
+      var from = $('#nv-date-from'), to = $('#nv-date-to');
+      if (!from || !to) return;
+      var today = new Date();
+      var todayStr = today.getFullYear() + '-' +
+        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+        String(today.getDate()).padStart(2, '0');
+      from.setAttribute('min', todayStr);
+      to.setAttribute('min', from.value || todayStr);
+
+      function syncTo() {
+        if (!from.value) { to.setAttribute('min', todayStr); return; }
+        to.setAttribute('min', from.value);
+        if (to.value && to.value < from.value) to.value = from.value;
+      }
+      function syncFrom() {
+        if (to.value) from.setAttribute('max', to.value);
+        else from.removeAttribute('max');
+        if (from.value && to.value && from.value > to.value) from.value = to.value;
+      }
+      from.addEventListener('change', syncTo);
+      to.addEventListener('change', syncFrom);
+      // clamp once for any pre-filled values
+      syncTo(); syncFrom();
+    })();
     /* back navigation swaps instantly with the reverse slide — no
        fetch is needed to revisit an already-completed step */
     function nvGoBack(n) {
@@ -2660,18 +2691,22 @@
       bar.classList.toggle('hidden', n === 0);
       bar.style.display = n === 0 ? 'none' : 'block';
       $('#bulk-count').textContent = n;
+      // the header select-all checkbox mirrors the rows' combined state:
+      // ticked when every row is checked, cleared otherwise
+      var master = $('#select-all-check');
+      if (master) master.checked = n > 0 && n === document.querySelectorAll('#requests-list .req-check').length;
     }
     $$('.req-check').forEach(function (cb) {
       cb.addEventListener('change', refreshBulkBar);
     });
-    $('#bulk-select-all').addEventListener('click', function () {
-      $$('.req-check').forEach(function (cb) { cb.checked = true; });
-      refreshBulkBar();
-    });
-    $('#bulk-clear').addEventListener('click', function () {
-      $$('.req-check').forEach(function (cb) { cb.checked = false; });
-      refreshBulkBar();
-    });
+    /* header select-all checkbox: ticks/clears every row at once */
+    var selectAllCheck = $('#select-all-check');
+    if (selectAllCheck) {
+      selectAllCheck.addEventListener('change', function () {
+        $$('.req-check').forEach(function (cb) { cb.checked = selectAllCheck.checked; });
+        refreshBulkBar();
+      });
+    }
     $('#bulk-approve').addEventListener('click', function () {
       var refs = selectedRefs();
       if (!refs.length) return;

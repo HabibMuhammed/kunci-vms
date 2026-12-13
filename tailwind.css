@@ -454,7 +454,18 @@ body {
   flex-wrap: wrap;
 }
 .wz-nav .btn { min-width: 130px; }
+/* back/next and back/submit footer pairs (stages 2 & 3 of every
+   wizard — new visit, staff new visit, guard check-in) always share
+   one row, never stacked. On phones each button flexes 1:1 so
+   neither takes a full line; the single-CTA + hint footers (stage 1)
+   keep the wrap behaviour. */
+#stage-2 .wz-nav, #stage-3 .wz-nav { flex-wrap: nowrap; }
+/* equal heights in the paired footers: the Back button matches the
+   btn-lg height of its next/submit partner */
+#stage-2 .wz-nav > .btn:first-child, #stage-3 .wz-nav > .btn:first-child { min-height: 52px; }
 @media (max-width: 480px) {
+  #stage-2 .wz-nav .btn, #stage-3 .wz-nav .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; }
+  #stage-2 .wz-nav .btn.btn-lg, #stage-3 .wz-nav .btn.btn-lg { font-size: 14px; }
   .wz-nav .btn { flex: 1 1 auto; width: 100%; }
 }
 
@@ -882,6 +893,11 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 .btn-approve:hover { background: #16a34a; }
 .btn-reject { background: var(--k-red); color: #fff; border-color: rgba(194,65,12,.4); }
 .btn-reject:hover { background: #d1541e; }
+/* Cancel: light red — a softer destructive cue than the solid Reject */
+.btn-cancel { background: var(--k-red-bg); color: var(--k-red); border-color: rgba(194,65,12,.3); }
+.btn-cancel:hover { background: #FBE3DA; }
+[data-theme="dark"] .btn-cancel { background: rgba(248,113,113,.14); color: var(--k-red); border-color: rgba(248,113,113,.3); }
+[data-theme="dark"] .btn-cancel:hover { background: rgba(248,113,113,.24); }
 [data-theme="dark"] .btn-approve { background: var(--k-green); color: #062511; border-color: rgba(74,222,128,.35); }
 [data-theme="dark"] .btn-approve:hover { background: #22c55e; }
 [data-theme="dark"] .btn-reject { background: var(--k-red); color: #FFF4ED; border-color: rgba(248,113,113,.35); }
@@ -1141,6 +1157,7 @@ textarea.input { min-height: 96px; resize: vertical; }
 .kpi.completed { border-left-color: var(--k-blue-deep); }
 .kpi.rejected  { border-left-color: var(--k-red); }
 .kpi.rejected .k-n { color: var(--k-red); }
+
 .kpi.approved .k-n { color: var(--k-green); }
 .kpi.completed .k-n { color: var(--k-blue-deep); }
 .kpi.pending .k-n { color: var(--k-amber); }
@@ -1218,6 +1235,14 @@ table.tbl.tbl-wide { min-width: 760px; }
 .visit-row .v-ref { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--k-slate); }
 .visit-row .v-site { font-weight: 700; font-size: 14.5px; }
 .visit-row .v-meta { font-size: 12px; color: var(--k-ink-3); }
+/* select-all header row above a selectable list (staff approvals) */
+.select-all-head {
+  display: flex; align-items: center;
+  padding: 8px 16px; margin-bottom: -4px;
+  font-size: 12.5px; font-weight: 700; color: var(--k-ink-2);
+}
+.select-all-head .check { align-items: center; cursor: pointer; }
+.select-all-head .check span { letter-spacing: .03em; }
 /* visitor + vehicle photo thumbs travel together as one horizontal
    group — also on phones, so the text block sits beside them with no
    dead space under the thumbs */
