@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=36">
+<script src="theme.js?v=30"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     SUPER ADMIN â€” Approval Workflow. Location-centric view of the
+     Sasaran Tinggi dual-approver assignments, in two collapsible
+     sections (both start expanded, both animate smoothly):
+       Â· Sasaran Tinggi Approvers â€” one card per Sasaran Tinggi
+         location (live from Configuration) with its Approver 1 /
+         Approver 2 pair; each dropdown is a searchable combobox
+         (filter-as-you-type, keyboard navigable).
+       Â· All Approvers â€” every approver and the slots they hold.
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Approval Workflow</h2>
+          <p class="greet-sub" id="wf-sub">Super admin â€” assign the Approver 1 / Approver 2 pair for every Sasaran Tinggi location.</p>
+        </div>
+      </div>
+
+      <!-- summary strip: how many locations are fully paired -->
+      <div class="card p-4" id="wf-summary" style="margin-bottom:16px">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <p class="field-hint" id="wf-count" style="margin:0">â€”</p>
+          <a class="btn btn-sm" href="superadmin-configuration.html">
+            <span class="btn-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            Manage locations in Configuration
+          </a>
+        </div>
+      </div>
+
+      <!-- collapsible section: Sasaran Tinggi Approvers (cards per location) -->
+      <div class="card wf-section" id="wf-section-locations">
+        <button type="button" class="wf-section-toggle" data-wf-toggle="wf-section-locations-body" aria-expanded="true" aria-controls="wf-section-locations-body">
+          <span class="wf-section-title">Sasaran Tinggi Approvers</span>
+          <span class="wf-section-sub" id="wf-section-locations-count">â€”</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="wf-section-body" id="wf-section-locations-body">
+          <div class="wf-section-inner">
+            <!-- one card per Sasaran Tinggi location (rendered by script.js):
+                 header (name, type, district, completeness badge) + the
+                 searchable Approver 1 / Approver 2 pair + the two-step
+                 chain preview -->
+            <div class="flex flex-col gap-3 stagger" id="wf-locations">
+              <div class="wf-loading" style="text-align:center; padding:20px 0">
+                <p class="text-[13px] text-ink-3" style="margin:0">Loading locationsâ€¦</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- collapsible section: All Approvers (overview) -->
+      <div class="card wf-section" id="wf-section-approvers" style="margin-top:14px">
+        <button type="button" class="wf-section-toggle" data-wf-toggle="wf-section-approvers-body" aria-expanded="true" aria-controls="wf-section-approvers-body">
+          <span class="wf-section-title">All Approvers</span>
+          <span class="wf-section-sub" id="wf-section-approvers-count">â€”</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="wf-section-body" id="wf-section-approvers-body">
+          <div class="wf-section-inner">
+            <div class="user-list" id="wf-approvers" style="padding:0">
+              <div class="wf-loading" style="text-align:center; padding:20px 0">
+                <p class="text-[13px] text-ink-3" style="margin:0">Loading approversâ€¦</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=33"></script>
+<script src="script.js?v=43"></script>
+</body>
+</html>

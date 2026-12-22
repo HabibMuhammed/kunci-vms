@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=36">
+<script src="theme.js?v=30"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     SUPER ADMIN — Configuration. Maintain the reference lists
+     that feed the visit application dropdowns:
+       · Type of Location   (dropdown #1)
+       · Location           (dropdown #2, grouped under a type)
+       · Department         (dropdown #3)
+       · Purpose of Visit   (dropdown #5)
+       · Type of Visit      (dropdown #6)
+     Each list: search, add, rename, remove (simulated here).
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Configuration</h2>
+          <p class="greet-sub">Super admin — manage the reference lists used across visit applications.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="cfg-add">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          Add item
+        </button>
+      </div>
+
+      <!-- list picker: one chip per reference list -->
+      <div class="card p-4" style="margin-bottom:16px">
+        <div class="flex items-center gap-2 flex-wrap" id="cfg-tabs" role="tablist" aria-label="Reference lists">
+          <button type="button" class="btn btn-sm sort-btn active" role="tab" aria-selected="true" data-cfg-list="loc-type">Type of Location</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="district">District</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="location">Location</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="department">Department</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="user">Users</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="purpose">Purpose of Visit</button>
+          <button type="button" class="btn btn-sm sort-btn" role="tab" aria-selected="false" data-cfg-list="visit-type">Type of Visit</button>
+        </div>
+        <div class="flex items-center justify-between flex-wrap gap-3" style="margin-top:12px">
+          <p class="field-hint" id="cfg-hint" style="margin:0">Select a list to manage its items.</p>
+        </div>
+      </div>
+
+      <!-- current list: search + item table (rows rendered by script.js) -->
+      <div class="tbl-wrap card">
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead id="cfg-thead">
+              <tr><th id="cfg-th-name">Item</th><th id="cfg-th-meta">Details</th><th>Action</th></tr>
+            </thead>
+            <tbody id="cfg-body">
+              <tr><td colspan="3" style="padding:14px; color:var(--k-ink-3); font-size:13px">Select a list above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- add item modal -->
+<div class="modal-veil hidden" id="cfg-add-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-add-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="cfg-add-title">Add item</h3>
+      <button type="button" class="modal-x" id="cfg-add-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="flex flex-col gap-4">
+        <div class="field" id="f-cfg-name">
+          <label for="cfg-input-name">Name *</label>
+          <input class="input" id="cfg-input-name" type="text" placeholder="e.g. New item">
+          <p class="field-err">Enter a name</p>
+        </div>
+        <!-- only shown for the Location list: the parent type + district -->
+        <div class="field hidden" id="f-cfg-parent">
+          <label for="cfg-input-parent">Type of location *</label>
+          <select class="select" id="cfg-input-parent">
+            <option value="">Select type of location</option>
+          </select>
+          <p class="field-err">Select a type of location</p>
+        </div>
+        <div class="field hidden" id="f-cfg-district">
+          <label for="cfg-input-district">District *</label>
+          <select class="select" id="cfg-input-district">
+            <option value="">Select district</option>
+          </select>
+          <p class="field-err">Select a district</p>
+        </div>
+        <!-- only shown for the Location list: flag as Sasaran Tinggi -->
+        <label class="check st-flag hidden" id="f-cfg-add-st" for="cfg-input-add-st" title="Sasaran Tinggi locations require two approvers (Approver 1 and Approver 2) for every visit application">
+          <input type="checkbox" id="cfg-input-add-st">
+          <span>Sasaran Tinggi (high-security location — requires 2 approvers)</span>
+        </label>
+        <!-- only shown for the Users list: the email + parent department -->
+        <div class="field hidden" id="f-cfg-email">
+          <label for="cfg-input-email">Email *</label>
+          <input class="input" id="cfg-input-email" type="email" placeholder="firstname.lastname@saj.com.my">
+          <p class="field-err">Enter a valid SAJ email address</p>
+        </div>
+        <div class="field hidden" id="f-cfg-dept">
+          <label for="cfg-input-dept">Department *</label>
+          <select class="select" id="cfg-input-dept">
+            <option value="">Select department</option>
+          </select>
+          <p class="field-err">Select a department</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="cfg-add-save" style="margin-top:18px">Add item</button>
+    </div>
+  </div>
+</div>
+
+<!-- modify modal: edit an existing item's name — and, for Location
+     items, its district — then Save or Cancel. -->
+<div class="modal-veil hidden" id="cfg-edit-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-edit-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="cfg-edit-title">Modify item</h3>
+      <button type="button" class="modal-x" id="cfg-edit-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="field" id="f-cfg-rename">
+        <label for="cfg-input-rename">Name *</label>
+        <input class="input" id="cfg-input-rename" type="text">
+        <p class="field-err">Enter a name</p>
+      </div>
+      <!-- only shown for the Location list: reassign the location's
+           district from the District list -->
+      <div class="field hidden" id="f-cfg-edit-district" style="margin-top:14px">
+        <label for="cfg-input-edit-district">District (reassign) *</label>
+        <select class="select" id="cfg-input-edit-district">
+          <option value="">Select district</option>
+        </select>
+        <p class="field-err">Select a district</p>
+      </div>
+      <!-- only shown for the Location list: mark the location as
+           Sasaran Tinggi (high-security) — such locations require
+           TWO approvers (Approver 1 + Approver 2) per visit -->
+      <label class="check st-flag hidden" id="f-cfg-edit-st" for="cfg-input-edit-st" style="margin-top:14px" title="Sasaran Tinggi locations require two approvers (Approver 1 and Approver 2) for every visit application">
+        <input type="checkbox" id="cfg-input-edit-st">
+        <span>Sasaran Tinggi (high-security location — requires 2 approvers)</span>
+      </label>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-cancel btn-lg" style="flex:1" id="cfg-edit-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" style="flex:1" id="cfg-edit-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- remove confirmation modal -->
+<div class="modal-veil hidden" id="cfg-del-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-del-title">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="cfg-del-title">Remove item</h3>
+      <button type="button" class="modal-x" id="cfg-del-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="notice danger" role="status" style="margin-top:0">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+        </span>
+        <div id="cfg-del-text">Remove this item from the list?</div>
+      </div>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-cancel btn-lg" style="flex:1" id="cfg-del-cancel">Cancel</button>
+        <button type="button" class="btn btn-reject btn-lg" style="flex:1" id="cfg-del-ok">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=33"></script>
+<script src="script.js?v=43"></script>
+</body>
+</html>

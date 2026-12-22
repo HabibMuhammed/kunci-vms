@@ -1,0 +1,224 @@
+# Changelog — KUNCI VMS Mockup
+
+All notable changes to the static multi-page mockup in this folder are documented here.
+Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YYYY-MM-DD.
+
+> **Note on history:** this folder was not under version control, so early entries
+> below were reconstructed from file modification timestamps and code inspection.
+> Every change made from now on must be added to this file.
+
+---
+
+## [Unreleased]
+
+### Added — mockup login role choice
+- **`login.html` / `shell.js` / `script.js`** — the login role screen now offers
+  THREE staff tiers alongside Visitor and Guard (MOCKUP-ONLY — production
+  resolves the tiers from the Entra ID token): **Normal Staff**, **System
+  Admin** and **Super Admin**, all signing in via Entra ID. The pick is
+  remembered (sessionStorage, cleared on sign-out) and gates the staff
+  sidebar:
+  - Super Admin → Super Admin section only (plus the shared staff/approver
+    nav; no System Admin section, no guard nav)
+  - System Admin → System Admin section only (plus the shared staff/approver
+    nav; no Super Admin section, no guard nav)
+  - Normal Staff → staff/approver nav only, no admin sections
+  Direct page opens without a stored tier keep the demo default (both
+  sections). The empty `<nav>` wrappers are omitted when a section is hidden,
+  and the previous `isAdmin || isSuperAdmin` fallthrough on the System Admin
+  section was fixed so each tier sees exactly its own section.
+
+### Added — Sasaran Tinggi (high-security location) dual-approver flow
+- **`superadmin-configuration.html` / `script.js`** — the Location list's Modify
+  modal (and Add item modal) now carries a **Sasaran Tinggi** tickbox. Flagged
+  locations render an amber shield tag (`st-tag`) in the Configuration table and
+  in the shared `LOC_DATA` dataset (`st: true`) that drives the visit forms.
+  Mock seeds: WTP Sg Layang, WTP Semangar and HQ Johor Bahru.
+- **`superadmin-users.html` / `systemadmin-users.html` / `script.js`** — the
+  slot ASSIGNMENT for Sasaran Tinggi locations originally shipped as a third
+  line on BOTH user management pages (one Approver 1 / Approver 2 select per
+  flagged location, one holder per slot, collapsible per-user block).
+  **Superseded:** once the Approval Workflow page was added, the assignment
+  moved there exclusively — the per-user slot blocks (and their collapse
+  animation, see the retired entry below) were removed from both User
+  Management pages, which now handle the approver PRIVILEGE only.
+- **Privilege tier coherence on User Management (super admin)** — the tier
+  chain is now enforced in both directions: **super admin ⇒ admin ⇒
+  approver**. A user with the S. Admin flag always shows Admin and Approver
+  checked (auto-corrected on page load, and unticking either snaps back
+  with an explanatory toast), and granting Admin to a user auto-checks
+  Approver. The super admin continues to assign/revoke the Approver and
+  Admin privileges and add users (the S. Admin flag itself stays read-only
+  — managed in Entra ID).
+- **`staff-approvals.html` / `script.js`** — the request detail modal (View
+  details) now shows a **Chronology** timeline (submitted → Approver 1 →
+  Approver 2 for Sasaran Tinggi locations; pending steps show who it waits for),
+  a red shield icon + Sasaran Tinggi tag beside the Location, and **Approver 1 /
+  Approver 2** rows (read live from the User Management slot assignment) for
+  Sasaran Tinggi locations only.
+- **`tailwind.css`** — new `.st-tag` (amber shield pill, with a bare/red variant),
+  `.st-flag` (Configuration modal checkbox row), `.ur-st-empty` and the
+  `.wf-*` Approval Workflow styles; dark-mode aware. Stylesheet bumped to
+  `?v=36`, `script.js` to `?v=43`.
+- **Collapsible slot section** (retired) — while the slot assignment lived on
+  the User Management rows, the per-user block was collapsible behind a
+  "N of M assigned" header with a chevron, remembered open state and a
+  `grid-template-rows: 0fr ↔ 1fr` glide animation (~300ms, symmetric easing,
+  reduced-motion aware). Removed together with the per-user blocks when the
+  assignment moved to the Approval Workflow page.
+- **NEW PAGE: `superadmin-workflow.html` — Approval Workflow** (new Super Admin
+  nav item between User Management and Audit Log). Two collapsible sections,
+  both with the smooth `grid-template-rows: 0fr ↔ 1fr` glide (~300ms,
+  reduced-motion aware) and live counters on their headers:
+  - **Sasaran Tinggi Approvers** — one card per Sasaran Tinggi location (live
+    from Configuration — realtime via the localStorage sync), each with its
+    **Approver 1 / Approver 2** pair as **searchable comboboxes**
+    (filter-as-you-type over name/email/department, ↑/↓ highlight + Enter
+    pick, Esc close, click-outside close, "No approver matches" empty state),
+    a completeness badge ("2 approvers assigned" / "Incomplete — Approver N
+    missing"), the two-step approval chain note, and a summary strip
+    ("N of M locations have both approvers assigned"). The other slot's
+    current holder is excluded from the list (the pair must be two different
+    people); assigning a person to an occupied slot frees the previous holder.
+    While open, the combobox popup is **portaled to `<body>`** and anchored
+    under its button with viewport coordinates (repositioned on
+    scroll/resize) — this escapes the collapsible sections'
+    `overflow: hidden` (the collapse animation), which otherwise clipped the
+    dropdown; the option list keeps its own `max-height` with scrolling, and
+    the popup returns to its combobox on close.
+  - **All Approvers** — every approver and the slots they hold as chips,
+    with an "N approvers · M hold slots" counter.
+  Empty state points at Configuration when no locations are flagged. Shares
+  the `ST_ASSIGN` state with the approvals detail modal, so the two stay in
+  sync. Mobile-responsive (the chain arrow hides and slots stack below
+  ~640px).
+- **Approval Workflow for system admin** — the page is shared by BOTH admin
+  sections (like the Audit Log): the System Admin nav now lists User
+  Management → Approval Workflow → Audit Log (blue admin badges), linking to
+  the same `superadmin-workflow.html`. Section-aware highlighting follows the
+  section the user entered from (the clicked section's copy lights up, the
+  other stays quiet — the existing Audit Log rule, generalized to all shared
+  links), and the page subtitle switches to "System admin — …" on system
+  admin entry. System admins manage the same approver pairs with the same
+  rules (exclusive slots, searchable comboboxes, realtime Configuration
+  sync).
+- **Realtime location sync** — the Approval Workflow page reads the Sasaran
+  Tinggi flags **live from Configuration**: every Configuration edit (add /
+  modify / tick-untick / remove, including type and district renames)
+  persists the shared location dataset to localStorage, every page restores
+  it on load, and the `storage` event re-renders open tabs in realtime when
+  the flags change elsewhere. Flagging a location adds/removes its card, and
+  the approvals detail modal follows too. (TODO integration: the backend's
+  reference data + config-change notifications replace the localStorage
+  bridge.)
+- **Realtime Sasaran Tinggi indicator in visit details** — the visit detail
+  modals (dashboard / my-visit) and the QR pass now show the amber shield on
+  the Location row for Sasaran Tinggi visits (previously only the approvals
+  request modal had it). If a location is flagged or unflagged in
+  Configuration while a detail modal, QR pass, or the approvals
+  request-detail modal is OPEN, it re-renders immediately — the shield (plus
+  the approvals modal's Approver 1 / 2 rows) always reflects the location's
+  current flag state. Verified in both directions in the browser.
+- **Sasaran Tinggi indicator across ALL visit details** — every
+  visit-detail surface used by internal staff and guards now marks
+  Sasaran Tinggi locations: the **staff Visits list** detail modal, and the
+  **guard Visits + guard Visit History** chronology modals (which gained a
+  Location row in their summary headers for this). The staff My Visit /
+  dashboard detail modals and QR pass already carried it from the entry
+  above. All read the live shared flag state, so a Configuration change is
+  reflected on the next open.
+
+---
+
+## [0.5.0] — 2026-12-13 (latest edits)
+
+### Added
+- **`guard-checkin.html`** — guard post check-in wizard: scan QR → review visit →
+  capture vehicle photo → check in (one visitor per scan). Check-out remains on the
+  visits list page.
+- **`visitor-new-visit.html` / `staff-new-visit.html`** — 3-stage New Visit Application
+  wizard (Step 1 Visitor Details, Step 2 Visit Details, Step 3 Review & Acknowledge).
+  Includes the 4 dependent dropdowns (state → district → site → location), FROM-TO
+  date/time, purpose of visit, visitor photo upload, visitor-type selection, and the
+  dual policy-acknowledgement gating the Submit button. Staff version pre-fills
+  Step 1 from the Entra ID corporate account (read-only fields).
+- **`script.js`** — central page-behaviour script for every page: simulated auth
+  (Google sign-in for Visitor/Guard, Entra ID for Staff), shell/nav wiring, QR and
+  detail modals, wizard validation, guard check-in flow, visits sorting/chronology
+  modals, approvals, CSV export, admin tables. Phase-1 only: no real backend.
+- **`tailwind.css`** — compiled Tailwind stylesheet with the KUNCI design system
+  (shell, cards, KPI tiles, buttons, tables, steppers, modals, dark-mode tokens).
+  All pages reference it with cache-buster `?v=35` (35 revisions to date).
+
+## [0.4.0] — 2026-12-11
+
+### Added
+- **`login.html`** — login page (start of the sitemap flow): role choice
+  (Visitor / Guard via Google · Internal Staff via Microsoft Entra ID), animated
+  brand panel with drifting key/lock/QR glyphs and the padlock hero that swings
+  open on successful sign-in. Helpdesk ticket modal intentionally not part of
+  this phase.
+- **`shell.js`** — shared app-shell injector (sidebar + topbar) per role:
+  visitor, guard, staff/approver (with tier-based System Admin and Super Admin
+  sections), and helpdesk. Renders active nav, mobile drawer, theme toggle and
+  the version footer (`v2.0 · © 2026 Ranhill SAJ`).
+- **`visitor-dashboard.html`** — visitor app homepage: greeting, notification
+  banner, pending/approved/completed/rejected KPI cards, upcoming visits.
+- **`staff-approvals.html`** — staff (approver) pending-requests page: detailed
+  request rows with request-detail modal, Approve action, Reject via remark
+  modal, visitor photo expansion.
+- **`superadmin-configuration.html`** — super admin system-configuration page.
+- **`admin-tickets.html`** — super admin helpdesk-tickets page (data-driven
+  table: filter, sort, resolve flow).
+
+## [0.3.0] — 2026-12-10
+
+### Added — core screens batch
+- **`index.html`** — entry point; meta-refresh + JS redirect to `login.html`.
+- **`staff-dashboard.html`** — approver homepage: pending-approvals KPIs,
+  latest-requests table, today's visits, quick actions.
+- **`staff-visits.html`** — staff visits list with search, from/to date-range
+  filter, clear filter, and CSV export honouring current filters.
+- **`staff-my-visit.html` / `staff-my-account.html`** — staff visit detail
+  (QR pass) and account page (validate name/phone/address).
+- **`guard-visits.html`** — guard post visits list: checked-in section (select a
+  visit to check out) and in-shift history section (click to open full
+  chronology: applied → approved → checked in → checked out). Sort bar orders
+  both sections; visitor/vehicle photo thumbnails expand.
+- **`guard-visit-history.html`** — full visit-history archive: search,
+  date-range filter, clear filter, per-visit chronology (superset of the
+  guard-visits history rows).
+- **`visitor-my-visit.html` / `visitor-my-account.html`** — visitor QR-pass /
+  visit detail and account pages.
+- **`helpdesk.html`** — helpdesk ticket-submission page.
+- **`superadmin-users.html`** — super admin user-privileges page (internal SAJ
+  users: filter by privilege, add-user modal, assign approver/admin).
+- **`systemadmin-users.html`** — system admin user management (approver
+  assignment per site).
+- **`admin-audit.html`** — system admin audit-log page (data-driven table,
+  sort).
+
+## [0.2.0] — 2026-12-07
+
+### Added
+- **`theme.js`** — light/dark theme bootstrap (persists choice, applies before
+  paint to avoid flash). Referenced by all pages with cache-buster `?v=30`.
+
+## [0.1.0] — 2026-11-24 — initial creation
+
+### Added
+- **`assets/kunci-logo.svg`** — KUNCI primary logo.
+- **`assets/kunci-logo-reversed.svg`** — reversed (light-on-dark) logo variant
+  used in the shell sidebar and login brand panel.
+
+---
+
+## Versioning / how to update this file
+
+- **Patch bump** (0.x.**y**) — fixes, copy tweaks, styling corrections on
+  existing screens.
+- **Minor bump** (0.**x**.0) — new screens, new sections, or new behaviour.
+- When bumping the `tailwind.css` / `theme.js` cache-buster (`?v=`) across
+  pages, record the old → new version number here.
+- Keep newest entries at the top, under `[Unreleased]` until a dated release is
+  cut.
