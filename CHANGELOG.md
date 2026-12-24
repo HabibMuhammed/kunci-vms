@@ -11,6 +11,35 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Changed — login restructured into a staff-tier sub-step
+- **`login.html` / `script.js`** — the role screen is back to a compact top
+  level (Visitor · Internal Staff SAJ · Guard); picking **Internal Staff SAJ**
+  now leads to a dedicated **staff-tier choice step** (Normal Staff / System
+  Admin / Super Admin — still mockup-only, production resolves the tier from
+  the Entra ID token) before the Entra ID sign-in, with an "All roles" back
+  button. Step switching was centralised into a `showStep()` helper.
+  Stylesheet bumped to `?v=37`, `script.js` to `?v=44`.
+
+### Added — nested prerequisite cascade on the New Visit wizard
+- **`visitor-new-visit.html` / `staff-new-visit.html` / `script.js` /
+  `tailwind.css`** — the Step-2 location fields were restructured from a flat
+  dependent-dropdown list into a **visually nested cascade**: each level is
+  indented under the one it depends on and stays **locked** (dimmed, with a
+  small lock badge beside the label) until its parent is chosen. The chain
+  was then unified into a single five-level prerequisite sequence:
+  **Type of location → District → Location → Department → Host**. Department
+  and host unlock only after a location is picked, and changing a parent
+  resets every field below it (placeholders update to name the missing
+  prerequisite, e.g. "Select location first"). Clicking a **locked** child
+  shakes its immediate parent and flashes a brief gold outline on it, pointing
+  the user at the prerequisite instead of doing nothing. New styles:
+  `.cascade` / `.cascade-child` / `.locked` (lock badge, dimming), `.shake-parent`
+  and the gold `.cascade-root-hover` outline — reduced-motion aware.
+- **Approval Workflow summary strip hidden for system admin** — system admins
+  have no access to Configuration (super admin only), so when the page is
+  entered from the System Admin section the Configuration-linking summary
+  strip is hidden entirely.
+
 ### Added — mockup login role choice
 - **`login.html` / `shell.js` / `script.js`** — the login role screen now offers
   THREE staff tiers alongside Visitor and Guard (MOCKUP-ONLY — production
