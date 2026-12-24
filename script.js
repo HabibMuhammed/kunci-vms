@@ -482,26 +482,32 @@
     };
     var STAFF_TIERS = { staff: 'staff', systemadmin: 'systemadmin', superadmin: 'superadmin' };
 
+    function showStep(section) {
+      ['step-role', 'step-staff-tier', 'step-auth'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.classList.toggle('hidden', id !== section);
+      });
+      animateIn($('#' + section));
+      window.scrollTo(0, 0);
+    }
+
     $$('.role-card').forEach(function (card) {
       card.addEventListener('click', function () {
         currentRole = card.getAttribute('data-role');
+        // Internal staff: pick a tier first (mockup-only split — see
+        // STAFF_TIERS below) before the Entra sign-in step.
+        if (currentRole === 'internalstaff') { showStep('step-staff-tier'); return; }
         $('#signin-sub').textContent = ROLE_TEXT[currentRole].sub;
         // Staff tiers: Entra ID. Visitor/Guard: Google.
         switchAuth(STAFF_TIERS[currentRole] ? 'signin-staff' : 'signin');
-        $('#step-role').classList.add('hidden');
-        $('#step-auth').classList.remove('hidden');
-        animateIn($('#step-auth'));
-        window.scrollTo(0, 0);
+        showStep('step-auth');
       });
     });
 
     $$('[data-back]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         smoothNavigate(function () {
-          $('#step-auth').classList.add('hidden');
-          $('#step-role').classList.remove('hidden');
-          animateIn($('#step-role'));
-          window.scrollTo(0, 0);
+          showStep('step-role');
         });
       });
     });
@@ -2091,7 +2097,11 @@
         selectEl.appendChild(op);
       });
       selectEl.disabled = opts.length === 0;
-      clearInvalid($('#' + fieldId));
+      /* nested-cascade styling: a locked child is dimmed with a lock
+         badge until the parent choice fills it with options */
+      var field = $('#' + fieldId);
+      if (field) field.classList.toggle('locked', selectEl.disabled);
+      clearInvalid(field);
     }
 
     /* Searchable combobox for the host field: typing filters the
@@ -2196,6 +2206,7 @@
       hostInput.value = '';
       hostInput.disabled = hostOptions.length === 0;
       hostInput.setAttribute('placeholder', hostOptions.length ? 'Type to search or browse hosts' : 'Select department first');
+      $('#f-host').classList.toggle('locked', hostOptions.length === 0);
       clearInvalid($('#f-host'));
     });
 
