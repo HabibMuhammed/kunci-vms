@@ -2104,6 +2104,27 @@
       clearInvalid(field);
     }
 
+    /* clicking a locked dependent field shakes its parent root field —
+       a nudge that the parent (the prerequisite) must be filled first */
+    function initCascadeShake() {
+      $$('.cascade-child').forEach(function (child) {
+        child.addEventListener('pointerdown', function () {
+          if (!child.classList.contains('locked')) return;
+          var root = child.parentElement && child.parentElement.querySelector('[data-cascade-root]');
+          if (!root) return;
+          /* de-dupe: brief gold outline shows which field is missing */
+          root.classList.add('shake-parent', 'cascade-root-hover');
+          setTimeout(function () { root.classList.remove('cascade-root-hover'); }, 900);
+          /* restart the shake even on rapid repeat clicks */
+          root.classList.remove('shake-parent');
+          void root.offsetWidth;
+          root.classList.add('shake-parent');
+          setTimeout(function () { root.classList.remove('shake-parent'); }, 500);
+        });
+      });
+    }
+    initCascadeShake();
+
     /* Searchable combobox for the host field: typing filters the
        staff list (match anywhere in the name), the chevron opens the
        full list, arrow keys move, Enter picks, Escape closes. The
@@ -2859,6 +2880,15 @@
       var wfFromSub = null;
       try { wfFromSub = sessionStorage.getItem('kunci-nav-section'); } catch (e) {}
       if (wfFromSub === 'system') wfSub.textContent = 'System admin — assign the Approver 1 / Approver 2 pair for every Sasaran Tinggi location.';
+    }
+
+    /* system admin has no access to Configuration (super admin only),
+       so the summary strip — which links there — is hidden entirely */
+    var wfSummary = $('#wf-summary');
+    if (wfSummary) {
+      var wfSumFrom = null;
+      try { wfSumFrom = sessionStorage.getItem('kunci-nav-section'); } catch (e) {}
+      if (wfSumFrom === 'system') wfSummary.style.display = 'none';
     }
 
     var wfLocList = $('#wf-locations');

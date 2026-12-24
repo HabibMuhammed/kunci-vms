@@ -1166,6 +1166,18 @@ textarea.input { min-height: 96px; resize: vertical; }
 .cascade-child:not(.locked) .lock-ic { color: var(--k-gold); transform: rotate(0deg); }
 .cascade-child.locked .lock-ic { transform: rotate(-20deg); }
 
+/* clicking a locked child shakes its parent — the parent is the
+   field the user must fill first */
+@keyframes cascade-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.cascade-child.shake-parent { animation: cascade-shake .45s var(--ease-out); }
+.cascade-root-hover { outline: 2px solid var(--k-gold); outline-offset: 4px; border-radius: 10px; }
+
 /* wizard card forms: breathing room between consecutive fields and
    field-groups (Type of location / Location / Department / Host /
    dates / times / purpose all sit as siblings in the card) */

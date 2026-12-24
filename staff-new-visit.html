@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=36">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -70,48 +70,53 @@
       <section class="wz-stage card p-5 sm:p-6 hidden" id="stage-2" aria-labelledby="stage-2-t">
         <p class="section-t" id="stage-2-t">Step 2 of 3 · Visit details</p>
 
-        <!-- Dropdown #1 — type of location -->
-        <div class="field" id="f-loc-type">
-          <label for="nv-loc-type">Type of location *</label>
-          <select class="select" id="nv-loc-type">
-            <option value="">Select type of location</option>
-            <option>LRA/WTP</option><option>HQ</option><option>Depot</option><option>Pump House</option><option>Agency</option>
-          </select>
-          <p class="field-err">Select a type of location</p>
+        <!-- Location cascade — type → district → location, shown nested:
+             each level is indented under the one it depends on and
+             stays locked (dimmed, lock badge) until its parent is chosen -->
+        <div class="cascade" id="cascade-location" aria-label="Location, from general to specific">
+          <div class="field" id="f-loc-type" data-cascade-root>
+            <label for="nv-loc-type">Type of location *</label>
+            <select class="select" id="nv-loc-type">
+              <option value="">Select type of location</option>
+              <option>LRA/WTP</option><option>HQ</option><option>Depot</option><option>Pump House</option><option>Agency</option>
+            </select>
+            <p class="field-err">Select a type of location</p>
+          </div>
+
+          <!-- district, child of type -->
+          <div class="field cascade-child locked" id="f-loc-district" data-cascade-parent="nv-loc-type">
+            <label for="nv-loc-district"><span class="lock-ic" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>District *</label>
+            <select class="select" id="nv-loc-district" disabled>
+              <option value="">Select type of location first</option>
+            </select>
+            <p class="field-err">Select a district</p>
+          </div>
+
+          <!-- location, child of district -->
+          <div class="field cascade-child locked" id="f-loc-2" data-cascade-parent="nv-loc-district">
+            <label for="nv-loc"><span class="lock-ic" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Location *</label>
+            <select class="select" id="nv-loc" disabled>
+              <option value="">Select district first</option>
+            </select>
+            <p class="field-err">Select a location</p>
+          </div>
         </div>
 
-        <!-- Dropdown #2 — district, dependent on #1 -->
-        <div class="field" id="f-loc-district">
-          <label for="nv-loc-district">District *</label>
-          <select class="select" id="nv-loc-district" disabled>
-            <option value="">Select type of location first</option>
-          </select>
-          <p class="field-err">Select a district</p>
-        </div>
+        <!-- Host cascade — department → host, nested the same way -->
+        <div class="cascade" aria-label="Department and host">
+          <div class="field" data-cascade-root>
+            <label for="nv-dept">Department *</label>
+            <select class="select" id="nv-dept">
+              <option value="">Select department</option>
+              <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
+            </select>
+            <p class="field-err">Select a department</p>
+          </div>
 
-        <!-- Dropdown #3 — location, dependent on #2 -->
-        <div class="field" id="f-loc-2">
-          <label for="nv-loc">Location *</label>
-          <select class="select" id="nv-loc" disabled>
-            <option value="">Select district first</option>
-          </select>
-          <p class="field-err">Select a location</p>
-        </div>
-
-        <!-- Dropdown #3 — department -->
-        <div class="field">
-          <label for="nv-dept">Department *</label>
-          <select class="select" id="nv-dept">
-            <option value="">Select department</option>
-            <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
-          </select>
-          <p class="field-err">Select a department</p>
-        </div>
-
-        <!-- Dropdown #4 — dependent on #3; searchable so the host
-             can be found by typing a name -->
-        <div class="field" id="f-host">
-          <label for="nv-host">Host (staff to visit) *</label>
+          <!-- host, child of department; searchable so the host
+               can be found by typing a name -->
+          <div class="field cascade-child locked" id="f-host" data-cascade-parent="nv-dept">
+            <label for="nv-host"><span class="lock-ic" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Host (staff to visit) *</label>
           <div class="combo" id="nv-host-combo">
             <input class="input" id="nv-host" type="text" autocomplete="off"
                    placeholder="Select department first" disabled
@@ -284,6 +289,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=33"></script>
-<script src="script.js?v=43"></script>
+<script src="script.js?v=45"></script>
 </body>
 </html>
