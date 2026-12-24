@@ -38,7 +38,7 @@
         '</a>' +
         '<nav class="flex flex-col gap-1">' + links + '</nav>' +
         '<div class="s-footer">' +
-          '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
+          '<div class="s-version">© 2026 Ranhill SAJ · v2.6</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +
           svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>') + '<span>Sign out</span>' +
@@ -124,7 +124,7 @@
         '</a>' +
         '<nav class="flex flex-col gap-1">' + links + '</nav>' +
         '<div class="s-footer">' +
-          '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
+          '<div class="s-version">© 2026 Ranhill SAJ · v2.6</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +
           svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>') + '<span>Sign out</span>' +
@@ -244,7 +244,7 @@
         (superAdminSection ? '<nav class="flex flex-col gap-1" aria-label="Super admin pages">' + superAdminSection + '</nav>' : '') +
         (adminSection ? '<nav class="flex flex-col gap-1" aria-label="System admin pages">' + adminSection + '</nav>' : '') +
         '<div class="s-footer">' +
-          '<div class="s-version">© 2026 Ranhill SAJ · v2.0</div>' +
+          '<div class="s-version">© 2026 Ranhill SAJ · v2.6</div>' +
         '</div>' +
         '<button type="button" class="s-signout" data-signout>' +
           svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>') + '<span>Sign out</span>' +
