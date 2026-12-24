@@ -11,6 +11,10 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+---
+
+## [0.6.0] — 2026-12-24
+
 ### Changed — login restructured into a staff-tier sub-step
 - **`login.html` / `script.js`** — the role screen is back to a compact top
   level (Visitor · Internal Staff SAJ · Guard); picking **Internal Staff SAJ**
