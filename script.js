@@ -2104,22 +2104,23 @@
       clearInvalid(field);
     }
 
-    /* clicking a locked dependent field shakes its parent root field —
-       a nudge that the parent (the prerequisite) must be filled first */
+    /* clicking a locked dependent field shakes its parent — the
+       immediate prerequisite named in data-cascade-parent is the field
+       the user must fill first */
     function initCascadeShake() {
       $$('.cascade-child').forEach(function (child) {
         child.addEventListener('pointerdown', function () {
           if (!child.classList.contains('locked')) return;
-          var root = child.parentElement && child.parentElement.querySelector('[data-cascade-root]');
-          if (!root) return;
-          /* de-dupe: brief gold outline shows which field is missing */
-          root.classList.add('shake-parent', 'cascade-root-hover');
-          setTimeout(function () { root.classList.remove('cascade-root-hover'); }, 900);
+          var parentId = child.getAttribute('data-cascade-parent');
+          var parentSel = parentId ? $('#' + parentId) : null;
+          var parentField = parentSel ? parentSel.closest('.field') : null;
+          if (!parentField) return;
           /* restart the shake even on rapid repeat clicks */
-          root.classList.remove('shake-parent');
-          void root.offsetWidth;
-          root.classList.add('shake-parent');
-          setTimeout(function () { root.classList.remove('shake-parent'); }, 500);
+          parentField.classList.remove('shake-parent');
+          void parentField.offsetWidth;
+          parentField.classList.add('shake-parent', 'cascade-root-hover');
+          setTimeout(function () { parentField.classList.remove('cascade-root-hover'); }, 900);
+          setTimeout(function () { parentField.classList.remove('shake-parent'); }, 500);
         });
       });
     }
@@ -2209,16 +2210,45 @@
     var hostOptions = [];
     if (hostInput && hostList) makeCombo(hostInput, hostList, function () { return hostOptions; });
 
+    /* department + host unlock only after a location is chosen — the
+       whole chain is type → district → location → department → host */
+    function resetDeptAndHost(deptPlaceholder) {
+      var dept = $('#nv-dept');
+      dept.value = '';
+      dept.disabled = true;
+      dept.querySelector('option[value=""]').textContent = deptPlaceholder;
+      $('#f-dept').classList.add('locked');
+      hostOptions = [];
+      hostInput.value = '';
+      hostInput.disabled = true;
+      hostInput.setAttribute('placeholder', 'Select department first');
+      $('#f-host').classList.add('locked');
+      clearInvalid($('#f-dept'));
+      clearInvalid($('#f-host'));
+    }
+
     $('#nv-loc-type').addEventListener('change', function () {
       // type → district (derived from the locations assigned to the type);
-      // location stays disabled until a district is picked
+      // everything below stays disabled until its parent is picked
       fillDependentList($('#nv-loc-district'), 'f-loc-district', districtsForType(this.value), this.value ? 'Select district' : 'Select type of location first');
       fillDependentList($('#nv-loc'), 'f-loc-2', [], this.value ? 'Select district first' : 'Select type of location first');
+      resetDeptAndHost(this.value ? 'Select location first' : 'Select district first');
     });
     $('#nv-loc-district').addEventListener('change', function () {
       // district (+ type) → location: both must match
       var type = $('#nv-loc-type').value;
       fillDependentList($('#nv-loc'), 'f-loc-2', locationsFor(type, this.value), this.value ? 'Select location' : 'Select district first');
+      resetDeptAndHost(this.value ? 'Select location first' : 'Select district first');
+    });
+    $('#nv-loc').addEventListener('change', function () {
+      // location → department: the last prerequisite before the host
+      var dept = $('#nv-dept');
+      var hasLoc = !!this.value;
+      dept.disabled = !hasLoc;
+      dept.querySelector('option[value=""]').textContent = hasLoc ? 'Select department' : 'Select location first';
+      $('#f-dept').classList.toggle('locked', !hasLoc);
+      if (!hasLoc) resetDeptAndHost('Select location first');
+      clearInvalid($('#f-dept'));
     });
     $('#nv-dept').addEventListener('change', function () {
       /* host options follow the department; the combo input replaces
