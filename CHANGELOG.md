@@ -11,6 +11,59 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Added — shared location dataset between Configuration and Guard Management, and location-gated QR check-in
+
+#### One location list everywhere
+- **`superadmin-guards.html` / `script.js`** — Guard Management's
+  location dropdowns (Add guard "Assigned location", Edit guard, and
+  the Location filter) are now filled from the shared `LOC_DATA`
+  dataset — the exact same list the Configuration page's Location
+  list maintains, instead of the old hardcoded Main Gate / West Gate /
+  Headquarters Lobby options. Locations added, renamed or removed in
+  Configuration appear here immediately (and vice versa, cross-tab via
+  the `storage` event).
+
+#### Manage Location beside Add guard
+- **`superadmin-guards.html` / `script.js`** — a **Manage Location**
+  button now sits beside **Add guard** in the page head for quick
+  super-admin access. It opens a compact editor over the same shared
+  location dataset: add (name, type of location, district, Sasaran
+  Tinggi flag), rename/reassign (with inline modify that pre-fills the
+  form) and delete. Each row shows how many guards are assigned.
+  **A location with guards still assigned cannot be deleted** — the
+  removal is rejected with a toast naming the count; reassign the
+  guards first. The same deletion guard was added to the Configuration
+  page: removing a location, a type of location or a district that
+  still has guards assigned is blocked there too. All edits persist
+  through the shared localStorage dataset (`stPersistLocData()`), so
+  Configuration, the visit forms and guard assignments stay in sync.
+
+#### Guard roster persisted; guards tied to one location
+- **`script.js`** — guards are now persisted to localStorage
+  (`kunci-guard-data-v1`) instead of living only in the DOM (added
+  guards previously vanished on reload). Each guard carries `id`,
+  `name`, `email` and exactly **one** assigned `loc` (a `LOC_DATA`
+  name). Seeded roster: Guard A → WTP Sg Layang, Guard B → WTP
+  Semangar, Guard C → HQ Johor Bahru. Renaming a location in Manage
+  Location follows the guards assigned to its old name.
+
+#### QR check-in location gate
+- **`guard-checkin.html` / `script.js`** — a guard can now only scan
+  QR passes issued for their own assigned location. A **Signed-in
+  guard** picker in the page head (mock — production resolves it from
+  the session) selects which roster guard is scanning; the scan step
+  shows who is signed in and their assigned location. On scan, the
+  pass's location (demo pass KUNCI-DEMO-001 → WTP Sg Layang) is
+  compared against the guard's assignment **before** the time-window
+  gate: on mismatch the wizard stays on the scan step with a red
+  "Location mismatch — check-in denied" panel naming both locations.
+  The stage-2 review also shows the signed-in guard line.
+  `TODO(integration)` note: the pass location comes from the QR
+  payload, the guard assignment from the session, and `POST
+  /api/guard/checkin` re-validates both server-side.
+  `script.js` bumped to `?v=50` on the guard pages and Guard
+  Management.
+
 ### Added — edit guard on Guard Management
 - **`superadmin-guards.html` / `script.js`** — each guard row on Guard
   Management now has an **Edit** button next to Remove access. It opens an

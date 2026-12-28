@@ -138,6 +138,52 @@
      listener re-renders its cards after restoring */
 
   /* ------------------------------------------------------------
+     Guard account persistence — Guard Management (super admin) and
+     the guard post check-in share the same roster: each guard carries
+     the SAJ email it signs in with AND the ONE location it is
+     assigned to (a location from LOC_DATA — the same list the
+     Configuration page maintains). The check-in wizard reads this
+     roster to enforce that a guard can only scan QR passes issued
+     for its own location.
+     TODO(integration): GET/POST/PATCH/DELETE /api/admin/guards —
+     the backend roster replaces this; check-in then sends the signed-
+     in guard's identity and the scanned pass to POST
+     /api/guard/checkin, which enforces the same location rule
+     server-side.
+     ------------------------------------------------------------ */
+  var GUARD_STORE_KEY = 'kunci-guard-data-v1';
+  function guardSeedData() {
+    return [
+      { id: 'sample.guard.a', name: 'Sample Guard A', email: 'sample.guard.a@saj.com.my', loc: 'WTP Sg Layang' },
+      { id: 'sample.guard.b', name: 'Sample Guard B', email: 'sample.guard.b@saj.com.my', loc: 'WTP Semangar' },
+      { id: 'sample.guard.c', name: 'Sample Guard C', email: 'sample.guard.c@saj.com.my', loc: 'HQ Johor Bahru' }
+    ];
+  }
+  function guardPersistAll(list) {
+    try { localStorage.setItem(GUARD_STORE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function guardLoadAll() {
+    try {
+      var raw = localStorage.getItem(GUARD_STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (e) {}
+    var seed = guardSeedData();
+    guardPersistAll(seed);
+    return seed;
+  }
+  function guardByEmail(email) {
+    return guardLoadAll().filter(function (g) { return g.email === email; })[0] || null;
+  }
+  /* how many guards hold this location — used to block deleting a
+     location that still has guards assigned to it */
+  function guardCountForLoc(locName) {
+    return guardLoadAll().filter(function (g) { return g.loc === locName; }).length;
+  }
+
+  /* ------------------------------------------------------------
      Sasaran Tinggi — dual-approver model. The single place to
      manage these assignments is the SUPER ADMIN Approval Workflow
      page (superadmin-workflow.html); the User Management pages
@@ -1266,18 +1312,65 @@
     }
 
     /* Guard Management — super admin (superadmin-guards.html). SAJ
-       accounts granted guard-post sign-in, shown as two-line cards:
-       name · email · assigned location on the first line, edit and
-       remove actions on the second (edit opens a modal to change
-       the email and location; removal — confirm modal — revokes the
-       account's guard sign-in). "Add guard" opens a modal that
-       grants guard access to an existing SAJ email. */
+       accounts granted guard-post sign-in, rendered from the persisted
+       guard roster (guardLoadAll — see the store helpers at the top of
+       the file) as two-line cards: name · email · assigned location on
+       the first line, edit and remove actions on the second (edit opens
+       a modal to change the email and location; removal — confirm
+       modal — revokes the account's guard sign-in). "Add guard" opens
+       a modal that grants guard access to an existing SAJ email.
+       The "Assigned location" pickers (add/edit/filter) are filled
+       from the shared LOC_DATA — the exact same list the Configuration
+       page maintains, so the two screens can never drift apart.
+       "Manage Location" (beside Add guard) opens a compact editor over
+       the same dataset: add, rename, district reassign, toggle Sasaran
+       Tinggi and delete — with deletes blocked while any guard is
+       still assigned to the location. */
     var guardsList = $('#guards-list');
     if (guardsList) {
       var gfFilter = { q: '', post: '' };
       var agModal = $('#addguard-modal');
       var rgModal = $('#removeguard-modal');
       var egModal = $('#editguard-modal');
+      var mlModal = $('#manageloc-modal');
+
+      /* fill a location <select> from LOC_DATA (optionally preselecting
+         one) — Guard Management's dropdowns always mirror Configuration */
+      function gfLocOptions(selected) {
+        return '<option value="">Select location</option>' +
+          LOC_DATA.map(function (l) {
+            return '<option' + (l.name === selected ? ' selected' : '') + '>' + l.name + '</option>';
+          }).join('');
+      }
+      /* the filter dropdown: "All locations" + every configured location */
+      function gfPopulateLocFilter() {
+        var cur = $('#gf-post').value;
+        $('#gf-post').innerHTML = '<option value="">All locations</option>' +
+          LOC_DATA.map(function (l) {
+            return '<option' + (l.name === cur ? ' selected' : '') + '>' + l.name + '</option>';
+          }).join('');
+      }
+
+      function guardRowHtml(g) {
+        return '<div class="user-row" data-guard="' + g.id + '" data-name="' + g.name + '" data-email="' + g.email + '" data-post="' + g.loc + '">' +
+          '<div class="ur-line1">' +
+            '<span class="ur-name">' + g.name + '</span>' +
+            '<span class="ur-email">' + g.email + '</span>' +
+            '<span class="ur-dept">' + g.loc + '</span>' +
+          '</div>' +
+          '<div class="ur-line2">' +
+            '<button type="button" class="btn btn-sm guard-edit" data-name="' + g.name + '">Edit</button>' +
+            '<button type="button" class="btn btn-sm guard-remove" data-name="' + g.name + '">Remove access</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function guardRenderRows() {
+        var guards = guardLoadAll();
+        guardsList.innerHTML = guards.map(guardRowHtml).join('') ||
+          '<div class="user-row"><div class="ur-line1"><span class="ur-name">No guards yet — use Add guard.</span></div></div>';
+        gfApplyFilter();
+      }
 
       function gfVisibleRows() {
         var q = gfFilter.q.toLowerCase();
@@ -1316,6 +1409,7 @@
         ['f-ag-name', 'f-ag-email', 'f-ag-post'].forEach(function (f) { clearInvalid($('#' + f)); });
         $('#ag-name').value = '';
         $('#ag-email').value = '';
+        $('#ag-post').innerHTML = gfLocOptions('');
         $('#ag-post').value = '';
         agModal.classList.remove('hidden');
         $('#ag-name').focus();
@@ -1336,31 +1430,18 @@
         if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
         // TODO(integration): POST /api/admin/guards — grant guard-role
         // sign-in to the SAJ account.
+        var guards = guardLoadAll();
         var id = 'sample.guard.' + String.fromCharCode(97 + Math.floor(Math.random() * 26)) + Date.now() % 100;
-        var rowEl = document.createElement('div');
-        rowEl.className = 'user-row';
-        rowEl.setAttribute('data-guard', id);
-        rowEl.setAttribute('data-name', name.value.trim());
-        rowEl.setAttribute('data-email', email.value.trim());
-        rowEl.setAttribute('data-post', post.value);
-        rowEl.innerHTML =
-          '<div class="ur-line1">' +
-            '<span class="ur-name">' + name.value.trim() + '</span>' +
-            '<span class="ur-email">' + email.value.trim() + '</span>' +
-            '<span class="ur-dept">' + post.value + '</span>' +
-          '</div>' +
-          '<div class="ur-line2">' +
-            '<button type="button" class="btn btn-sm guard-edit" data-name="' + name.value.trim() + '">Edit</button>' +
-            '<button type="button" class="btn btn-sm guard-remove" data-name="' + name.value.trim() + '">Remove access</button>' +
-          '</div>';
-        guardsList.appendChild(rowEl);
+        var g = { id: id, name: name.value.trim(), email: email.value.trim(), loc: post.value };
+        guards.push(g);
+        guardPersistAll(guards); // the check-in page enforces this location on scans
+        guardRenderRows();
         closeAddGuard();
-        gfApplyFilter();
-        toast('Guard added — ' + name.value.trim() + ' can now sign in as guard', 'ok');
+        toast('Guard added — ' + g.name + ' can now sign in as guard at ' + g.loc, 'ok');
       });
 
       /* edit guard — modal pre-filled with the row's email and
-         location; saving writes both back onto the row card */
+         location; saving writes both back onto the roster */
       var pendingEdit = null;
       function closeEditGuard() { egModal.classList.add('hidden'); pendingEdit = null; }
       guardsList.addEventListener('click', function (e) {
@@ -1371,7 +1452,7 @@
         clearInvalid($('#f-eg-email')); clearInvalid($('#f-eg-post'));
         $('#eg-name').value = pendingEdit.getAttribute('data-name') || '';
         $('#eg-email').value = pendingEdit.getAttribute('data-email') || '';
-        $('#eg-post').value = pendingEdit.getAttribute('data-post') || '';
+        $('#eg-post').innerHTML = gfLocOptions(pendingEdit.getAttribute('data-post'));
         egModal.classList.remove('hidden');
         $('#eg-email').focus();
       });
@@ -1392,13 +1473,14 @@
         if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
         // TODO(integration): PATCH /api/admin/guards/{id} — update the
         // guard account's email and assigned location.
+        var id = pendingEdit.getAttribute('data-guard');
         var emailVal = email.value.trim(), postVal = post.value;
-        pendingEdit.setAttribute('data-email', emailVal);
-        pendingEdit.setAttribute('data-post', postVal);
-        pendingEdit.querySelector('.ur-email').textContent = emailVal;
-        pendingEdit.querySelector('.ur-dept').textContent = postVal;
+        var guards = guardLoadAll().map(function (g) {
+          return g.id === id ? { id: g.id, name: g.name, email: emailVal, loc: postVal } : g;
+        });
+        guardPersistAll(guards);
+        guardRenderRows();
         closeEditGuard();
-        gfApplyFilter();
         toast('Guard updated — ' + pendingEdit.getAttribute('data-name'), 'ok');
       });
 
@@ -1423,14 +1505,145 @@
         if (pendingRemove) {
           // TODO(integration): DELETE /api/admin/guards/{id} — revoke
           // guard-role sign-in for the account.
-          toast('Guard access removed — ' + pendingRemove.getAttribute('data-name'), 'ok');
-          pendingRemove.remove();
+          var id = pendingRemove.getAttribute('data-guard');
+          var name = pendingRemove.getAttribute('data-name');
+          guardPersistAll(guardLoadAll().filter(function (g) { return g.id !== id; }));
+          toast('Guard access removed — ' + name, 'ok');
         }
         closeRemoveGuard();
-        gfApplyFilter();
+        guardRenderRows();
       });
 
-      gfApplyFilter(); // initial render
+      /* ---- Manage Location — compact editor over the shared LOC_DATA.
+         The same dataset the Configuration page's Location list edits:
+         adds/renames/district changes/ST flags persist through
+         stPersistLocData() so Configuration, Guard Management and the
+         visit forms all see them (cross-tab via the storage event). */
+      function closeManageLoc() { mlModal.classList.add('hidden'); }
+      $('#btn-manage-loc').addEventListener('click', function () {
+        ['f-ml-name', 'f-ml-type', 'f-ml-district'].forEach(function (f) { clearInvalid($('#' + f)); });
+        $('#ml-name').value = '';
+        $('#ml-type').innerHTML = '<option value="">Select type</option>' +
+          allTypes().map(function (t) { return '<option>' + t + '</option>'; }).join('');
+        $('#ml-type').value = '';
+        $('#ml-type').value = '';
+        $('#ml-district').innerHTML = '<option value="">Select district</option>' +
+          allDistricts().map(function (d) { return '<option>' + d + '</option>'; }).join('');
+        $('#ml-district').value = '';
+        $('#ml-st').checked = false;
+        mlRenderRows();
+        mlModal.classList.remove('hidden');
+        $('#ml-name').focus();
+      });
+      function mlRenderRows() {
+        $('#ml-list').innerHTML = LOC_DATA.map(function (l, i) {
+          return '<div class="user-row" data-ml="' + i + '">' +
+            '<div class="ur-line1">' +
+              '<span class="ur-name">' + l.name + (l.st ? ' ' + stTag() : '') + '</span>' +
+              '<span class="ur-dept">' + l.type + ' · ' + (l.district || '—') + '</span>' +
+              '<span class="ur-email">' + guardCountForLoc(l.name) + ' guard' + (guardCountForLoc(l.name) === 1 ? '' : 's') + '</span>' +
+            '</div>' +
+            '<div class="ur-line2">' +
+              '<button type="button" class="btn btn-sm" data-ml-edit="' + i + '">Modify</button>' +
+              '<button type="button" class="btn btn-reject btn-sm" data-ml-del="' + i + '">Remove</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') || '<div class="user-row"><span class="ur-name">No locations — add one below.</span></div>';
+      }
+      /* add / save-edit of the inline editor form */
+      var mlEditing = null; // location name being modified, or null = adding
+      $('#ml-save').addEventListener('click', function () {
+        var name = $('#ml-name'), type = $('#ml-type'), district = $('#ml-district');
+        clearInvalid($('#f-ml-name')); clearInvalid($('#f-ml-type')); clearInvalid($('#f-ml-district'));
+        var bad = false;
+        if (name.value.trim().length < 2) { markInvalid($('#f-ml-name'), name); bad = true; }
+        if (!type.value) { markInvalid($('#f-ml-type'), type); bad = true; }
+        if (!district.value) { markInvalid($('#f-ml-district'), district); bad = true; }
+        if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
+        var stVal = $('#ml-st').checked;
+        var newName = name.value.trim();
+        if (mlEditing) {
+          // TODO(integration): PUT /api/admin/config/location — rename +
+          // reassign type/district/ST flag.
+          var oldName = mlEditing;
+          LOC_DATA.forEach(function (l) {
+            if (l.name === oldName) { l.name = newName; l.type = type.value; l.district = district.value; l.st = stVal; }
+          });
+          // guards assigned to the old name follow the rename
+          var guards = guardLoadAll().map(function (g) {
+            return g.loc === oldName ? { id: g.id, name: g.name, email: g.email, loc: newName } : g;
+          });
+          guardPersistAll(guards);
+          mlEditing = null;
+          $('#ml-save').textContent = 'Add location';
+          $('#ml-editor-title').textContent = 'Add a location';
+          toast('Location saved — ' + newName, 'ok');
+        } else {
+          // TODO(integration): POST /api/admin/config/location — add item.
+          if (locByName(newName)) { toast('A location named ' + newName + ' already exists', 'err'); return; }
+          LOC_DATA.push({ name: newName, type: type.value, district: district.value, st: stVal });
+          toast('Location added — ' + newName, 'ok');
+        }
+        stPersistLocData(); // Configuration + visit forms see it live (other tabs via storage)
+        // reset the form for the next entry
+        $('#ml-name').value = ''; $('#ml-type').value = ''; $('#ml-st').checked = false;
+        $('#ml-district').innerHTML = '<option value="">Select district</option>' +
+          allDistricts().map(function (d) { return '<option>' + d + '</option>'; }).join('');
+        $('#ml-district').value = '';
+        mlRenderRows();
+        gfFilter.post = ''; $('#gf-post').value = ''; // filter may reference a renamed/removed location
+      });
+      /* modify → prefill the form; remove → blocked while guards hold it */
+      $('#ml-list').addEventListener('click', function (e) {
+        var editBtn = e.target.closest ? e.target.closest('[data-ml-edit]') : null;
+        if (editBtn) {
+          var l = LOC_DATA[parseInt(editBtn.getAttribute('data-ml-edit'), 10)];
+          if (!l) return;
+          mlEditing = l.name;
+          $('#ml-editor-title').textContent = 'Modify — ' + l.name;
+          $('#ml-save').textContent = 'Save changes';
+          $('#ml-name').value = l.name;
+          $('#ml-type').value = l.type;
+          $('#ml-district').innerHTML = '<option value="">Select district</option>' +
+            allDistricts().map(function (d) { return '<option' + (d === l.district ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+          $('#ml-st').checked = !!l.st;
+          $('#ml-name').focus();
+          return;
+        }
+        var delBtn = e.target.closest ? e.target.closest('[data-ml-del]') : null;
+        if (delBtn) {
+          var i = parseInt(delBtn.getAttribute('data-ml-del'), 10);
+          var loc = LOC_DATA[i];
+          if (!loc) return;
+          var n = guardCountForLoc(loc.name);
+          if (n > 0) {
+            // deletion guard: reassign the guards first — a dangling
+            // guard assignment would silently break check-in gating
+            toast('Cannot remove ' + loc.name + ' — ' + n + ' guard' + (n === 1 ? ' is' : 's are') + ' still assigned to it. Reassign them first.', 'err');
+            return;
+          }
+          LOC_DATA.splice(i, 1);
+          stPersistLocData();
+          mlRenderRows();
+          toast(loc.name + ' removed', 'ok');
+        }
+      });
+      $('#ml-close').addEventListener('click', closeManageLoc);
+      mlModal.addEventListener('click', function (e) { if (e.target === mlModal) closeManageLoc(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !mlModal.classList.contains('hidden')) closeManageLoc();
+      });
+      /* realtime: a Configuration edit in another tab updates the open
+         modal's list and the location filter (stRestoreLocData happens
+         on the storage handler registered below) */
+      window.addEventListener('storage', function (e) {
+        if (e.key !== LOC_STORE_KEY) return;
+        gfPopulateLocFilter();
+        if (mlModal && !mlModal.classList.contains('hidden')) mlRenderRows();
+      });
+
+      gfPopulateLocFilter();
+      guardRenderRows(); // initial render from the persisted roster
     }
 
     /* Configuration — super admin (superadmin-configuration.html).
@@ -1831,24 +2044,41 @@
       });
       $('#cfg-del-ok').addEventListener('click', function () {
         // TODO(integration): DELETE /api/admin/config/{list}/{index}.
+        /* deletion guard FIRST (before splicing the row out): locations,
+           types and districts still referenced by guard assignments
+           cannot be removed — reassign the guards in Guard Management
+           first. Same rule as Manage Location. */
+        var dTarget = CFG_LISTS[cfgList].items[cfgDelIdx];
+        var dTargetName = dTarget && (cfgIsLocation() || cfgIsUser()) ? dTarget.name : dTarget;
+        var blockedNames = [];
+        if (cfgIsLocation() && guardCountForLoc(dTargetName) > 0) blockedNames.push(dTargetName);
+        if (cfgList === 'loc-type') {
+          LOC_DATA.forEach(function (l) { if (l.type === dTargetName && guardCountForLoc(l.name) > 0) blockedNames.push(l.name); });
+        }
+        if (cfgList === 'district') {
+          LOC_DATA.forEach(function (l) { if (l.district === dTargetName && guardCountForLoc(l.name) > 0) blockedNames.push(l.name); });
+        }
+        if (blockedNames.length) {
+          closeCfgDel();
+          cfgRender();
+          toast('Cannot remove ' + dTargetName + ' — guard' + (blockedNames.length === 1 ? ' is' : 's are') + ' still assigned to ' + blockedNames.join(', ') + '. Reassign them first (Guard Management).', 'err');
+          return;
+        }
         var removed = CFG_LISTS[cfgList].items.splice(cfgDelIdx, 1)[0];
         /* removing a type of location or a district also drops the
            locations that reference it — keeps the dependent dropdowns
            consistent with the 3-level cascade. The shared LOC_DATA is
            filtered the same way so the visit form cascade follows. */
         if (cfgList === 'loc-type') {
-          var typeName = removed;
-          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.parent !== typeName; });
-          LOC_DATA = LOC_DATA.filter(function (l) { return l.type !== typeName; });
+          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.parent !== removed; });
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.type !== removed; });
         }
         if (cfgList === 'district') {
-          var districtName = removed;
-          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.district !== districtName; });
-          LOC_DATA = LOC_DATA.filter(function (l) { return l.district !== districtName; });
+          CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.district !== removed; });
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.district !== removed; });
         }
         if (cfgIsLocation()) {
-          var locName = removed.name;
-          LOC_DATA = LOC_DATA.filter(function (l) { return l.name !== locName; });
+          LOC_DATA = LOC_DATA.filter(function (l) { return l.name !== removed.name; });
         }
         stPersistLocData(); // removals propagate to other tabs too
         closeCfgDel();
@@ -2716,6 +2946,38 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /* ---- the signed-in guard + scanned-pass location ----
+       MOCK: the guard who "signed in" (Google) is picked with the
+       Signed-in guard control in the page head — production resolves
+       it from the session. Each demo QR pass belongs to exactly one
+       location; the scan is only accepted when that location matches
+       the signed-in guard's assignment from the guard roster
+       (kunci-guard-data-v1 — maintained on Guard Management).
+       TODO(integration): the pass's location comes from the scanned QR
+       payload and the guard's assignment from the session; POST
+       /api/guard/checkin re-validates both server-side. */
+    var SCAN_PASSES = {
+      'KUNCI-DEMO-001': { loc: 'WTP Sg Layang' },
+      'KUNCI-DEMO-021': { loc: 'WTP Semangar' },
+      'KUNCI-DEMO-003': { loc: 'HQ Johor Bahru' }
+    };
+    function signedInGuard() {
+      var el = $('#demo-guard');
+      var email = el && el.value ? el.value : 'sample.guard.a@saj.com.my';
+      var g = guardByEmail(email);
+      return g || { id: 'mock', name: 'Unknown guard', email: email, loc: '' };
+    }
+    function renderGuardState() {
+      var g = signedInGuard();
+      var el = $('#rv-guard-state');
+      if (el) el.innerHTML = 'Signed in: <b>' + g.name + '</b> — assigned location: <b>' + (g.loc || '—') + '</b>';
+      var line = $('#scan-guard-line');
+      if (line) line.textContent = 'Guard: ' + g.name + ' · ' + (g.loc || 'no location assigned');
+    }
+    var demoGuardEl = $('#demo-guard');
+    if (demoGuardEl) demoGuardEl.addEventListener('change', renderGuardState);
+    renderGuardState();
+
     /* ---- stage 1: mock QR scan ---- */
     (function drawScanQr() {
       var svgEl = $('#scan-qr-svg');
@@ -2732,20 +2994,40 @@
       svgEl.innerHTML = cells;
     })();
 
+    /* mismatch banner on the scan step: red panel naming both
+       locations; the guard stays on stage 1 and cannot advance */
+    function showScanMismatch(passLoc, guardLoc) {
+      var box = $('#scan-mismatch');
+      if (!box) return;
+      $('#scan-mismatch-msg').innerHTML =
+        'Location mismatch — this pass is for <b>' + passLoc + '</b>, but you are assigned to <b>' +
+        (guardLoc || 'no location') + '</b>. Check-in denied. Only passes for your own location can be scanned.';
+      box.classList.remove('hidden');
+    }
     $('#btn-scan').addEventListener('click', function () {
       var btn = this;
       $('#scan-state').classList.remove('hidden');
+      $('#scan-mismatch').classList.add('hidden'); // clear the previous scan's verdict
       btn.disabled = true; btn.setAttribute('aria-busy', 'true');
       // TODO(integration): real camera + QR decode (getUserMedia + BarcodeDetector).
       setTimeout(function () {
         btn.disabled = false; btn.setAttribute('aria-busy', 'false');
         $('#scan-state').classList.add('hidden');
+        var guard = signedInGuard();
+        var pass = SCAN_PASSES['KUNCI-DEMO-001'];
         var now = demoClockMins();
+        // LOCATION GATE — a guard may only scan passes for its own
+        // assigned location (checked BEFORE the time-window gate)
+        if (!pass.loc || pass.loc !== guard.loc) {
+          showScanMismatch(pass.loc, guard.loc);
+          toast('Check-in denied — pass is for ' + pass.loc + ', you are assigned to ' + (guard.loc || 'no location'), 'err');
+          return; // stay on the scan step
+        }
         if (!withinWindow(now)) {
           toast('Scan OK — but ' + windowStateMsg(now) + ' Check-in cannot proceed.', 'err');
           return;   // stay on the scan step: outside the visit window
         }
-        toast('QR pass scanned — KUNCI-DEMO-001 (Approved)', 'ok');
+        toast('QR pass scanned — KUNCI-DEMO-001 (Approved) · ' + pass.loc, 'ok');
         gGoStage(2);
       }, 1200);
     });

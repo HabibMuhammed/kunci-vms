@@ -29,10 +29,19 @@
           <h2 class="page-h">Guard Management</h2>
           <p class="greet-sub">Super admin — guard post accounts that can sign in to KUNCI as guard.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-add-guard">
-          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-          Add guard
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- same location dataset as the Configuration page's Location
+               list — the modal edits it in place (adds, renames, deletes
+               blocked while guards are assigned) -->
+          <button type="button" class="btn" id="btn-manage-loc">
+            <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            Manage Location
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-add-guard">
+            <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            Add guard
+          </button>
+        </div>
       </div>
 
       <!-- filter bar: text search + location filter + clear -->
@@ -44,11 +53,9 @@
           </div>
           <div class="field" style="margin:0">
             <label for="gf-post">Location</label>
+            <!-- options filled from LOC_DATA by script.js — the same list Configuration maintains -->
             <select class="select" id="gf-post">
               <option value="">All locations</option>
-              <option>Main Gate</option>
-              <option>West Gate</option>
-              <option>Headquarters Lobby</option>
             </select>
           </div>
         </div>
@@ -58,49 +65,12 @@
         </div>
       </div>
 
-      <!-- guard list: one row per guard account — name · email ·
-           assigned location · edit action · remove action. Edit
-           opens a modal to change the email and location; removing
-           asks for confirmation (the account loses guard sign-in). -->
-      <div class="card user-list" id="guards-list" style="padding:6px">
-
-        <div class="user-row" data-guard="sample.guard.a" data-name="Sample Guard A" data-email="sample.guard.a@saj.com.my" data-post="Main Gate">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Guard A</span>
-            <span class="ur-email">sample.guard.a@saj.com.my</span>
-            <span class="ur-dept">Main Gate</span>
-          </div>
-          <div class="ur-line2">
-            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard A">Edit</button>
-            <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard A">Remove access</button>
-          </div>
-        </div>
-
-        <div class="user-row" data-guard="sample.guard.b" data-name="Sample Guard B" data-email="sample.guard.b@saj.com.my" data-post="West Gate">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Guard B</span>
-            <span class="ur-email">sample.guard.b@saj.com.my</span>
-            <span class="ur-dept">West Gate</span>
-          </div>
-          <div class="ur-line2">
-            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard B">Edit</button>
-            <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard B">Remove access</button>
-          </div>
-        </div>
-
-        <div class="user-row" data-guard="sample.guard.c" data-name="Sample Guard C" data-email="sample.guard.c@saj.com.my" data-post="Headquarters Lobby">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Guard C</span>
-            <span class="ur-email">sample.guard.c@saj.com.my</span>
-            <span class="ur-dept">Headquarters Lobby</span>
-          </div>
-          <div class="ur-line2">
-            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard C">Edit</button>
-            <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard C">Remove access</button>
-          </div>
-        </div>
-
-      </div>
+      <!-- guard list: rendered by script.js from the persisted guard
+           roster (localStorage) — name · email · assigned location ·
+           edit action · remove action. Edit opens a modal to change
+           the email and location; removing asks for confirmation (the
+           account loses guard sign-in). -->
+      <div class="card user-list" id="guards-list" style="padding:6px"></div>
 
     </div>
   </div>
@@ -135,11 +105,9 @@
         </div>
         <div class="field" id="f-ag-post">
           <label for="ag-post">Assigned location *</label>
+          <!-- options filled from LOC_DATA by script.js -->
           <select class="select" id="ag-post">
             <option value="">Select location</option>
-            <option>Main Gate</option>
-            <option>West Gate</option>
-            <option>Headquarters Lobby</option>
           </select>
           <p class="field-err">Select a location</p>
         </div>
@@ -171,11 +139,9 @@
         </div>
         <div class="field" id="f-eg-post">
           <label for="eg-post">Assigned location *</label>
+          <!-- options filled from LOC_DATA by script.js -->
           <select class="select" id="eg-post">
             <option value="">Select location</option>
-            <option>Main Gate</option>
-            <option>West Gate</option>
-            <option>Headquarters Lobby</option>
           </select>
           <p class="field-err">Select a location</p>
         </div>
@@ -212,10 +178,68 @@
   </div>
 </div>
 
+<!-- Manage Location modal: edit the SAME location dataset the
+     Configuration page's Location list maintains. Add, rename,
+     reassign type/district, toggle Sasaran Tinggi, delete (blocked
+     while any guard is still assigned to the location). Changes
+     persist through the shared localStorage dataset, so Configuration
+     and the visit forms see them immediately (cross-tab via the
+     storage event). -->
+<div class="modal-veil hidden" id="manageloc-modal" role="dialog" aria-modal="true" aria-labelledby="manageloc-modal-title">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="manageloc-modal-title">Manage Location</h3>
+      <button type="button" class="modal-x" id="ml-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="notice info" role="status" style="margin-top:0">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        </span>
+        <div>The same location list as Configuration — edits here are shared everywhere (visit forms, Configuration, guard assignments). A location with guards assigned cannot be removed.</div>
+      </div>
+      <div class="card user-list" id="ml-list" style="padding:6px; margin-top:14px; max-height:240px; overflow:auto"></div>
+      <div style="margin-top:14px; border-top:1px solid var(--k-line, #e2e8f0); padding-top:14px">
+        <p class="section-t" id="ml-editor-title" style="margin-bottom:10px">Add a location</p>
+        <div class="grid-form">
+          <div class="field" id="f-ml-name">
+            <label for="ml-name">Location name *</label>
+            <input class="input" id="ml-name" type="text" placeholder="e.g. WTP Semangar">
+            <p class="field-err">Enter the location name</p>
+          </div>
+          <div class="field" id="f-ml-type">
+            <label for="ml-type">Type of location *</label>
+            <select class="select" id="ml-type">
+              <option value="">Select type</option>
+            </select>
+            <p class="field-err">Select a type</p>
+          </div>
+          <div class="field" id="f-ml-district">
+            <label for="ml-district">District *</label>
+            <select class="select" id="ml-district">
+              <option value="">Select district</option>
+            </select>
+            <p class="field-err">Select a district</p>
+          </div>
+        </div>
+        <label class="check" for="ml-st" style="margin-top:10px">
+          <input type="checkbox" id="ml-st">
+          <span>Sasaran Tinggi — visits need two approvers</span>
+        </label>
+        <div class="flex gap-3" style="margin-top:14px">
+          <button type="button" class="btn btn-primary btn-block" id="ml-save">Add location</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=35"></script>
-<script src="script.js?v=49"></script>
+<script src="script.js?v=50"></script>
 </body>
 </html>

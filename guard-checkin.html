@@ -19,7 +19,6 @@
      Check-out happens from the Visits list (guard-visits.html).
      Shell (sidebar/topbar) is injected by guard shell code.
      ========================================================== -->
-Vehicle photo (at the guard post) 
 <div class="shell" id="shell">
   <div class="shell-main">
     <div class="shell-body" style="max-width:860px">
@@ -30,6 +29,12 @@ Vehicle photo (at the guard post)
           <p class="greet-sub">Scan the visitor's QR pass, verify, and check in — one visitor per scan.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[12px] text-ink-3" for="demo-guard" style="font-weight:600">Signed-in guard</label>
+          <select id="demo-guard" class="btn btn-sm" style="width:auto" aria-label="Simulated signed-in guard">
+            <option value="sample.guard.a@saj.com.my">Sample Guard A</option>
+            <option value="sample.guard.b@saj.com.my">Sample Guard B</option>
+            <option value="sample.guard.c@saj.com.my">Sample Guard C</option>
+          </select>
           <label class="text-[12px] text-ink-3" for="demo-clock" style="font-weight:600">Demo clock</label>
           <input type="time" id="demo-clock" value="10:30" class="btn btn-sm" style="width:auto" aria-label="Simulated guard-post time">
         </div>
@@ -72,6 +77,15 @@ Vehicle photo (at the guard post)
           </div>
         </div>
 
+        <!-- location gate: who is scanning, and the last scan's verdict -->
+        <p class="field-hint" id="scan-guard-line" style="margin:10px 0 0">Guard: —</p>
+        <div class="notice danger hidden" id="scan-mismatch" role="alert" style="margin-top:10px">
+          <span class="n-ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+          </span>
+          <div id="scan-mismatch-msg">Location mismatch — check-in denied.</div>
+        </div>
+
         <div class="wz-nav">
           <span class="text-[12px] text-ink-3">Each scan handles one visitor. The QR pass arrives by email after approval.</span>
           <button type="button" class="btn btn-primary" id="btn-scan">Simulate scan</button>
@@ -92,7 +106,8 @@ Vehicle photo (at the guard post)
           <dt>Approval status</dt><dd><span class="badge badge-approved" id="rv-status">Approved</span></dd>
           <dt>Approved by</dt><dd id="rv-approver">Sample Approver (Operations) — HSE</dd>
         </div>
-        <p class="field-hint" id="rv-window-state" style="margin:10px 0 0">Guard-post time 09:30 — within the visit window (09:00 – 12:00).</p>
+        <p class="field-hint" id="rv-guard-state" style="margin:10px 0 0">Signed in: —</p>
+        <p class="field-hint" id="rv-window-state" style="margin:6px 0 0">Guard-post time 09:30 — within the visit window (09:00 – 12:00).</p>
 
         <!-- visitor photo uploaded with the visit application —
              click to expand; the guard compares it against the
@@ -209,6 +224,6 @@ Vehicle photo (at the guard post)
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=35"></script>
-<script src="script.js?v=49"></script>
+<script src="script.js?v=50"></script>
 </body>
 </html>
