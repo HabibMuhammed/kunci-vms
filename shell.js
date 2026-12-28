@@ -171,11 +171,9 @@
   }
 
   /* System Admin + Super Admin sections of the staff sidebar: labelled
-     groups below the regular staff nav. Each item carries its tier's
-     shield badge; sections are omitted for staff below that tier.
-     In production the flags are resolved from the Entra ID account
-     after sign-in. */
-  var SHIELD = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>';
+     groups below the regular staff nav. Sections are omitted for staff
+     below that tier. In production the flags are resolved from the
+     Entra ID account after sign-in. */
 
   /* Which sidebar link was actually clicked: when the same screen is
      reachable from two sections (Audit Log lives in both the Super
@@ -208,17 +206,15 @@
   function buildAdminLinks(activeId, auditActive) {
     return ADMIN_NAV.map(function (n) {
       var isActive = n.id === activeId && (!SHARED_ADMIN_LINKS[n.id] || auditActive);
-      var badge = '<em class="nav-role-tag nav-role-tag-admin" title="Admin — system admin role required">' + svg(SHIELD, 9) + 'admin</em>';
       return '<a class="s-link' + (isActive ? ' active' : '') + '" href="' + n.href + '"' +
-        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span>' + badge + '</a>';
+        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span></a>';
     }).join('');
   }
   function buildSuperAdminLinks(activeId, auditActive) {
     return SUPER_ADMIN_NAV.map(function (n) {
       var isActive = n.id === activeId && (!SHARED_ADMIN_LINKS[n.id] || auditActive);
-      var badge = '<em class="nav-role-tag nav-role-tag-superadmin" title="Super admin — super admin role required">' + svg(SHIELD, 9) + 'super admin</em>';
       return '<a class="s-link' + (isActive ? ' active' : '') + '" href="' + n.href + '"' +
-        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span>' + badge + '</a>';
+        ' aria-current="' + (isActive ? 'page' : 'false') + '">' + svg(n.icon) + '<span>' + n.label + '</span></a>';
     }).join('');
   }
   function buildStaffShell(activeId, navList, showBadges, homeHref, isAdmin, isSuperAdmin) {

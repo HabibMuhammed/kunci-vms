@@ -11,6 +11,29 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Added — edit guard on Guard Management
+- **`superadmin-guards.html` / `script.js`** — each guard row on Guard
+  Management now has an **Edit** button next to Remove access. It opens an
+  **Edit guard** modal pre-filled with the guard's SAJ email and assigned
+  location; saving validates the fields (must be an `@saj.com.my` address,
+  location required) and writes both values back onto the row card, with a
+  confirmation toast. `TODO(integration)` marker for the guard PATCH
+  endpoint. `script.js` bumped to `?v=49` on the page.
+
+### Changed — Guard Management terminology: post → location
+- **`superadmin-guards.html` / `script.js`** — the guard's assignment is
+  now consistently called a **location** instead of a post: the filter
+  label reads "Location" / "All locations", the Add guard field is
+  "Assigned location *" with a "Select location" placeholder, and row
+  card comments updated to match.
+
+### Removed — admin/super-admin role badges in the staff sidebar
+- **`shell.js` / `tailwind.css`** — the small shield "admin" /
+  "super admin" tags on the System Admin and Super Admin sidebar items
+  are gone; the section labels alone now distinguish the elevated tiers.
+  Unused `.nav-role-tag-admin` / `.nav-role-tag-superadmin` styles
+  dropped from `tailwind.css`.
+
 ### Added — visit-window gating for guard check-in and check-out
 - **`guard-checkin.html` / `guard-visits.html` / `script.js`** — the guard
   post now enforces the approved visit window. A **Demo clock** (time input)

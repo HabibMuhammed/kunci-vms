@@ -877,25 +877,6 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
   background: var(--k-green); color: #fff; animation: none; cursor: default;
 }
 
-/* "admin" tag on the System Admin nav items — slate-blue to separate
-   system admin from the rose approver tag, with a leading shield
-   glyph (inline svg) sized to the tag text */
-.nav-role-tag-admin {
-  display: inline-flex; align-items: center; gap: 4px;
-  color: var(--k-blue-deep); background: var(--k-blue-bg);
-}
-.nav-role-tag-admin svg { display: block; opacity: .9; }
-[data-theme="dark"] .nav-role-tag-admin { color: #9CC8E8; }
-
-/* "super admin" tag on the Super Admin nav items — amber for the
-   highest tier, same shield glyph */
-.nav-role-tag-superadmin {
-  display: inline-flex; align-items: center; gap: 4px;
-  color: var(--k-amber); background: var(--k-amber-bg);
-}
-.nav-role-tag-superadmin svg { display: block; opacity: .9; }
-[data-theme="dark"] .nav-role-tag-superadmin { color: var(--k-amber); }
-
 /* expanded photo view inside the photo modal */
 .photo-view {
   display: flex; align-items: center; justify-content: center;

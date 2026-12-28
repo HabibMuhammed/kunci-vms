@@ -1267,8 +1267,9 @@
 
     /* Guard Management — super admin (superadmin-guards.html). SAJ
        accounts granted guard-post sign-in, shown as two-line cards:
-       name · email · assigned post on the first line, a remove
-       action on the second (confirm modal — removal revokes the
+       name · email · assigned location on the first line, edit and
+       remove actions on the second (edit opens a modal to change
+       the email and location; removal — confirm modal — revokes the
        account's guard sign-in). "Add guard" opens a modal that
        grants guard access to an existing SAJ email. */
     var guardsList = $('#guards-list');
@@ -1276,6 +1277,7 @@
       var gfFilter = { q: '', post: '' };
       var agModal = $('#addguard-modal');
       var rgModal = $('#removeguard-modal');
+      var egModal = $('#editguard-modal');
 
       function gfVisibleRows() {
         var q = gfFilter.q.toLowerCase();
@@ -1348,12 +1350,56 @@
             '<span class="ur-dept">' + post.value + '</span>' +
           '</div>' +
           '<div class="ur-line2">' +
+            '<button type="button" class="btn btn-sm guard-edit" data-name="' + name.value.trim() + '">Edit</button>' +
             '<button type="button" class="btn btn-sm guard-remove" data-name="' + name.value.trim() + '">Remove access</button>' +
           '</div>';
         guardsList.appendChild(rowEl);
         closeAddGuard();
         gfApplyFilter();
         toast('Guard added — ' + name.value.trim() + ' can now sign in as guard', 'ok');
+      });
+
+      /* edit guard — modal pre-filled with the row's email and
+         location; saving writes both back onto the row card */
+      var pendingEdit = null;
+      function closeEditGuard() { egModal.classList.add('hidden'); pendingEdit = null; }
+      guardsList.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.guard-edit') : null;
+        if (!btn) return;
+        pendingEdit = btn.closest('.user-row[data-guard]');
+        if (!pendingEdit) return;
+        clearInvalid($('#f-eg-email')); clearInvalid($('#f-eg-post'));
+        $('#eg-name').value = pendingEdit.getAttribute('data-name') || '';
+        $('#eg-email').value = pendingEdit.getAttribute('data-email') || '';
+        $('#eg-post').value = pendingEdit.getAttribute('data-post') || '';
+        egModal.classList.remove('hidden');
+        $('#eg-email').focus();
+      });
+      $('#eg-close').addEventListener('click', closeEditGuard);
+      $('#eg-cancel').addEventListener('click', closeEditGuard);
+      egModal.addEventListener('click', function (e) { if (e.target === egModal) closeEditGuard(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !egModal.classList.contains('hidden')) closeEditGuard();
+      });
+      $('#eg-save').addEventListener('click', function () {
+        if (!pendingEdit) { closeEditGuard(); return; }
+        var email = $('#eg-email'), post = $('#eg-post');
+        clearInvalid($('#f-eg-email')); clearInvalid($('#f-eg-post'));
+        var bad = null;
+        // SAJ corporate address — the account the guard signs in with
+        if (!/@saj\.com\.my$/i.test(email.value.trim())) { markInvalid($('#f-eg-email'), email); bad = email; }
+        if (!post.value) { markInvalid($('#f-eg-post'), post); if (!bad) bad = post; }
+        if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
+        // TODO(integration): PATCH /api/admin/guards/{id} — update the
+        // guard account's email and assigned location.
+        var emailVal = email.value.trim(), postVal = post.value;
+        pendingEdit.setAttribute('data-email', emailVal);
+        pendingEdit.setAttribute('data-post', postVal);
+        pendingEdit.querySelector('.ur-email').textContent = emailVal;
+        pendingEdit.querySelector('.ur-dept').textContent = postVal;
+        closeEditGuard();
+        gfApplyFilter();
+        toast('Guard updated — ' + pendingEdit.getAttribute('data-name'), 'ok');
       });
 
       /* remove guard — confirm modal, then the row is dropped and the

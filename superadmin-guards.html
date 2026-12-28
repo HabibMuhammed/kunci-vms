@@ -13,7 +13,8 @@
      SUPER ADMIN — Guard Management. Lists the SAJ accounts that
      are allowed to sign in to KUNCI as guard post staff. The
      super admin adds a guard by granting KUNCI guard access to
-     an existing SAJ account (email), and can remove access.
+     an existing SAJ account (email), can edit each guard's email
+     and assigned location, and can remove access.
      Guard accounts sign in with their SAJ account and land on
      the guard post shell (Check-in).
      Shell (sidebar/topbar) is injected by staff shell code.
@@ -34,7 +35,7 @@
         </button>
       </div>
 
-      <!-- filter bar: text search + post assignment + clear -->
+      <!-- filter bar: text search + location filter + clear -->
       <div class="card p-4" id="guards-filter" style="margin-bottom:16px">
         <div class="grid-form">
           <div class="field" style="margin:0">
@@ -42,9 +43,9 @@
             <input class="input" id="gf-search" type="search" placeholder="Name, email…">
           </div>
           <div class="field" style="margin:0">
-            <label for="gf-post">Post</label>
+            <label for="gf-post">Location</label>
             <select class="select" id="gf-post">
-              <option value="">All posts</option>
+              <option value="">All locations</option>
               <option>Main Gate</option>
               <option>West Gate</option>
               <option>Headquarters Lobby</option>
@@ -58,8 +59,9 @@
       </div>
 
       <!-- guard list: one row per guard account — name · email ·
-           assigned post · remove action. Removing asks for
-           confirmation (the account loses guard sign-in). -->
+           assigned location · edit action · remove action. Edit
+           opens a modal to change the email and location; removing
+           asks for confirmation (the account loses guard sign-in). -->
       <div class="card user-list" id="guards-list" style="padding:6px">
 
         <div class="user-row" data-guard="sample.guard.a" data-name="Sample Guard A" data-email="sample.guard.a@saj.com.my" data-post="Main Gate">
@@ -69,6 +71,7 @@
             <span class="ur-dept">Main Gate</span>
           </div>
           <div class="ur-line2">
+            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard A">Edit</button>
             <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard A">Remove access</button>
           </div>
         </div>
@@ -80,6 +83,7 @@
             <span class="ur-dept">West Gate</span>
           </div>
           <div class="ur-line2">
+            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard B">Edit</button>
             <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard B">Remove access</button>
           </div>
         </div>
@@ -91,6 +95,7 @@
             <span class="ur-dept">Headquarters Lobby</span>
           </div>
           <div class="ur-line2">
+            <button type="button" class="btn btn-sm guard-edit" data-name="Sample Guard C">Edit</button>
             <button type="button" class="btn btn-sm guard-remove" data-name="Sample Guard C">Remove access</button>
           </div>
         </div>
@@ -129,17 +134,56 @@
           <p class="field-err">Enter a valid SAJ email address</p>
         </div>
         <div class="field" id="f-ag-post">
-          <label for="ag-post">Assigned post *</label>
+          <label for="ag-post">Assigned location *</label>
           <select class="select" id="ag-post">
-            <option value="">Select post</option>
+            <option value="">Select location</option>
             <option>Main Gate</option>
             <option>West Gate</option>
             <option>Headquarters Lobby</option>
           </select>
-          <p class="field-err">Select a post</p>
+          <p class="field-err">Select a location</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary btn-block btn-lg" id="ag-save" style="margin-top:18px">Add guard</button>
+    </div>
+  </div>
+</div>
+
+<!-- edit guard modal: update a guard's email and assigned location -->
+<div class="modal-veil hidden" id="editguard-modal" role="dialog" aria-modal="true" aria-labelledby="editguard-modal-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="editguard-modal-title">Edit guard</h3>
+      <button type="button" class="modal-x" id="eg-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="flex flex-col gap-4">
+        <div class="field">
+          <label>Guard</label>
+          <input class="input" id="eg-name" type="text" disabled>
+        </div>
+        <div class="field" id="f-eg-email">
+          <label for="eg-email">SAJ email *</label>
+          <input class="input" id="eg-email" type="email" placeholder="firstname.lastname@saj.com.my">
+          <p class="field-err">Enter a valid SAJ email address</p>
+        </div>
+        <div class="field" id="f-eg-post">
+          <label for="eg-post">Assigned location *</label>
+          <select class="select" id="eg-post">
+            <option value="">Select location</option>
+            <option>Main Gate</option>
+            <option>West Gate</option>
+            <option>Headquarters Lobby</option>
+          </select>
+          <p class="field-err">Select a location</p>
+        </div>
+      </div>
+      <div class="flex gap-3" style="margin-top:18px">
+        <button type="button" class="btn btn-block" id="eg-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-block" id="eg-save">Save changes</button>
+      </div>
     </div>
   </div>
 </div>
@@ -172,6 +216,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=34"></script>
-<script src="script.js?v=48"></script>
+<script src="script.js?v=49"></script>
 </body>
 </html>
