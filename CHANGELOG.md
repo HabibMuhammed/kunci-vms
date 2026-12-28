@@ -9,6 +9,19 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ---
 
+## [0.6.1] — 2026-12-28
+
+### Changed — parity note
+- This folder's features (Guard Management, Approval Workflow, Sasaran Tinggi
+  model, visit-window gating with the demo clock, fluid cascade, host-dropdown
+  search bar, staff-tier login step, privilege coherence pass, Visit
+  Submissions / approved-history rows) were **ported 1:1 to the PWA mockup**
+  (`mockup PWA/`, changelog 0.7.0) — adapted from the sidebar shell to the
+  PWA bottom tab bar + More sheet. No functional changes were made to this
+  folder in this pass; both mockups now carry the same feature set.
+
+---
+
 ## [Unreleased]
 
 ### Added — shared location dataset between Configuration and Guard Management, and location-gated QR check-in
