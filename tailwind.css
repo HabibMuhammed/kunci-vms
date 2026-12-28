@@ -770,6 +770,11 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 }
 .wf-loc-note { font: 400 12.5px/1.5 'Inter', sans-serif; color: var(--k-ink-3); margin: 0; }
 .wf-loc-note b { color: var(--k-ink-2); }
+.wf-search-label {
+  display: block; margin-bottom: 6px;
+  font: 700 10.5px 'Inter', sans-serif; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--k-ink-3);
+}
 
 /* ---- searchable slot combobox ----
    Button shows the current pick; the popup (search input + listbox)

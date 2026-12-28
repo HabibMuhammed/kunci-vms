@@ -33,6 +33,9 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 - A "X locations match" / "No location matches" hint under the box;
   the filter survives card re-renders (assignment picks, Configuration
   edits in another tab).
+- The "Search location" label uses a real style now — small uppercase
+  Inter eyebrow (`.wf-search-label`, tailwind.css v38); the placeholder
+  `field-label` class it previously had had no CSS behind it.
 
 ### Changed — Approval Workflow: "All Approvers" is location-based (script.js v47)
 
