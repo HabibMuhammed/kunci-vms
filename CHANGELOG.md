@@ -24,6 +24,23 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Changed — Approval Workflow: "All Approvers" is location-based (script.js v47)
+
+- **All Approvers section (superadmin-workflow.html) reworked from a user
+  list into location cards**, mirroring the Sasaran Tinggi Approvers section
+  but with **only one Approver slot per location** instead of the
+  Approver 1 → Approver 2 pair:
+  - One card per regular (non-Sasaran Tinggi) location from the shared
+    LOC_DATA — name, type, district, an "Approver assigned / No approver"
+    badge, a single searchable combobox over the approver roster, and a
+    one-step approval note.
+  - Assigning a person to a location replaces only that location's previous
+    holder (a person may hold several locations' approver slots).
+  - Section header counter now reads "X of Y locations have an approver".
+- New in-memory single-approver map `LOC_APPROVER` (location name → user id)
+  next to `ST_ASSIGN`; TODO(integration):
+  `PUT /api/admin/locations/{name}/approver { userId }`.
+
 ### Changed — Configuration "Parked under" dependencies + Guard duty locations
 
 #### Configuration (superadmin-configuration.html, script.js v44)

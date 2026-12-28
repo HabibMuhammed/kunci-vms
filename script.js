@@ -247,6 +247,35 @@
     });
     return { 1: a1, 2: a2 };
   }
+  /* ------------------------------------------------------------
+     All other (non-Sasaran Tinggi) locations — single-approver
+     model. Every regular location has exactly ONE approver, assigned
+     per location on the SUPER ADMIN Approval Workflow page ("All
+     Approvers" section, rendered as one card per location mirroring
+     the Sasaran Tinggi cards). A person may hold the approver slot
+     of several locations; assigning them to a location frees no
+     other slot — only that location's previous holder is replaced.
+     TODO(integration): PUT /api/admin/locations/{name}/approver
+     { userId } (empty userId clears).
+     ------------------------------------------------------------ */
+  /* location name → approver user id ('' = unassigned) */
+  var LOC_APPROVER = {
+    'WTP Congok':            'sample.staff.e',
+    'FMD Office, HQ':        'sample.staff.f',
+    'Depot Parit Raja':      'sample.approver.ops',
+    'Depot Senai':           '',
+    'Pump House Kulai':      'sample.staff.g',
+    'Pump House Ulu Tiram':  '',
+    'Agency Johor Bahru':    'sample.staff.a',
+    'Agency Batu Pahat':     ''
+  };
+  function locApproverFor(locName) {
+    return LOC_APPROVER[locName] || '';
+  }
+  function locApproverSet(locName, uid) {
+    if (uid) LOC_APPROVER[locName] = uid;
+    else delete LOC_APPROVER[locName];
+  }
   function stNameFor(uid) {
     return ({
       'sample.staff.a': 'Sample Staff A (Operations)',
@@ -3637,7 +3666,10 @@
          roster. The other slot's holder is excluded from the list.
          Assigning a person to a slot frees the slot's previous
          holder (a slot has exactly one owner).
-       · All Approvers — every approver and the slots they hold.
+       · All Approvers — one card per regular (non-Sasaran Tinggi)
+         location, each with a single Approver slot — the same
+         searchable combobox, without the Approver 1 → Approver 2
+         pair. Assigning swaps that location's previous holder only.
      The assignments are the same ST_ASSIGN the approvals
      request-detail modal reads.
      ============================================================ */
@@ -3796,7 +3828,26 @@
       combo.setAttribute('data-value', id);
       combo.classList.toggle('has-value', !!id);
       combo.querySelector('.wf-combo-val').textContent = label;
-      wfAssign(combo.getAttribute('data-wf-slot'), combo.getAttribute('data-wf-pos'), id);
+      if (combo.getAttribute('data-wf-lap')) {
+        /* single-approver combo on a regular-location card */
+        wfAssignLocApprover(combo.getAttribute('data-wf-lap'), id);
+      } else {
+        wfAssign(combo.getAttribute('data-wf-slot'), combo.getAttribute('data-wf-pos'), id);
+      }
+    }
+
+    /* ---- assignment (regular-location single approver) ---- */
+    function wfAssignLocApprover(locName, id) {
+      var prev = locApproverFor(locName);
+      locApproverSet(locName, id);
+      // TODO(integration): PUT /api/admin/locations/{name}/approver { userId }.
+      if (id) {
+        if (prev && prev !== id) toast(stNameFor(prev) + ' unassigned from ' + locName, 'ok');
+        toast(stNameFor(id) + ' assigned as Approver for ' + locName, 'ok');
+      } else if (prev) {
+        toast(stNameFor(prev) + ' unassigned from ' + locName, 'ok');
+      }
+      wfRenderAll();
     }
     /* the popup's owning combo — set while portaled to <body>, so
        handlers can resolve the wrapper from within the popup */
@@ -3941,29 +3992,58 @@
         : 'no locations flagged';
     }
 
-    function wfRenderApprovers() {
-      var rows = ST_APPROVERS.map(function (a) {
-        var held = sasaranTinggiLocations().filter(function (l) {
-          return stSlotFor(a.id, l.name);
-        }).map(function (l) {
-          var slot = stSlotFor(a.id, l.name);
-          return '<span class="wf-held">' + ST_SHIELD + ' ' + l.name + ' · ' + ST_SLOTS[slot] + '</span>';
-        }).join('');
-        return '<div class="user-row" data-user="' + a.id + '" data-name="' + a.name + '" data-email="' + a.email + '" data-dept="' + a.dept + '">' +
-          '<div class="ur-line1">' +
-            '<span class="ur-name">' + a.name + '</span>' +
-            '<span class="ur-email">' + a.email + '</span>' +
-            '<span class="ur-dept">' + a.dept + '</span>' +
+    /* ---- regular-location card (All Approvers section) ----
+       Mirrors the Sasaran Tinggi cards but with a single Approver
+       slot per location instead of the 1→2 pair. */
+    function wfLocApproverCard(l) {
+      var uid = locApproverFor(l.name);
+      var a = uid ? stNameFor(uid) : null;
+      var combo = '<div class="wf-combo' + (uid ? ' has-value' : '') + '" data-wf-lap="' + l.name + '" data-value="' + uid + '">' +
+        '<button type="button" class="wf-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Approver for ' + l.name + '">' +
+          '<span class="wf-combo-val">' + (a || 'Not assigned') + '</span>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="wf-combo-pop" hidden>' +
+          '<input type="text" class="wf-combo-search" placeholder="Search approver…" aria-label="Search approvers">' +
+          '<ul class="wf-combo-list" role="listbox" aria-label="Approvers for ' + l.name + '"></ul>' +
+        '</div>' +
+      '</div>';
+      return '<div class="card wf-loc" data-wf-lap-loc="' + l.name + '">' +
+        '<div class="wf-loc-head">' +
+          '<div class="wf-loc-title">' +
+            '<div>' +
+              '<div class="wf-loc-name">' + l.name + '</div>' +
+              '<div class="wf-loc-meta">' + l.type + ' · ' + (l.district || '—') + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="wf-held-list">' + (held || '<span class="ur-st-empty">No Sasaran Tinggi slots</span>') + '</div>' +
-        '</div>';
-      }).join('');
-      wfApproversList.innerHTML = rows;
-      var withSlots = ST_APPROVERS.filter(function (a) {
-        return sasaranTinggiLocations().some(function (l) { return stSlotFor(a.id, l.name); });
-      }).length;
+          (uid
+            ? '<span class="badge badge-approved">Approver assigned</span>'
+            : '<span class="badge badge-pending">No approver</span>') +
+        '</div>' +
+        '<div class="wf-loc-slots">' +
+          '<div class="wf-slot">' +
+            '<span class="wf-slot-lab">Approver</span>' +
+            combo +
+          '</div>' +
+        '</div>' +
+        '<p class="wf-loc-note">Visits to this location need one approval: ' +
+          (a ? '<b>' + a + '</b>' : '<b>Approver — unassigned</b>') +
+          '. The QR pass is issued after they approve.' +
+        '</p>' +
+      '</div>';
+    }
+
+    function wfRenderApprovers() {
+      var locs = LOC_DATA.filter(function (l) { return !l.st; });
+      wfApproversList.innerHTML = locs.length
+        ? '<div class="flex flex-col gap-3">' + locs.map(wfLocApproverCard).join('') + '</div>'
+        : '<div class="card p-6" style="text-align:center">' +
+            '<h3 class="font-display font-bold text-[16px]" style="margin:0 0 6px">No regular locations</h3>' +
+            '<p class="text-[13px] text-ink-3" style="margin:0 0 14px">Every location is flagged <b>Sasaran Tinggi</b> — they are managed in the section above with two approvers each.</p>' +
+          '</div>';
+      var assigned = locs.filter(function (l) { return locApproverFor(l.name); }).length;
       var appCount = $('#wf-section-approvers-count');
-      if (appCount) appCount.textContent = ST_APPROVERS.length + ' approvers · ' + withSlots + ' hold slots';
+      if (appCount) appCount.textContent = assigned + ' of ' + locs.length + ' locations have an approver';
     }
 
     function wfRenderAll() {

@@ -17,7 +17,9 @@
          location (live from Configuration) with its Approver 1 /
          Approver 2 pair; each dropdown is a searchable combobox
          (filter-as-you-type, keyboard navigable).
-       Â· All Approvers â€” every approver and the slots they hold.
+       Â· All Approvers â€” one card per regular (non-Sasaran Tinggi)
+         location, each with a single Approver slot (same searchable
+         combobox as above, without the 1â†'2 pair).
      Shell (sidebar/topbar) is injected by staff shell code.
      ========================================================== -->
 
@@ -65,7 +67,8 @@
         </div>
       </div>
 
-      <!-- collapsible section: All Approvers (overview) -->
+      <!-- collapsible section: All Approvers (one card per regular
+           location, single Approver slot) -->
       <div class="card wf-section" id="wf-section-approvers" style="margin-top:14px">
         <button type="button" class="wf-section-toggle" data-wf-toggle="wf-section-approvers-body" aria-expanded="true" aria-controls="wf-section-approvers-body">
           <span class="wf-section-title">All Approvers</span>
@@ -92,6 +95,6 @@
 
 <script src="shell.js?v=35"></script>
   <script src="notifications.js?v=4"></script>
-<script src="script.js?v=46"></script>
+<script src="script.js?v=47"></script>
 </body>
 </html>
