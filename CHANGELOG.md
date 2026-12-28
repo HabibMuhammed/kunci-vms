@@ -24,6 +24,16 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Added — Approval Workflow location search (script.js v48)
+
+- **"Search location" box at the top of the Approval Workflow page**
+  (superadmin-workflow.html): filters the location cards in BOTH
+  sections (Sasaran Tinggi Approvers + All Approvers) live as you
+  type, matching location name, type of location and district.
+- A "X locations match" / "No location matches" hint under the box;
+  the filter survives card re-renders (assignment picks, Configuration
+  edits in another tab).
+
 ### Changed — Approval Workflow: "All Approvers" is location-based (script.js v47)
 
 - **All Approvers section (superadmin-workflow.html) reworked from a user

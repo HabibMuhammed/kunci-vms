@@ -45,6 +45,16 @@
         </div>
       </div>
 
+      <!-- location search: filters the cards in BOTH sections live -->
+      <div class="card p-4" style="margin-bottom:16px">
+        <label class="field-label" for="wf-search" style="display:block; margin-bottom:6px">Search location</label>
+        <div style="position:relative">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.55"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="wf-search" class="input" placeholder="Type a location, type of location or district…" autocomplete="off" style="width:100%; padding-left:34px" aria-label="Search location">
+        </div>
+        <p class="field-hint" id="wf-search-hint" style="margin:8px 0 0" hidden></p>
+      </div>
+
       <!-- collapsible section: Sasaran Tinggi Approvers (cards per location) -->
       <div class="card wf-section" id="wf-section-locations">
         <button type="button" class="wf-section-toggle" data-wf-toggle="wf-section-locations-body" aria-expanded="true" aria-controls="wf-section-locations-body">
@@ -95,6 +105,6 @@
 
 <script src="shell.js?v=35"></script>
   <script src="notifications.js?v=4"></script>
-<script src="script.js?v=47"></script>
+<script src="script.js?v=48"></script>
 </body>
 </html>

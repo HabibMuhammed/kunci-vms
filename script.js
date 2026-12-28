@@ -4052,6 +4052,56 @@
     }
     wfRenderAll();
 
+    /* ---- location search (filters cards in both sections) ----
+       matches location name, type of location and district; empty
+       query shows everything. Sections with zero matches collapse to
+       an inline "no match" note so the page never looks broken. */
+    var wfSearch = $('#wf-search');
+    var wfSearchHint = $('#wf-search-hint');
+    function wfCardMatches(card, q) {
+      var loc = card.querySelector('.wf-loc-name');
+      var meta = card.querySelector('.wf-loc-meta');
+      var hay = ((loc ? loc.textContent : '') + ' ' + (meta ? meta.textContent : '')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }
+    function wfApplySearch() {
+      var q = (wfSearch.value || '').trim().toLowerCase();
+      ['wf-locations', 'wf-approvers'].forEach(function (listId) {
+        var list = document.getElementById(listId);
+        if (!list) return;
+        var cards = $$('.card.wf-loc', list);
+        var shown = 0;
+        cards.forEach(function (c) {
+          var hit = !q || wfCardMatches(c, q);
+          c.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        /* hide the wrapper divs when nothing matches (empty-state
+           cards have no .wf-loc class, so they always show) */
+        if (q && !shown && cards.length) {
+          cards.forEach(function (c) { c.style.display = 'none'; });
+        }
+      });
+      if (wfSearchHint) {
+        if (q) {
+          var total = $$('.card.wf-loc').filter(function (c) { return c.style.display !== 'none'; }).length;
+          wfSearchHint.textContent = total
+            ? total + ' location' + (total === 1 ? '' : 's') + ' match "' + q + '"'
+            : 'No location matches "' + q + '"';
+          wfSearchHint.hidden = false;
+        } else {
+          wfSearchHint.hidden = true;
+        }
+      }
+    }
+    if (wfSearch) {
+      wfSearch.addEventListener('input', wfApplySearch);
+      /* re-apply after any re-render (assignment, Configuration edit
+         in another tab) so the filter survives the innerHTML swap */
+      var _wfRenderAll = wfRenderAll;
+      wfRenderAll = function () { _wfRenderAll(); wfApplySearch(); };
+    }
+
     /* realtime: Configuration edits (in another tab) swap the Sasaran
        Tinggi location list — re-render both sections */
     window.addEventListener('storage', function (e) {
