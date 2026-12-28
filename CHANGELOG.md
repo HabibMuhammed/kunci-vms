@@ -28,11 +28,12 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
   card comments updated to match.
 
 ### Removed — admin/super-admin role badges in the staff sidebar
-- **`shell.js` / `tailwind.css`** — the small shield "admin" /
+- **`shell.js` / `tailwind.css` / all pages** — the small shield "admin" /
   "super admin" tags on the System Admin and Super Admin sidebar items
   are gone; the section labels alone now distinguish the elevated tiers.
   Unused `.nav-role-tag-admin` / `.nav-role-tag-superadmin` styles
-  dropped from `tailwind.css`.
+  dropped from `tailwind.css`. `shell.js` bumped to `?v=35` on every
+  page so the cached copy with badges is replaced.
 
 ### Added — visit-window gating for guard check-in and check-out
 - **`guard-checkin.html` / `guard-visits.html` / `script.js`** — the guard
