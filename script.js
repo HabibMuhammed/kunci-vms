@@ -672,6 +672,7 @@
       'staff-my-account.html':  { nav: 'staff-my-account', shell: 'staff' },
       'systemadmin-users.html':  { nav: 'systemadmin-users', shell: 'staff' },
       'superadmin-users.html':   { nav: 'superadmin-users', shell: 'staff' },
+      'superadmin-guards.html':  { nav: 'superadmin-guards', shell: 'staff' },
       'superadmin-workflow.html': { nav: 'superadmin-workflow', shell: 'staff' },
       'superadmin-configuration.html': { nav: 'superadmin-configuration', shell: 'staff' },
       'admin-tickets.html':     { nav: 'admin-tickets', shell: 'staff' },
@@ -688,6 +689,14 @@
       var wfFrom = null;
       try { wfFrom = sessionStorage.getItem('kunci-nav-section'); } catch (e) {}
       page.nav = wfFrom === 'system' ? 'systemadmin-workflow' : 'superadmin-workflow';
+    }
+    /* staff-visits doubles as the Super Admin "Visit Submissions"
+       screen (every submission regardless of status): when entered
+       from the Super Admin section, highlight that section's link. */
+    if (thisFile === 'staff-visits.html') {
+      var svFrom = null;
+      try { svFrom = sessionStorage.getItem('kunci-nav-section'); } catch (e) {}
+      if (svFrom === 'super') page.nav = 'superadmin-visits';
     }
 
     /* Role memory: every concrete page declares its role above, so store
@@ -1254,6 +1263,128 @@
       });
 
       ufApplyFilter(); // initial render
+    }
+
+    /* Guard Management — super admin (superadmin-guards.html). SAJ
+       accounts granted guard-post sign-in, shown as two-line cards:
+       name · email · assigned post on the first line, a remove
+       action on the second (confirm modal — removal revokes the
+       account's guard sign-in). "Add guard" opens a modal that
+       grants guard access to an existing SAJ email. */
+    var guardsList = $('#guards-list');
+    if (guardsList) {
+      var gfFilter = { q: '', post: '' };
+      var agModal = $('#addguard-modal');
+      var rgModal = $('#removeguard-modal');
+
+      function gfVisibleRows() {
+        var q = gfFilter.q.toLowerCase();
+        return $$('#guards-list .user-row[data-guard]').filter(function (row) {
+          var name = row.getAttribute('data-name') || '';
+          var email = row.getAttribute('data-email') || '';
+          var post = row.getAttribute('data-post') || '';
+          var hay = (name + ' ' + email + ' ' + post).toLowerCase();
+          if (q && hay.indexOf(q) < 0) return false;
+          if (gfFilter.post && post !== gfFilter.post) return false;
+          return true;
+        });
+      }
+      function gfApplyFilter() {
+        var rows = gfVisibleRows();
+        $$('#guards-list .user-row[data-guard]').forEach(function (row) {
+          row.style.display = rows.indexOf(row) >= 0 ? '' : 'none';
+        });
+        var filtered = !!(gfFilter.q || gfFilter.post);
+        $('#gf-count').textContent = 'Showing ' + rows.length + ' of ' + $$('#guards-list .user-row[data-guard]').length + ' guards' +
+          (filtered ? ' (filtered)' : '');
+      }
+      $('#gf-search').addEventListener('input', function () { gfFilter.q = this.value.trim(); gfApplyFilter(); });
+      $('#gf-post').addEventListener('change', function () { gfFilter.post = this.value; gfApplyFilter(); });
+      $('#gf-clear').addEventListener('click', function () {
+        gfFilter = { q: '', post: '' };
+        $('#gf-search').value = ''; $('#gf-post').value = '';
+        gfApplyFilter();
+        toast('Filters cleared', 'info');
+      });
+
+      /* add guard — grants guard-role sign-in to an existing SAJ
+         account email */
+      function closeAddGuard() { agModal.classList.add('hidden'); }
+      $('#btn-add-guard').addEventListener('click', function () {
+        ['f-ag-name', 'f-ag-email', 'f-ag-post'].forEach(function (f) { clearInvalid($('#' + f)); });
+        $('#ag-name').value = '';
+        $('#ag-email').value = '';
+        $('#ag-post').value = '';
+        agModal.classList.remove('hidden');
+        $('#ag-name').focus();
+      });
+      $('#ag-close').addEventListener('click', closeAddGuard);
+      agModal.addEventListener('click', function (e) { if (e.target === agModal) closeAddGuard(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !agModal.classList.contains('hidden')) closeAddGuard();
+      });
+      $('#ag-save').addEventListener('click', function () {
+        var name = $('#ag-name'), email = $('#ag-email'), post = $('#ag-post');
+        var bad = null;
+        clearInvalid($('#f-ag-name')); clearInvalid($('#f-ag-email')); clearInvalid($('#f-ag-post'));
+        if (name.value.trim().length < 2) { markInvalid($('#f-ag-name'), name); bad = name; }
+        // SAJ corporate address — the account the guard signs in with
+        if (!/@saj\.com\.my$/i.test(email.value.trim())) { markInvalid($('#f-ag-email'), email); if (!bad) bad = email; }
+        if (!post.value) { markInvalid($('#f-ag-post'), post); if (!bad) bad = post; }
+        if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
+        // TODO(integration): POST /api/admin/guards — grant guard-role
+        // sign-in to the SAJ account.
+        var id = 'sample.guard.' + String.fromCharCode(97 + Math.floor(Math.random() * 26)) + Date.now() % 100;
+        var rowEl = document.createElement('div');
+        rowEl.className = 'user-row';
+        rowEl.setAttribute('data-guard', id);
+        rowEl.setAttribute('data-name', name.value.trim());
+        rowEl.setAttribute('data-email', email.value.trim());
+        rowEl.setAttribute('data-post', post.value);
+        rowEl.innerHTML =
+          '<div class="ur-line1">' +
+            '<span class="ur-name">' + name.value.trim() + '</span>' +
+            '<span class="ur-email">' + email.value.trim() + '</span>' +
+            '<span class="ur-dept">' + post.value + '</span>' +
+          '</div>' +
+          '<div class="ur-line2">' +
+            '<button type="button" class="btn btn-sm guard-remove" data-name="' + name.value.trim() + '">Remove access</button>' +
+          '</div>';
+        guardsList.appendChild(rowEl);
+        closeAddGuard();
+        gfApplyFilter();
+        toast('Guard added — ' + name.value.trim() + ' can now sign in as guard', 'ok');
+      });
+
+      /* remove guard — confirm modal, then the row is dropped and the
+         account loses guard sign-in */
+      var pendingRemove = null;
+      function closeRemoveGuard() { rgModal.classList.add('hidden'); pendingRemove = null; }
+      guardsList.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.guard-remove') : null;
+        if (!btn) return;
+        pendingRemove = btn.closest('.user-row[data-guard]');
+        $('#rg-msg').textContent = 'Remove guard access for ' + btn.getAttribute('data-name') + '? They will no longer be able to sign in to the guard post.';
+        rgModal.classList.remove('hidden');
+      });
+      $('#rg-close').addEventListener('click', closeRemoveGuard);
+      $('#rg-cancel').addEventListener('click', closeRemoveGuard);
+      rgModal.addEventListener('click', function (e) { if (e.target === rgModal) closeRemoveGuard(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !rgModal.classList.contains('hidden')) closeRemoveGuard();
+      });
+      $('#rg-confirm').addEventListener('click', function () {
+        if (pendingRemove) {
+          // TODO(integration): DELETE /api/admin/guards/{id} — revoke
+          // guard-role sign-in for the account.
+          toast('Guard access removed — ' + pendingRemove.getAttribute('data-name'), 'ok');
+          pendingRemove.remove();
+        }
+        closeRemoveGuard();
+        gfApplyFilter();
+      });
+
+      gfApplyFilter(); // initial render
     }
 
     /* Configuration — super admin (superadmin-configuration.html).
@@ -2097,17 +2228,43 @@
         selectEl.appendChild(op);
       });
       selectEl.disabled = opts.length === 0;
-      /* nested-cascade styling: a locked child is dimmed with a lock
-         badge until the parent choice fills it with options */
+      /* nested-cascade styling: a locked child keeps readable contrast
+         with a "waiting on …" hint; unlocking settles it in with a
+         soft reveal instead of snapping */
       var field = $('#' + fieldId);
-      if (field) field.classList.toggle('locked', selectEl.disabled);
+      if (field) {
+        field.classList.toggle('locked', selectEl.disabled);
+        updateCascadeWait(field);
+        if (!selectEl.disabled) playCascadeUnlock(field);
+      }
       clearInvalid(field);
     }
 
-    /* clicking a locked dependent field shakes its parent — the
-       immediate prerequisite named in data-cascade-parent is the field
-       the user must fill first */
-    function initCascadeShake() {
+    /* fill the "waiting on <parent label>" hint under a locked field */
+    function updateCascadeWait(field) {
+      if (!field.classList.contains('locked')) return;
+      var parentId = field.querySelector('[data-cascade-parent]') ? field.querySelector('[data-cascade-parent]').getAttribute('data-cascade-parent')
+                   : field.getAttribute('data-cascade-parent');
+      var parentSel = parentId ? $('#' + parentId) : null;
+      var parentField = parentSel ? parentSel.closest('.field') : null;
+      var parentLabel = parentField ? (parentField.querySelector('label') || {}).textContent : '';
+      parentLabel = (parentLabel || 'the field above').replace(/\s+/g, ' ').trim();
+      var wait = field.querySelector('.cascade-wait');
+      if (wait) wait.querySelector('.cascade-wait-text').textContent = 'Waiting on ' + parentLabel;
+    }
+
+    /* soft settle when a level becomes available */
+    function playCascadeUnlock(field) {
+      field.classList.remove('cascade-unlocked');
+      void field.offsetWidth;
+      field.classList.add('cascade-unlocked');
+      setTimeout(function () { field.classList.remove('cascade-unlocked'); }, 500);
+    }
+
+    /* clicking a locked dependent field gently pulses and focuses its
+       parent — the prerequisite named in data-cascade-parent is the
+       field the user must fill first. Guidance, not a shake. */
+    function initCascadeHint() {
       $$('.cascade-child').forEach(function (child) {
         child.addEventListener('pointerdown', function () {
           if (!child.classList.contains('locked')) return;
@@ -2115,37 +2272,48 @@
           var parentSel = parentId ? $('#' + parentId) : null;
           var parentField = parentSel ? parentSel.closest('.field') : null;
           if (!parentField) return;
-          /* restart the shake even on rapid repeat clicks */
-          parentField.classList.remove('shake-parent');
+          /* restart the pulse even on rapid repeat clicks */
+          parentField.classList.remove('cascade-hint-pulse');
           void parentField.offsetWidth;
-          parentField.classList.add('shake-parent', 'cascade-root-hover');
-          setTimeout(function () { parentField.classList.remove('cascade-root-hover'); }, 900);
-          setTimeout(function () { parentField.classList.remove('shake-parent'); }, 500);
+          parentField.classList.add('cascade-hint-pulse');
+          setTimeout(function () { parentField.classList.remove('cascade-hint-pulse'); }, 2400);
+          /* bring the prerequisite into view and focus it so the next
+             tap is already in the right place */
+          parentField.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          if (parentSel && parentSel.focus) parentSel.focus({ preventScroll: true });
         });
       });
     }
-    initCascadeShake();
+    initCascadeHint();
 
-    /* Searchable combobox for the host field: typing filters the
-       staff list (match anywhere in the name), the chevron opens the
-       full list, arrow keys move, Enter picks, Escape closes. The
-       input keeps the id nv-host so .value reads work unchanged. */
+    /* Searchable combobox for the host field: typing in the field OR
+       in the search bar inside the dropdown filters the staff list
+       (match anywhere in the name), the chevron opens the full list,
+       arrow keys move, Enter picks, Escape closes. The input keeps the
+       id nv-host so .value reads work unchanged. */
     function makeCombo(input, listEl, getOptions) {
       var root = input.closest('.combo');
+      var searchEl = listEl.querySelector('.combo-search');
       var activeIdx = -1;
       var filtered = [];
+      var query = '';
 
       function renderList(items) {
         filtered = items;
         activeIdx = -1;
+        var rows;
         if (!items.length) {
-          listEl.innerHTML = '<li class="combo-empty" role="option" aria-disabled="true">No matches</li>';
+          rows = '<li class="combo-empty" role="option" aria-disabled="true">No matches</li>';
         } else {
-          listEl.innerHTML = items.map(function (o) {
+          rows = items.map(function (o) {
             var sel = input.value === o ? ' aria-selected="true"' : '';
             return '<li role="option" data-value="' + o + '"' + sel + '>' + o + '</li>';
           }).join('');
         }
+        /* re-renders replace the list contents — keep the search row */
+        var searchRow = searchEl ? searchEl.closest('li') : null;
+        listEl.innerHTML = rows;
+        if (searchRow) listEl.insertBefore(searchRow, listEl.firstChild);
         listEl.classList.remove('hidden');
         root.classList.add('open');
         input.setAttribute('aria-expanded', 'true');
@@ -2154,6 +2322,8 @@
         listEl.classList.add('hidden');
         root.classList.remove('open');
         input.setAttribute('aria-expanded', 'false');
+        query = '';
+        if (searchEl) searchEl.value = '';
       }
       function pick(value) {
         input.value = value;
@@ -2176,7 +2346,7 @@
       }
 
       input.addEventListener('focus', function () { renderList(matches(input.value)); });
-      input.addEventListener('input', function () { renderList(matches(input.value)); });
+      input.addEventListener('input', function () { query = input.value; renderList(matches(query)); });
       input.addEventListener('keydown', function (e) {
         if (listEl.classList.contains('hidden')) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { renderList(matches(input.value)); setActive(0); e.preventDefault(); }
@@ -2191,13 +2361,37 @@
           e.preventDefault();
         } else if (e.key === 'Escape') { closeList(); e.stopPropagation(); }
       });
+      /* the in-dropdown search bar filters the same list; Escape there
+         clears the query first, then closes */
+      if (searchEl) {
+        searchEl.addEventListener('input', function () { query = searchEl.value; renderList(matches(query)); });
+        searchEl.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (searchEl.value) { searchEl.value = ''; query = ''; renderList(matches('')); }
+            else { closeList(); input.focus(); }
+            e.stopPropagation();
+          } else if (e.key === 'ArrowDown') { setActive(activeIdx + 1); e.preventDefault(); }
+          else if (e.key === 'ArrowUp') { setActive(activeIdx - 1); e.preventDefault(); }
+          else if (e.key === 'Enter') {
+            var lis = listEl.querySelectorAll('li[data-value]');
+            if (activeIdx >= 0 && lis[activeIdx]) pick(lis[activeIdx].getAttribute('data-value'));
+            else if (lis.length === 1) pick(lis[0].getAttribute('data-value'));
+            e.preventDefault();
+          }
+        });
+      }
       listEl.addEventListener('mousedown', function (e) {
+        if (searchEl && searchEl.contains(e.target)) { e.preventDefault(); return; }
         var li = e.target.closest('li[data-value]');
         if (li) { pick(li.getAttribute('data-value')); e.preventDefault(); }
       });
       var toggle = root.querySelector('.combo-toggle');
       if (toggle) toggle.addEventListener('click', function () {
-        if (listEl.classList.contains('hidden')) { input.focus(); renderList(matches('')); }
+        if (listEl.classList.contains('hidden')) {
+          if (searchEl) { searchEl.value = ''; query = ''; }
+          renderList(matches(''));
+          if (searchEl) searchEl.focus(); else input.focus();
+        }
         else closeList();
       });
       document.addEventListener('click', function (e) {
@@ -2358,6 +2552,36 @@
     var gLive = $('#stage-live');
     var gPhotoIn = false;  // vehicle photo taken (stage 3)
 
+    /* ---- visit-window gate ----
+       Check-in is only allowed while the guard-post time is within the
+       approved visit window (from the QR pass). The demo clock is an
+       adjustable time input so the rule is demonstrable against the
+       fixed demo dates. */
+    var gVisitWindow = { from: 9 * 60, to: 12 * 60 };   // 09:00 – 12:00 (minutes)
+    function demoClockMins() {
+      var el = $('#demo-clock');
+      if (!el || !el.value) return 9 * 60 + 30;
+      var p = el.value.split(':');
+      return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    }
+    function hhmm(mins) {
+      return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+    }
+    function withinWindow(mins) { return mins >= gVisitWindow.from && mins <= gVisitWindow.to; }
+    function windowStateMsg(mins) {
+      var t = hhmm(mins);
+      if (mins < gVisitWindow.from) return 'Outside the visit window — visit opens at ' + hhmm(gVisitWindow.from) + ' (guard-post time ' + t + '). Check-in is blocked.';
+      if (mins > gVisitWindow.to) return 'Visit window ended at ' + hhmm(gVisitWindow.to) + ' (guard-post time ' + t + '). Check-in is blocked.';
+      return 'Guard-post time ' + t + ' — within the visit window (' + hhmm(gVisitWindow.from) + ' – ' + hhmm(gVisitWindow.to) + '). Check-in allowed.';
+    }
+    function renderWindowState() {
+      var el = $('#rv-window-state');
+      if (el) el.textContent = windowStateMsg(demoClockMins());
+    }
+    var demoClockEl = $('#demo-clock');
+    if (demoClockEl) demoClockEl.addEventListener('input', renderWindowState);
+    renderWindowState();
+
     function gRenderStepper() {
       $$('#stepper .st-step').forEach(function (el) {
         var n = parseInt(el.getAttribute('data-stage'), 10);
@@ -2470,6 +2694,11 @@
       setTimeout(function () {
         btn.disabled = false; btn.setAttribute('aria-busy', 'false');
         $('#scan-state').classList.add('hidden');
+        var now = demoClockMins();
+        if (!withinWindow(now)) {
+          toast('Scan OK — but ' + windowStateMsg(now) + ' Check-in cannot proceed.', 'err');
+          return;   // stay on the scan step: outside the visit window
+        }
         toast('QR pass scanned — KUNCI-DEMO-001 (Approved)', 'ok');
         gGoStage(2);
       }, 1200);
@@ -2501,10 +2730,14 @@
     $('#btn-back-3').addEventListener('click', function () { gGoBack(2); });
 
     $('#btn-checkin').addEventListener('click', function () {
+      if (!withinWindow(demoClockMins())) {
+        toast(windowStateMsg(demoClockMins()), 'err');
+        return;
+      }
       if (!gCheckinValid()) return;
       // TODO(integration): POST /api/guard/checkin — check-in time + vehicle photo.
       $('#guard-modal-title').textContent = 'Checked in';
-      $('#guard-modal-msg').innerHTML = 'Visitor checked in at <b>09:04</b> — vehicle photo recorded. The visit now appears in <b>Visits</b> until check-out.';
+      $('#guard-modal-msg').innerHTML = 'Visitor checked in at <b>' + hhmm(demoClockMins()) + '</b> (within the visit window ' + hhmm(gVisitWindow.from) + ' – ' + hhmm(gVisitWindow.to) + ') — vehicle photo recorded. The visit now appears in <b>Visits</b> until check-out.';
       $('#guard-modal').classList.remove('hidden');
       $('#guard-modal-ok').focus();
     });
@@ -2581,6 +2814,49 @@
         ] }
     };
     var coRef = null;
+
+    /* ---- visit-window gate for check-out ----
+       Check-out is allowed any time while the visit is still inside its
+       approved window (guard-post time from the demo clock). Past the
+       window end the Check Out button is disabled with an explanation. */
+    function coDemoClockMins() {
+      var el = $('#demo-clock');
+      if (!el || !el.value) return 9 * 60 + 30;
+      var p = el.value.split(':');
+      return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    }
+    function coHhmm(mins) {
+      return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+    }
+    function parseWindow(v) {
+      // "09:00 – 12:00" → { from, to } in minutes
+      var m = String(v || '').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      return { from: parseInt(m[1], 10) * 60 + parseInt(m[2], 10), to: parseInt(m[3], 10) * 60 + parseInt(m[4], 10) };
+    }
+    function renderCheckoutGate() {
+      var btn = $('#btn-timeout');
+      var notice = $('#co-window-notice');
+      var msg = $('#co-window-msg');
+      if (!btn || coRef === null) return;
+      var v = VISITS[coRef];
+      var win = v ? parseWindow(v.window) : null;
+      var now = coDemoClockMins();
+      var inWindow = win && now >= win.from && now <= win.to;
+      var passOk = !coPassReturned || coPassReturned.checked;
+      btn.disabled = !(passOk && inWindow);
+      if (notice && msg) {
+        if (!inWindow) {
+          msg.innerHTML = now < win.from
+            ? 'Check-out unavailable — the visit window (' + coHhmm(win.from) + ' – ' + coHhmm(win.to) + ') has not started yet (guard-post time ' + coHhmm(now) + ').'
+            : 'Check-out unavailable — the visit window ended at ' + coHhmm(win.to) + ' (guard-post time ' + coHhmm(now) + ').';
+          notice.style.display = 'flex';
+        } else {
+          notice.style.display = 'none';
+          msg.innerHTML = '';
+        }
+      }
+    }
 
     var coModal = $('#checkout-modal');
     var gModal = $('#guard-modal');
@@ -2684,12 +2960,16 @@
       coModal.classList.remove('hidden');
       if (coPassReturned) coPassReturned.focus();
       else if (coBtnTimeout) coBtnTimeout.focus();
+      renderCheckoutGate();
     }
     function closeCheckout() { coModal.classList.add('hidden'); }
     if (coPassReturned && coBtnTimeout) {
       coPassReturned.addEventListener('change', function () {
         coBtnTimeout.disabled = !coPassReturned.checked;
+        renderCheckoutGate();
       });
+      var coDemoClock = $('#demo-clock');
+      if (coDemoClock) coDemoClock.addEventListener('input', renderCheckoutGate);
     }
 
     $$('[data-checkout]').forEach(function (btn) {
@@ -2705,6 +2985,8 @@
     });
 
     $('#btn-timeout').addEventListener('click', function () {
+      renderCheckoutGate();
+      if ($('#btn-timeout').disabled) return;
       // TODO(integration): POST /api/guard/checkout — close the visit,
       // move it to history with its full chronology + photos.
       var v = VISITS[coRef] || { visitor: 'Visitor' };
@@ -2730,7 +3012,7 @@
         if (inMeta.length > 1) inMeta[inMeta.length - 1].textContent = (v.date || '') + ' · Checked in ' + v.checkedIn + ' · Checked out just now';
         histEl.insertBefore(rowEl, histEl.firstChild);
       }
-      $('#guard-modal-msg').innerHTML = 'Visit <b>' + coRef + '</b> closed — <b>' + v.visitor + '</b> checked out.';
+      $('#guard-modal-msg').innerHTML = 'Visit <b>' + coRef + '</b> closed — <b>' + v.visitor + '</b> checked out at <b>' + coHhmm(coDemoClockMins()) + '</b>.';
       gModal.classList.remove('hidden');
       $('#guard-modal-ok').focus();
     });
@@ -3283,6 +3565,31 @@
           { label: 'Visit submitted', ts: '28 Nov 2026 · 11:36', by: 'Siti Rahmah binti Omar (via web)' },
           { label: 'Pending approval', ts: '—', by: 'Waiting for Sample Staff C (Finance)' }
         ]
+      },
+      /* already-approved applications — kept listed below the pending
+         ones so the approver can still open their details (bug fix:
+         approved visits were disappearing from the approvals page) */
+      'KUNCI-DEMO-013': {
+        visitor: 'Faizal bin Karim', org: 'Ranhill Utilities',
+        type: 'SAJ / Group — Ranhill Utilities', mykad: '000000-00-0003',
+        host: 'me (Operations)', purpose: 'Meeting',
+        loc: 'HQ Johor Bahru · HQ', when: '01 Dec 2026 · 09:00 – 10:30',
+        requested: '28 Nov 2026', time: '09:00 – 10:30', status: 'approved',
+        chronology: [
+          { label: 'Visit submitted', ts: '28 Nov 2026 · 10:14', by: 'Faizal bin Karim (via web)' },
+          { label: 'Approved', ts: '29 Nov 2026 · 08:52', by: 'me (Operations) — QR pass emailed' }
+        ]
+      },
+      'KUNCI-DEMO-014': {
+        visitor: 'Mei Ling Sample', org: 'Pump House Kulai',
+        type: 'SAJ / Group — Pump House Kulai', mykad: '000000-00-0004',
+        host: 'Sample Staff B (Engineering)', purpose: 'Site visit',
+        loc: 'Pump House Kulai · Pump House', when: '01 Dec 2026 · 11:00 – 12:00',
+        requested: '27 Nov 2026', time: '11:00 – 12:00', status: 'approved',
+        chronology: [
+          { label: 'Visit submitted', ts: '27 Nov 2026 · 16:40', by: 'Mei Ling Sample (via web)' },
+          { label: 'Approved', ts: '28 Nov 2026 · 09:15', by: 'Sample Staff B (Engineering) — QR pass emailed' }
+        ]
       }
     };
     var rjRef = null;
@@ -3367,6 +3674,21 @@
         // "contents" lets the injected dt/dd rows join the review-dl grid
         stBlock.style.display = stHtml ? 'contents' : 'none';
       }
+      // status badge follows the application's state — approved history
+      // rows show Approved and hide the decision buttons (bug fix: the
+      // modal used to hardcode Pending approval and lose approved visits)
+      var rqStatus = $('#rq-status');
+      if (v.status === 'approved') {
+        rqStatus.className = 'badge badge-approved';
+        rqStatus.textContent = 'Approved';
+        $('#rq-approve').classList.add('hidden');
+        $('#rq-reject').classList.add('hidden');
+      } else {
+        rqStatus.className = 'badge badge-pending';
+        rqStatus.textContent = 'Pending approval';
+        $('#rq-approve').classList.remove('hidden');
+        $('#rq-reject').classList.remove('hidden');
+      }
       var chrono = $('#rq-chronology');
       if (chrono) {
         var chHtml = rqChronologyHtml(v);
@@ -3415,11 +3737,69 @@
     /* when the last request is handled, show the all-done state with a
        shortcut to the approval history in Visits */
     function checkApprovalsEmpty() {
-      var remaining = document.querySelectorAll('#requests-list .visit-row').length;
+      // only PENDING rows count — approved history rows stay listed
+      var remaining = document.querySelectorAll('#requests-list .visit-row:not([data-approved])').length;
       var empty = $('#approvals-empty');
       if (empty) empty.classList.toggle('hidden', remaining > 0);
     }
     checkApprovalsEmpty(); // initial (mock list starts non-empty)
+
+    /* after a decision the row moves into the "Approved — history"
+       section (below the divider) instead of disappearing, so its
+       details stay viewable; the queue itself only ever holds pending
+       applications, newest first. */
+    function moveToApprovedHistory(ref, byLine) {
+      var row = $('.visit-row[data-req="' + ref + '"]');
+      if (!row) return;
+      var v = REQUESTS[ref] || {};
+      if (v) v.status = 'approved';
+      var divider = $('.approvals-divider');
+      row.setAttribute('data-approved', '1');
+      row.removeAttribute('data-req-check'); // safety no-op for clarity
+      var check = row.querySelector('.req-check');
+      if (check) check.closest('label').remove();
+      var actions = row.querySelector('.row-actions');
+      if (actions) actions.innerHTML = '<button type="button" class="btn btn-sm" data-request-detail>View details</button>';
+      var refLine = row.querySelector('.v-ref');
+      if (refLine) refLine.innerHTML = ref + ' · <span class="badge badge-approved">Approved</span>';
+      // append to the history section (after the divider), newest first
+      if (divider && divider.nextElementSibling) {
+        divider.parentNode.insertBefore(row, divider.nextElementSibling);
+      }
+      if (v && v.chronology && v.chronology.length) {
+        // mark the last pending chronology entry as the approval event
+        var last = v.chronology[v.chronology.length - 1];
+        last.label = 'Approved';
+        last.ts = byLine || 'Just now';
+        last.by = 'By me — QR pass emailed';
+      }
+    }
+    function moveToRejectedHistory(ref, remark) {
+      var row = $('.visit-row[data-req="' + ref + '"]');
+      if (!row) return;
+      var v = REQUESTS[ref] || {};
+      if (v) v.status = 'rejected';
+      if (v && remark) v.remark = remark;
+      var divider = $('.approvals-divider');
+      row.setAttribute('data-approved', '1');
+      var check = row.querySelector('.req-check');
+      if (check) check.closest('label').remove();
+      var actions = row.querySelector('.row-actions');
+      if (actions) actions.innerHTML = '<button type="button" class="btn btn-sm" data-request-detail>View details</button>';
+      var refLine = row.querySelector('.v-ref');
+      if (refLine) refLine.innerHTML = ref + ' · <span class="badge badge-rejected">Rejected</span>';
+      if (divider && divider.nextElementSibling) {
+        divider.parentNode.insertBefore(row, divider.nextElementSibling);
+      }
+      if (v && v.chronology && v.chronology.length) {
+        var last = v.chronology[v.chronology.length - 1];
+        last.label = 'Rejected';
+        last.ts = 'Just now';
+        last.by = 'By me' + (remark ? ' · remark: ' + remark : '');
+      }
+    }
+    /* the modal's status badge also needs the decision buttons hidden
+       for handled rows — openRequestDetail reads v.status for this */
 
     function confirmApprove(refs) {
       approveTargets = refs.slice();
@@ -3445,8 +3825,7 @@
       // TODO(integration): POST /api/approvals/approve { refs: [...] } —
       // visitors are emailed the QR pass on approval.
       approveTargets.forEach(function (ref) {
-        var row = $('.visit-row[data-req="' + ref + '"]');
-        if (row) row.remove();
+        moveToApprovedHistory(ref);
       });
       checkApprovalsEmpty();
       if (approveTargets.length === 1) {
@@ -3545,8 +3924,7 @@
       // visitors are emailed the rejection + remark.
       var refs = bulkRejectRefs && bulkRejectRefs.length ? bulkRejectRefs : [rjRef];
       refs.forEach(function (ref) {
-        var row = $('.visit-row[data-req="' + ref + '"]');
-        if (row) row.remove();
+        moveToRejectedHistory(ref, remark);
       });
       checkApprovalsEmpty();
       closeReject();

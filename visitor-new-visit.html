@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=39">
+<link rel="stylesheet" href="tailwind.css?v=41">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -90,6 +90,7 @@
             <select class="select" id="nv-loc-district" disabled>
               <option value="">Select type of location first</option>
             </select>
+            <p class="cascade-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="cascade-wait-text">Select type of location first</span></p>
             <p class="field-err">Select a district</p>
           </div>
 
@@ -99,6 +100,7 @@
             <select class="select" id="nv-loc" disabled>
               <option value="">Select district first</option>
             </select>
+            <p class="cascade-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="cascade-wait-text">Select a district first</span></p>
             <p class="field-err">Select a location</p>
           </div>
 
@@ -110,6 +112,7 @@
               <option value="">Select location first</option>
               <option>Operations</option><option>Engineering</option><option>Finance</option><option>HR</option><option>HSE</option>
             </select>
+            <p class="cascade-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="cascade-wait-text">Select a location first</span></p>
             <p class="field-err">Select a department</p>
           </div>
 
@@ -124,8 +127,13 @@
               <button type="button" class="combo-toggle" id="nv-host-toggle" aria-label="Browse hosts" tabindex="-1">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-              <ul class="combo-list hidden" id="nv-host-list" role="listbox" aria-label="Hosts"></ul>
+              <ul class="combo-list hidden" id="nv-host-list" role="listbox" aria-label="Hosts">
+                <li class="combo-search-row" role="presentation">
+                  <input type="text" class="combo-search" placeholder="Search staff…" aria-label="Search hosts" tabindex="-1">
+                </li>
+              </ul>
             </div>
+            <p class="cascade-wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="cascade-wait-text">Select a department first</span></p>
             <p class="field-err">Select a host</p>
           </div>
         </div>
@@ -290,6 +298,6 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=33"></script>
-<script src="script.js?v=46"></script>
+<script src="script.js?v=48"></script>
 </body>
 </html>

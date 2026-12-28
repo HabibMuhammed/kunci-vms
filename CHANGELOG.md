@@ -11,6 +11,69 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Added — visit-window gating for guard check-in and check-out
+- **`guard-checkin.html` / `guard-visits.html` / `script.js`** — the guard
+  post now enforces the approved visit window. A **Demo clock** (time input)
+  in the page head simulates the guard-post time (default 10:30) so the rule
+  is demonstrable against the fixed demo dates. On the check-in wizard, a
+  scan outside the 09:00 – 12:00 demo window is rejected with an error toast
+  and the wizard stays on the scan step; step 2 shows a live status line
+  ("within the visit window · check-in allowed" vs "check-in is blocked"),
+  the Check in button is blocked outside the window, and the success modal
+  reports the check-in time. On the visits list, the check-out modal shows a
+  red notice and keeps Check Out disabled while the guard-post time is
+  outside the visit's window (pass-returned checkbox is still required too);
+  the checkout time recorded in the success message uses the demo clock.
+  `TODO(integration)` note: replace the demo clock with the real
+  guard-post time from the server. `script.js` bumped to `?v=49` on
+  both guard pages.
+
+### Changed — cascade restriction made fluid and friendly
+- **`tailwind.css` / `script.js` / `visitor-new-visit.html` /
+  `staff-new-visit.html`** — reworked the dependent-dropdown cascade
+  (type → district → location → department → host). Locked levels no longer
+  drop to heavy dimmed disabled styling or shake the parent when tapped:
+  they keep readable contrast in a soft slate state and show a small
+  **⏱ Waiting on \<parent\>** hint under the field; tapping a locked level
+  gently pulses the prerequisite field (gold ring, 2 pulses), scrolls it into
+  view and focuses it. Unlocking a level plays a soft settle reveal instead
+  of snapping. Tighter connector indent under 431 px, and a
+  `prefers-reduced-motion` fallback replaces the pulse with a static ring.
+  `tailwind.css` bumped to `?v=40`, `script.js` to `?v=47` on both visit forms.
+
+### Added — search bar inside the host dropdown
+- **`visitor-new-visit.html` / `staff-new-visit.html` / `script.js` /
+  `tailwind.css`** — the host combobox dropdown now opens with a dedicated
+  **Search staff…** bar pinned to the top of the panel, in addition to the
+  existing type-to-filter in the field itself. The search bar filters the
+  same list (match anywhere in the name), supports ArrowUp/ArrowDown +
+  Enter selection, Escape clears the query before closing, and is preserved
+  across list re-renders. `makeCombo()` extended; new `.combo-search` styles.
+
+### Added — Guard Management page for the super admin
+- **`superadmin-guards.html` (new) / `script.js` / `shell.js`** — new
+  **Guard Management** item in the Super Admin nav section. The page lists
+  the SAJ accounts granted guard-post sign-in (name · email · assigned
+  post, with search and post filter). **Add guard** opens a modal that
+  grants guard-role sign-in to an existing SAJ email (name, email, assigned
+  post — validated); **Remove access** asks for confirmation and revokes
+  the account's guard sign-in. All changes are simulated
+  (`TODO(integration)` markers for the guard account endpoints).
+  `shell.js` bumped to `?v=34`, `script.js` to `?v=48` on the new page.
+
+### Added — Super Admin "Visit Submissions" + approvals history rows
+- **`shell.js` / `script.js`** — the Super Admin nav gains a
+  **Visit Submissions** item (first in the section) that reuses
+  `staff-visits.html`; the visits page detects a super-admin entry and
+  highlights the Super Admin copy of the link, like the other shared
+  admin screens. It is added to the Super-Admin-only nav set (hidden
+  from system admin and normal staff). `shell.js` bumped to `?v=34`.
+- **`staff-approvals.html` / `script.js`** — below the pending queue, a
+  divider (**Approved — history**) now separates already-approved
+  applications (KUNCI-DEMO-013 / 014 demo seeds) so approved requests
+  stay listed and openable (View details) instead of disappearing once
+  approved. Filter logic counts them separately from the pending rows.
+
 ---
 
 ## [0.6.0] — 2026-12-24

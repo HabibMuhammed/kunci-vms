@@ -109,6 +109,34 @@
           </div>
           <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button><button type="button" class="btn btn-approve btn-sm" data-approve>Approve</button><button type="button" class="btn btn-reject btn-sm" data-reject>Reject</button></div>
         </div>
+        <!-- divider: already-handled applications sit below the pending queue -->
+        <div class="approvals-divider" style="display:flex; align-items:center; gap:10px; margin:6px 0">
+          <span style="flex:1; height:1px; background:var(--k-line, #e2e2e2)"></span>
+          <span class="text-[12px] text-ink-3" style="font-weight:600">Approved — history</span>
+          <span style="flex:1; height:1px; background:var(--k-line, #e2e2e2)"></span>
+        </div>
+        <div class="visit-row" data-req="KUNCI-DEMO-013" data-approved="1">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-013 · <span class="badge badge-approved">Approved</span></div>
+            <div class="v-site">Faizal bin Karim · Ranhill Utilities</div>
+            <div class="v-meta">01 Dec 2026 · 09:00 – 10:30</div>
+          </div>
+          <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button></div>
+        </div>
+        <div class="visit-row" data-req="KUNCI-DEMO-014" data-approved="1">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-014 · <span class="badge badge-approved">Approved</span></div>
+            <div class="v-site">Mei Ling Sample · Pump House Kulai</div>
+            <div class="v-meta">01 Dec 2026 · 11:00 – 12:00</div>
+          </div>
+          <div class="row-actions"><button type="button" class="btn btn-sm" data-request-detail>View details</button></div>
+        </div>
       </div>
 
     </div>

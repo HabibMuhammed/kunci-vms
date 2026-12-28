@@ -29,6 +29,10 @@ Vehicle photo (at the guard post)
           <h2 class="page-h">Visitor check-in</h2>
           <p class="greet-sub">Scan the visitor's QR pass, verify, and check in — one visitor per scan.</p>
         </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[12px] text-ink-3" for="demo-clock" style="font-weight:600">Demo clock</label>
+          <input type="time" id="demo-clock" value="10:30" class="btn btn-sm" style="width:auto" aria-label="Simulated guard-post time">
+        </div>
         <a class="btn" href="guard-visits.html">Visits list</a>
       </div>
 
@@ -88,6 +92,7 @@ Vehicle photo (at the guard post)
           <dt>Approval status</dt><dd><span class="badge badge-approved" id="rv-status">Approved</span></dd>
           <dt>Approved by</dt><dd id="rv-approver">Sample Approver (Operations) — HSE</dd>
         </div>
+        <p class="field-hint" id="rv-window-state" style="margin:10px 0 0">Guard-post time 09:30 — within the visit window (09:00 – 12:00).</p>
 
         <!-- visitor photo uploaded with the visit application —
              click to expand; the guard compares it against the
@@ -204,6 +209,6 @@ Vehicle photo (at the guard post)
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=33"></script>
-<script src="script.js?v=43"></script>
+<script src="script.js?v=49"></script>
 </body>
 </html>

@@ -1033,6 +1033,17 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 .combo-list .combo-empty { padding: 12px; font-size: 12.5px; color: var(--k-ink-3); cursor: default; }
 .combo-list .combo-empty:hover { background: transparent; }
 [data-theme="dark"] .combo-list { background: var(--k-card); border-color: rgba(255,255,255,.14); }
+/* search bar pinned to the top of the dropdown panel */
+.combo-search-row { padding: 0 2px 6px; border-bottom: 1px solid var(--k-line); margin-bottom: 4px; }
+.combo-search-row:hover, .combo-search-row.active { background: transparent; }
+.combo-search-row[aria-selected="true"] { font-weight: 400; }
+.combo-search {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--k-line); border-radius: 8px;
+  background: var(--k-paper); color: var(--k-ink); font: 400 12.5px 'Inter', sans-serif;
+}
+.combo-search::placeholder { color: var(--k-ink-3); }
+.combo-search:focus { outline: 2px solid var(--k-gold); outline-offset: 1px; }
+[data-theme="dark"] .combo-search { background: var(--k-slate-bg); }
 
 /* ============ Skeleton loading (nav transitions) ============
    Clicking a sidebar link swaps the page content for a full-page
@@ -1129,8 +1140,9 @@ textarea.input { min-height: 96px; resize: vertical; }
 
 /* ---- Cascading dropdowns, shown nested ----
    Each dependent level is indented under its parent with a connector
-   line, and stays dimmed with a small lock badge until the parent
-   choice unlocks it. */
+   line and reads as a "queued step": it keeps its normal contrast but
+   wears a soft slate pill + a small "waiting on <parent>" hint, so the
+   restriction feels like guidance rather than a disabled dead end. */
 .cascade { display: flex; flex-direction: column; gap: 14px; }
 .cascade-child {
   position: relative;
@@ -1153,30 +1165,72 @@ textarea.input { min-height: 96px; resize: vertical; }
 }
 .cascade-child[data-cascade-parent] .select,
 .cascade-child[data-cascade-parent] .input {
-  transition: opacity var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  transition: opacity var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+              box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
 }
 .cascade-child.locked .select,
-.cascade-child.locked .input { opacity: .55; background: var(--k-slate-bg); }
+.cascade-child.locked .input {
+  opacity: .78;
+  background: var(--k-slate-bg);
+  border-color: rgba(148,163,184,.5);
+  cursor: pointer;
+}
 .cascade-child.locked label { color: var(--k-ink-3); }
 .lock-ic {
   display: inline-flex; align-items: center;
   margin-right: 4px; color: var(--k-ink-3);
-  transition: color var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  transition: color var(--dur-2) var(--ease-out), transform var(--dur-3, 280ms) cubic-bezier(.34,1.56,.64,1);
 }
-.cascade-child:not(.locked) .lock-ic { color: var(--k-gold); transform: rotate(0deg); }
-.cascade-child.locked .lock-ic { transform: rotate(-20deg); }
+.cascade-child:not(.locked) .lock-ic { color: var(--k-gold); transform: rotate(0deg) scale(1); }
+.cascade-child.locked .lock-ic { transform: rotate(-20deg) scale(.92); }
 
-/* clicking a locked child shakes its parent — the parent is the
-   field the user must fill first */
-@keyframes cascade-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
+/* small "waiting on …" hint under a locked field — JS fills the text */
+.cascade-wait {
+  display: none;
+  margin: -2px 0 0;
+  font-size: 11.5px; font-weight: 500; color: var(--k-ink-3);
+  align-items: center; gap: 5px;
 }
-.cascade-child.shake-parent { animation: cascade-shake .45s var(--ease-out); }
-.cascade-root-hover { outline: 2px solid var(--k-gold); outline-offset: 4px; border-radius: 10px; }
+.cascade-wait svg { flex: none; opacity: .8; }
+.cascade-child.locked .cascade-wait { display: flex; }
+
+/* reveal when a level unlocks: a soft settle, not a jump */
+@keyframes cascade-unlock {
+  0%   { opacity: .35; transform: translateY(-4px); filter: blur(1.5px); }
+  60%  { opacity: 1;   transform: translateY(1px);  filter: blur(0); }
+  100% { opacity: 1;   transform: translateY(0); }
+}
+.cascade-child.cascade-unlocked .select,
+.cascade-child.cascade-unlocked .input {
+  animation: cascade-unlock .38s cubic-bezier(.2,.9,.3,1.15);
+}
+
+/* tapping a locked child gently pulses the parent that needs input
+   and focuses it — guidance instead of a shake */
+@keyframes cascade-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,143,171,0); }
+  35%      { box-shadow: 0 0 0 5px rgba(255,143,171,.28); }
+}
+.cascade-child.cascade-hint-pulse .select,
+.cascade-child.cascade-hint-pulse .input {
+  border-color: var(--k-gold) !important;
+  animation: cascade-pulse 1.1s var(--ease-out) 2;
+}
+.cascade-child.cascade-hint-pulse label { color: var(--k-ink); transition: none; }
+
+/* phones: tighter indent so the connector stays readable at small widths */
+@media (max-width: 430px) {
+  .cascade-child { margin-left: 14px; padding-left: 12px; }
+  .cascade-child::after { width: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cascade-child.cascade-unlocked .select,
+  .cascade-child.cascade-unlocked .input,
+  .cascade-child.cascade-hint-pulse .select,
+  .cascade-child.cascade-hint-pulse .input { animation: none; }
+  .cascade-child.cascade-hint-pulse .select,
+  .cascade-child.cascade-hint-pulse .input { box-shadow: 0 0 0 3px rgba(255,143,171,.25); }
+}
 
 /* wizard card forms: breathing room between consecutive fields and
    field-groups (Type of location / Location / Department / Host /
