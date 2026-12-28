@@ -39,7 +39,8 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
   - **Users** → `Parked under : Department` (OPTIONAL — defaults to
     "No department", may be left empty)
   - The parked-under value follows renames (a district rename carries its
-    parked-under type; a department rename carries its parked-under location).
+    parked-under type; a department rename carries its parked-under location;
+    a Type of Location rename carries the districts parked under it).
   - The toast reports the new parent ("— parked under …") when it changed.
 - **"Type of Visit" renamed to "Type of Visitor"** (chip tab, list label,
   page header comment). The `visit-type` list id is unchanged, so nothing

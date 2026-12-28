@@ -2115,6 +2115,10 @@
           stPersistLocData();
         } else if (cfgList === 'loc-type') {
           LOC_DATA.forEach(function (x) { if (x.type === oldName) x.type = input.value.trim(); });
+          // districts parked under this type follow the rename
+          Object.keys(cfgPark.district).forEach(function (d) {
+            if (cfgPark.district[d] === oldName) cfgPark.district[d] = input.value.trim();
+          });
           stPersistLocData();
         } else if (cfgList === 'district') {
           LOC_DATA.forEach(function (x) { if (x.district === oldName) x.district = input.value.trim(); });
