@@ -24,6 +24,88 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ## [Unreleased]
 
+### Changed — Configuration "Parked under" dependencies + Guard duty locations
+
+#### Configuration (superadmin-configuration.html, script.js v44)
+- **Modify modal now shows the item's dropdown parent ("Parked under")** for
+  every dependent list:
+  - **District** → `Parked under : Type of Location` (required)
+  - **Location** → `Parked under : District` (required — replaces the old
+    "District (reassign)" field; writing it back also updates the shared
+    LOC_DATA, as before)
+  - **Department** → `Parked under : Location` (required; stored in a new
+    in-memory `cfgPark.department` map, cleared when the department or the
+    parked-under location is removed)
+  - **Users** → `Parked under : Department` (OPTIONAL — defaults to
+    "No department", may be left empty)
+  - The parked-under value follows renames (a district rename carries its
+    parked-under type; a department rename carries its parked-under location).
+  - The toast reports the new parent ("— parked under …") when it changed.
+- **"Type of Visit" renamed to "Type of Visitor"** (chip tab, list label,
+  page header comment). The `visit-type` list id is unchanged, so nothing
+  else had to move.
+
+#### Guard Management (superadmin-guards.html, script.js v51)
+- **Edit modal reworked around duty locations:**
+  - The primary assignment field is now labelled **Location of Duty**
+    (the Add guard modal uses the same label).
+  - A new **Additional Location of Duty** section: an "Add additional
+    location" button appends one location dropdown row per click — **no
+    limit** — each row removable with an ✕. Saved values are deduplicated
+    and can never equal the primary location.
+- **The guard list now shows every duty location**: the primary Location of
+  Duty plus each additional one tagged "(additional)".
+- **The roster data model carries `extraLocs`** per guard (older persisted
+  rosters without the field are treated as having none). The location filter
+  and search now also match additional locations, `guardCountForLoc`
+  (delete-blocking) counts primary and additional assignments, and location
+  renames in Manage Location follow through both.
+- Seed data: Sample Guard B carries one additional duty location
+  (HQ Johor Bahru) to demonstrate the list rendering.
+
+### Added — notification center (bell + dropdown panel on every page)
+
+#### Bell, badge and panel
+- **`notifications.js` (new) + `tailwind.css`** — a notification bell now
+  floats in the top-right control cluster (left of the language toggle) on
+  every page and every shell (visitor / staff / guard). It carries an unread
+  count badge (caps at 9+, hides at zero, gold-tinted bell while unread > 0)
+  and opens a dropdown panel: header with a **Clear read** action, a
+  scrollable list of items (icon chip, title, body, timestamp, unread dot)
+  and an empty state. Clicking an item marks it read (fades it, drops the
+  badge); **Clear read** removes all read items. Closes on outside click or
+  Escape. The panel animates in with the app's spring easing and honours the
+  existing theme variables (dark mode included).
+- **`notifications.js`** — the notification list is persisted per audience in
+  localStorage (`kunci-notifications-v1`); the audience (visitor / staff /
+  guard) follows the role the page's shell declared in sessionStorage, and
+  each audience is seeded with its own demo items on first use. TODO
+  (integration): notifications arrive from the backend keyed on the signed-in
+  account instead.
+
+#### Live notifications from the visit flow
+- **`script.js`** — flow events now push a live notification through
+  `KUNCI_NOTIF.push()` (prepended to the list, badge updates immediately):
+  - **Visit submitted** (visitor / staff New Visit wizard) → "New visit
+    awaiting approval" for the approver.
+  - **Approve** (single or bulk, staff-approvals) → one "Visit approved"
+    notification per request with the QR-pass-by-email note.
+  - **Reject** (single or bulk with remark) → "Visit rejected" with the
+    approver's remark.
+  - **Guard check-in** (guard-checkin) → "Checked in at guard post" with the
+    time and location.
+  - **Guard check-out** (guard-visits) → "Checked out — visit completed".
+
+#### Wiring
+- All HTML pages now load `notifications.js?v=4` after `shell.js`, and the
+  stylesheet version was bumped to `tailwind.css?v=37`. The bell mounts at
+  `<body>` level (position: fixed) so it renders on both the mobile topbar
+  viewport and the desktop sidebar layout — mounting inside the topbar was
+  tried first but the topbar is `display:none` on ≥1024px, which would have
+  hidden the bell on desktop.
+
+---
+
 ### Added — shared location dataset between Configuration and Guard Management, and location-gated QR check-in
 
 #### One location list everywhere

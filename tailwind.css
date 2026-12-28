@@ -267,6 +267,75 @@
   .theme-toggle { top: 10px; right: 10px; width: 40px; height: 40px; }
 }
 
+/* Notification bell — third member of the fixed top-right cluster,
+   left of the language toggle. Panel drops under it; unread badge
+   sits on the bell's corner and hides at zero unread. */
+.notif-root { position: fixed; top: 14px; right: 128px; z-index: 70; }
+.notif-bell {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--k-card); color: var(--k-ink-2);
+  border: 1px solid var(--k-line); cursor: pointer; position: relative;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+              transform var(--dur-1) var(--ease-spring), border-color var(--dur-1) var(--ease-out);
+}
+.notif-bell:hover { transform: translateY(-1px); border-color: var(--k-gold); color: var(--k-gold-deep); }
+.notif-bell:active { transform: scale(.94); }
+.notif-bell.has-unread { color: var(--k-gold-deep); }
+.notif-count {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+  padding: 0 5px; border-radius: 9px; background: var(--k-red); color: #fff;
+  font: 700 10.5px/18px 'Inter', ui-sans-serif, sans-serif; text-align: center;
+  box-shadow: 0 0 0 2px var(--k-card);
+}
+.notif-panel {
+  position: absolute; top: 52px; right: 0; width: 340px; max-width: calc(100vw - 24px);
+  background: var(--k-card); border: 1px solid var(--k-line); border-radius: 14px;
+  box-shadow: var(--sh-3); overflow: hidden;
+  transform-origin: top right;
+  animation: notif-in var(--dur-2) var(--ease-spring) both;
+}
+.notif-panel[hidden] { display: none; }
+@keyframes notif-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+.notif-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--k-line);
+  font: 800 13px 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+.notif-clear {
+  border: 0; background: none; cursor: pointer; padding: 2px 4px; border-radius: 6px;
+  font: 600 11.5px 'Inter', sans-serif; color: var(--k-blue-deep);
+}
+.notif-clear:hover { text-decoration: underline; }
+.notif-list { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
+.notif-item {
+  display: flex; gap: 11px; align-items: flex-start; padding: 12px 16px;
+  border-bottom: 1px solid var(--k-line); cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.notif-item:last-child { border-bottom: 0; }
+.notif-item:hover { background: rgba(148,163,184,.08); }
+.notif-item.read { opacity: .62; }
+.notif-ic {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--k-blue-bg); color: var(--k-blue-deep);
+}
+.notif-ic.ok { background: rgba(34,197,94,.12); color: var(--k-green); }
+.notif-ic.err { background: rgba(239,68,68,.12); color: var(--k-red); }
+.notif-ic.new { background: rgba(234,179,8,.14); color: var(--k-gold-deep); }
+.notif-ic.in, .notif-ic.out { background: rgba(34,197,94,.12); color: var(--k-green); }
+.notif-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notif-title { font: 700 12.5px/1.4 'Inter', sans-serif; }
+.notif-text { font-size: 11.5px; line-height: 1.5; color: var(--k-ink-3); }
+.notif-ts { font-size: 10.5px; color: var(--k-ink-3); opacity: .8; margin-top: 2px; }
+.notif-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--k-gold); margin-top: 5px; }
+.notif-empty { padding: 26px 16px; text-align: center; font-size: 12.5px; color: var(--k-ink-3); }
+@media (max-width: 640px) {
+  .notif-root { top: 10px; right: 112px; }
+  .notif-bell { width: 40px; height: 40px; }
+}
+
 /* Language toggle (BM/ENG) — sibling of the theme toggle, top-right.
    Sits 56px left of the theme toggle so the two read as one control
    cluster. UI only: no translation is wired yet. */

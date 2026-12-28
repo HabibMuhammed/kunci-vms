@@ -154,10 +154,21 @@
   var GUARD_STORE_KEY = 'kunci-guard-data-v1';
   function guardSeedData() {
     return [
-      { id: 'sample.guard.a', name: 'Sample Guard A', email: 'sample.guard.a@saj.com.my', loc: 'WTP Sg Layang' },
-      { id: 'sample.guard.b', name: 'Sample Guard B', email: 'sample.guard.b@saj.com.my', loc: 'WTP Semangar' },
-      { id: 'sample.guard.c', name: 'Sample Guard C', email: 'sample.guard.c@saj.com.my', loc: 'HQ Johor Bahru' }
+      { id: 'sample.guard.a', name: 'Sample Guard A', email: 'sample.guard.a@saj.com.my', loc: 'WTP Sg Layang', extraLocs: [] },
+      { id: 'sample.guard.b', name: 'Sample Guard B', email: 'sample.guard.b@saj.com.my', loc: 'WTP Semangar', extraLocs: ['HQ Johor Bahru'] },
+      { id: 'sample.guard.c', name: 'Sample Guard C', email: 'sample.guard.c@saj.com.my', loc: 'HQ Johor Bahru', extraLocs: [] }
     ];
+  }
+  /* a guard's duty locations: the primary Location of Duty plus any
+     number of Additional Locations of Duty (older persisted rosters
+     predate extraLocs — treat missing as none) */
+  function guardDutyLocs(g) {
+    return [g.loc].concat(g.extraLocs || []).filter(function (x) { return !!x; });
+  }
+  function guardPersistsExtraLocs(list) {
+    return list.map(function (g) {
+      return { id: g.id, name: g.name, email: g.email, loc: g.loc, extraLocs: (g.extraLocs || []).slice() };
+    });
   }
   function guardPersistAll(list) {
     try { localStorage.setItem(GUARD_STORE_KEY, JSON.stringify(list)); } catch (e) {}
@@ -177,10 +188,10 @@
   function guardByEmail(email) {
     return guardLoadAll().filter(function (g) { return g.email === email; })[0] || null;
   }
-  /* how many guards hold this location — used to block deleting a
-     location that still has guards assigned to it */
+  /* how many guards hold this location (primary or additional duty) —
+     used to block deleting a location that still has guards assigned */
   function guardCountForLoc(locName) {
-    return guardLoadAll().filter(function (g) { return g.loc === locName; }).length;
+    return guardLoadAll().filter(function (g) { return guardDutyLocs(g).indexOf(locName) >= 0; }).length;
   }
 
   /* ------------------------------------------------------------
@@ -1352,11 +1363,17 @@
       }
 
       function guardRowHtml(g) {
-        return '<div class="user-row" data-guard="' + g.id + '" data-name="' + g.name + '" data-email="' + g.email + '" data-post="' + g.loc + '">' +
+        var duty = guardDutyLocs(g);
+        var dutyHtml = duty.length > 1
+          ? duty.map(function (l, i) {
+              return '<span class="ur-dept">' + (i === 0 ? l : l + ' (additional)') + '</span>';
+            }).join('')
+          : '<span class="ur-dept">' + (duty[0] || 'No location assigned') + '</span>';
+        return '<div class="user-row" data-guard="' + g.id + '" data-name="' + g.name + '" data-email="' + g.email + '" data-post="' + g.loc + '" data-extra-locs="' + (g.extraLocs || []).join('|') + '">' +
           '<div class="ur-line1">' +
             '<span class="ur-name">' + g.name + '</span>' +
             '<span class="ur-email">' + g.email + '</span>' +
-            '<span class="ur-dept">' + g.loc + '</span>' +
+            dutyHtml +
           '</div>' +
           '<div class="ur-line2">' +
             '<button type="button" class="btn btn-sm guard-edit" data-name="' + g.name + '">Edit</button>' +
@@ -1377,10 +1394,11 @@
         return $$('#guards-list .user-row[data-guard]').filter(function (row) {
           var name = row.getAttribute('data-name') || '';
           var email = row.getAttribute('data-email') || '';
-          var post = row.getAttribute('data-post') || '';
-          var hay = (name + ' ' + email + ' ' + post).toLowerCase();
-          if (q && hay.indexOf(q) < 0) return false;
-          if (gfFilter.post && post !== gfFilter.post) return false;
+        var post = row.getAttribute('data-post') || '';
+        var extras = (row.getAttribute('data-extra-locs') || '').split('|').filter(function (x) { return !!x; });
+        var hay = (name + ' ' + email + ' ' + post + ' ' + extras.join(' ')).toLowerCase();
+        if (q && hay.indexOf(q) < 0) return false;
+        if (gfFilter.post && post !== gfFilter.post && extras.indexOf(gfFilter.post) < 0) return false;
           return true;
         });
       }
@@ -1432,7 +1450,7 @@
         // sign-in to the SAJ account.
         var guards = guardLoadAll();
         var id = 'sample.guard.' + String.fromCharCode(97 + Math.floor(Math.random() * 26)) + Date.now() % 100;
-        var g = { id: id, name: name.value.trim(), email: email.value.trim(), loc: post.value };
+        var g = { id: id, name: name.value.trim(), email: email.value.trim(), loc: post.value, extraLocs: [] };
         guards.push(g);
         guardPersistAll(guards); // the check-in page enforces this location on scans
         guardRenderRows();
@@ -1440,10 +1458,29 @@
         toast('Guard added — ' + g.name + ' can now sign in as guard at ' + g.loc, 'ok');
       });
 
-      /* edit guard — modal pre-filled with the row's email and
-         location; saving writes both back onto the roster */
+      /* edit guard — modal pre-filled with the row's email, Location
+         of Duty and Additional Locations of Duty (unlimited rows);
+         saving writes them all back onto the roster */
       var pendingEdit = null;
       function closeEditGuard() { egModal.classList.add('hidden'); pendingEdit = null; }
+      /* one removable row per Additional Location of Duty — the add
+         button appends rows without limit */
+      function egAddLocRow(value) {
+        var wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-2';
+        var sel = document.createElement('select');
+        sel.className = 'select eg-add-loc-select';
+        sel.innerHTML = gfLocOptions(value);
+        sel.value = value || '';
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'btn btn-sm eg-add-loc-rm';
+        rm.setAttribute('aria-label', 'Remove additional location');
+        rm.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        wrap.appendChild(sel); wrap.appendChild(rm);
+        $('#eg-add-locs').appendChild(wrap);
+      }
+      function egClearLocRows() { $('#eg-add-locs').innerHTML = ''; }
       guardsList.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.guard-edit') : null;
         if (!btn) return;
@@ -1453,8 +1490,16 @@
         $('#eg-name').value = pendingEdit.getAttribute('data-name') || '';
         $('#eg-email').value = pendingEdit.getAttribute('data-email') || '';
         $('#eg-post').innerHTML = gfLocOptions(pendingEdit.getAttribute('data-post'));
+        egClearLocRows();
+        (pendingEdit.getAttribute('data-extra-locs') || '').split('|').filter(function (x) { return !!x; })
+          .forEach(function (loc) { egAddLocRow(loc); });
         egModal.classList.remove('hidden');
         $('#eg-email').focus();
+      });
+      $('#eg-add-loc').addEventListener('click', function () { egAddLocRow(''); });
+      $('#eg-add-locs').addEventListener('click', function (e) {
+        var rm = e.target.closest ? e.target.closest('.eg-add-loc-rm') : null;
+        if (rm) rm.closest('.flex').remove();
       });
       $('#eg-close').addEventListener('click', closeEditGuard);
       $('#eg-cancel').addEventListener('click', closeEditGuard);
@@ -1470,15 +1515,21 @@
         // SAJ corporate address — the account the guard signs in with
         if (!/@saj\.com\.my$/i.test(email.value.trim())) { markInvalid($('#f-eg-email'), email); bad = email; }
         if (!post.value) { markInvalid($('#f-eg-post'), post); if (!bad) bad = post; }
+        // Additional Locations of Duty — deduplicated, and never equal
+        // to the primary location
+        var extras = $$('#eg-add-locs .eg-add-loc-select')
+          .map(function (s) { return s.value; })
+          .filter(function (v, i, arr) { return v && v !== post.value && arr.indexOf(v) === i; });
         if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
         // TODO(integration): PATCH /api/admin/guards/{id} — update the
-        // guard account's email and assigned location.
+        // guard account's email, Location of Duty and Additional
+        // Locations of Duty.
         var id = pendingEdit.getAttribute('data-guard');
         var emailVal = email.value.trim(), postVal = post.value;
         var guards = guardLoadAll().map(function (g) {
-          return g.id === id ? { id: g.id, name: g.name, email: emailVal, loc: postVal } : g;
+          return g.id === id ? { id: g.id, name: g.name, email: emailVal, loc: postVal, extraLocs: extras } : g;
         });
-        guardPersistAll(guards);
+        guardPersistAll(guardPersistsExtraLocs(guards));
         guardRenderRows();
         closeEditGuard();
         toast('Guard updated — ' + pendingEdit.getAttribute('data-name'), 'ok');
@@ -1569,11 +1620,15 @@
           LOC_DATA.forEach(function (l) {
             if (l.name === oldName) { l.name = newName; l.type = type.value; l.district = district.value; l.st = stVal; }
           });
-          // guards assigned to the old name follow the rename
+          // guards assigned to the old name follow the rename (primary
+          // or additional duty)
           var guards = guardLoadAll().map(function (g) {
-            return g.loc === oldName ? { id: g.id, name: g.name, email: g.email, loc: newName } : g;
+            if (g.loc !== oldName && !(g.extraLocs || []).length) return g;
+            var ng = { id: g.id, name: g.name, email: g.email, loc: g.loc === oldName ? newName : g.loc, extraLocs: (g.extraLocs || []).slice() };
+            ng.extraLocs = ng.extraLocs.map(function (x) { return x === oldName ? newName : x; });
+            return ng;
           });
-          guardPersistAll(guards);
+          guardPersistAll(guardPersistsExtraLocs(guards));
           mlEditing = null;
           $('#ml-save').textContent = 'Add location';
           $('#ml-editor-title').textContent = 'Add a location';
@@ -1669,10 +1724,24 @@
         'department': { label: 'Department', items: ['Operations', 'Engineering', 'Finance', 'HR', 'HSE'] },
         'user':       { label: 'Users', items: CFG_USERS.slice() },
         'purpose':    { label: 'Purpose of Visit', items: ['Meeting', 'Site visit', 'Inspection', 'Maintenance', 'Delivery', 'Document drop-off'] },
-        'visit-type': { label: 'Type of Visit', items: ['School / University', 'Contractor', 'Government', 'SAJ / Group'] }
+        'visit-type': { label: 'Type of Visitor', items: ['School / University', 'Contractor', 'Government', 'SAJ / Group'] }
       };
       var cfgList = null; // id of the selected list
       var cfgEditIdx = -1, cfgDelIdx = -1;
+      /* "Parked under" assignments for the lists whose items are plain
+         strings (Location keeps its district on the item itself; Users
+         keep their department on the item). A District is parked under
+         a Type of Location; a Department is parked under a Location.
+         TODO(integration): the parent reference is a column on the
+         config row — PATCH /api/admin/config/{list}/{id} { parent }. */
+      var cfgPark = { district: {}, department: {} };
+      // seed each district's parked-under type from the shared dataset
+      // (the type of the first location found in that district)
+      (function seedDistrictParks() {
+        LOC_DATA.forEach(function (l) {
+          if (l.district && l.type && !cfgPark.district[l.district]) cfgPark.district[l.district] = l.type;
+        });
+      })();
       var cfgAddModal = $('#cfg-add-modal'), cfgEditModal = $('#cfg-edit-modal'), cfgDelModal = $('#cfg-del-modal');
       var cfgDragSrc = -1; // index of the row being dragged
       /* the Configuration page owns the dataset: on first visit the
@@ -1963,15 +2032,35 @@
           $('#cfg-input-rename').value = (cfgIsLocation() || cfgIsUser()) ? item.name : item;
           clearInvalid($('#f-cfg-rename'));
           $('#cfg-edit-title').textContent = 'Modify — ' + CFG_LISTS[cfgList].label;
-          // Location rows also offer district reassignment from the District list
-          var editDistrictWrap = $('#f-cfg-edit-district');
-          var editDistrictSel = $('#cfg-input-edit-district');
-          editDistrictWrap.classList.toggle('hidden', !cfgIsLocation());
-          // ...and the Sasaran Tinggi flag (Approver 1 + 2 requirement)
+          /* "Parked under" — each dependent list shows its parent in the
+             Modify modal: District → Type of Location, Location →
+             District, Department → Location, Users → Department
+             (optional, may be left empty). */
+          var parkWrap = $('#f-cfg-edit-park');
+          var parkSel = $('#cfg-input-edit-park');
+          var parkLabel = $('#cfg-edit-park-label');
+          var parkSrc = null, parkCur = '';
+          if (cfgList === 'district') {
+            parkSrc = CFG_LISTS['loc-type'].items; parkCur = cfgPark.district[item] || '';
+            parkLabel.textContent = 'Parked under : Type of Location *';
+          } else if (cfgIsLocation()) {
+            parkSrc = CFG_LISTS['district'].items; parkCur = item.district || '';
+            parkLabel.textContent = 'Parked under : District *';
+          } else if (cfgList === 'department') {
+            parkSrc = LOC_DATA.map(function (l) { return l.name; }); parkCur = cfgPark.department[item] || '';
+            parkLabel.textContent = 'Parked under : Location *';
+          } else if (cfgIsUser()) {
+            parkSrc = CFG_LISTS['department'].items; parkCur = item.parkDept || '';
+            parkLabel.textContent = 'Parked under : Department (optional)';
+          }
+          parkWrap.classList.toggle('hidden', !parkSrc);
+          // the Sasaran Tinggi flag is a Location-only concern
           $('#f-cfg-edit-st').classList.toggle('hidden', !cfgIsLocation());
+          if (parkSrc) {
+            parkSel.innerHTML = '<option value="">' + (cfgIsUser() ? 'No department' : 'Select') + '</option>' +
+              parkSrc.map(function (d) { return '<option' + (d === parkCur ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+          }
           if (cfgIsLocation()) {
-            editDistrictSel.innerHTML = '<option value="">Select district</option>' +
-              CFG_LISTS['district'].items.map(function (d) { return '<option' + (d === item.district ? ' selected' : '') + '>' + d + '</option>'; }).join('');
             $('#cfg-input-edit-st').checked = !!item.st;
           }
           cfgEditModal.classList.remove('hidden');
@@ -1997,24 +2086,26 @@
       });
       $('#cfg-edit-save').addEventListener('click', function () {
         var input = $('#cfg-input-rename');
-        clearInvalid($('#f-cfg-rename')); clearInvalid($('#f-cfg-edit-district'));
+        clearInvalid($('#f-cfg-rename')); clearInvalid($('#f-cfg-edit-park'));
         if (input.value.trim().length < 2) { markInvalid($('#f-cfg-rename'), input); return; }
-        var newDistrict = $('#cfg-input-edit-district').value;
-        if (cfgIsLocation() && !newDistrict) { markInvalid($('#f-cfg-edit-district'), $('#cfg-input-edit-district')); return; }
+        var newPark = $('#cfg-input-edit-park').value;
+        // Users' parked-under department is optional — every other list requires it
+        if (!cfgIsUser() && $('#f-cfg-edit-park').classList.contains('hidden') === false && !newPark) { markInvalid($('#f-cfg-edit-park'), $('#cfg-input-edit-park')); return; }
         // TODO(integration): PUT /api/admin/config/{list}/{index} — rename,
-        // and for locations PUT /api/admin/config/location/{index}/district.
+        // plus PATCH of the parked-under parent reference.
         var old = CFG_LISTS[cfgList].items[cfgEditIdx];
         var oldName = (cfgIsLocation() || cfgIsUser()) ? old.name : old;
         var oldDistrict = cfgIsLocation() ? old.district : null;
         var oldSt = cfgIsLocation() ? !!old.st : false;
+        var oldPark = (cfgList === 'district' ? cfgPark.district[oldName] : (cfgList === 'department' ? cfgPark.department[oldName] : (cfgIsUser() ? old.parkDept : null)));
         if (cfgIsLocation() || cfgIsUser()) old.name = input.value.trim(); else CFG_LISTS[cfgList].items[cfgEditIdx] = input.value.trim();
-        /* keep the shared dataset in sync: renames and district
+        /* keep the shared dataset in sync: renames and parked-under
            reassignments of locations, renames of types or districts
            all propagate to the visit form's cascade */
         if (cfgIsLocation()) {
           var l = LOC_DATA.filter(function (x) { return x.name === oldName; })[0];
-          if (l) { l.name = input.value.trim(); l.district = newDistrict; }
-          old.district = newDistrict;
+          if (l) { l.name = input.value.trim(); l.district = newPark; }
+          old.district = newPark;
           var newSt = $('#cfg-input-edit-st').checked;
           if (l) l.st = newSt;
           old.st = newSt;
@@ -2027,13 +2118,20 @@
           stPersistLocData();
         } else if (cfgList === 'district') {
           LOC_DATA.forEach(function (x) { if (x.district === oldName) x.district = input.value.trim(); });
+          // the district's parked-under type follows the rename
+          if (oldPark) { cfgPark.district[input.value.trim()] = oldPark; delete cfgPark.district[oldName]; }
+          else if (newPark) { cfgPark.district[input.value.trim()] = newPark; }
           stPersistLocData();
+        } else if (cfgList === 'department') {
+          if (newPark) cfgPark.department[input.value.trim()] = newPark; else delete cfgPark.department[oldName];
+        } else if (cfgIsUser()) {
+          old.parkDept = newPark || '';
         }
         closeCfgEdit();
         cfgRender();
         var stNote = (cfgIsLocation() && newSt !== oldSt) ? (newSt ? ' — marked as Sasaran Tinggi (2 approvers required)' : ' — Sasaran Tinggi removed') : '';
-        var districtNote = (cfgIsLocation() && newDistrict !== oldDistrict) ? ' — district set to ' + newDistrict : '';
-        toast('Saved — ' + input.value.trim() + stNote + districtNote, 'ok');
+        var parkNote = (!cfgIsUser() && newPark && newPark !== oldPark) ? ' — parked under ' + newPark : '';
+        toast('Saved — ' + input.value.trim() + stNote + parkNote, 'ok');
       });
       function closeCfgDel() { cfgDelModal.classList.add('hidden'); }
       $('#cfg-del-close').addEventListener('click', closeCfgDel);
@@ -2076,6 +2174,9 @@
         if (cfgList === 'district') {
           CFG_LISTS.location.items = CFG_LISTS.location.items.filter(function (l) { return l.district !== removed; });
           LOC_DATA = LOC_DATA.filter(function (l) { return l.district !== removed; });
+        }
+        if (cfgList === 'department') {
+          delete cfgPark.department[removed];
         }
         if (cfgIsLocation()) {
           LOC_DATA = LOC_DATA.filter(function (l) { return l.name !== removed.name; });
@@ -2795,6 +2896,15 @@
       // TODO(integration): POST /api/visits — real submission returns the ref.
       var ref = 'KUNCI-DEMO-' + String(Math.floor(Math.random() * 900) + 100);
       $('#submit-modal-ref').textContent = ref;
+      // notify the approver (mock: the demo approver's notification list)
+      if (window.KUNCI_NOTIF) {
+        var hostName = ($('#nv-host') && $('#nv-host').value.trim()) || 'the host';
+        window.KUNCI_NOTIF.push({
+          icon: 'new', title: 'New visit awaiting approval',
+          body: ref + ' · ' + hostName + ' — approval requested',
+          ts: 'Just now'
+        });
+      }
       sModal.classList.remove('hidden');
       $('#submit-modal-ok').focus();
     });
@@ -3066,6 +3176,14 @@
       // TODO(integration): POST /api/guard/checkin — check-in time + vehicle photo.
       $('#guard-modal-title').textContent = 'Checked in';
       $('#guard-modal-msg').innerHTML = 'Visitor checked in at <b>' + hhmm(demoClockMins()) + '</b> (within the visit window ' + hhmm(gVisitWindow.from) + ' – ' + hhmm(gVisitWindow.to) + ') — vehicle photo recorded. The visit now appears in <b>Visits</b> until check-out.';
+      // notify the visitor that they are now on-site (mock: visitor's list)
+      if (window.KUNCI_NOTIF) {
+        window.KUNCI_NOTIF.push({
+          icon: 'in', title: 'Checked in at guard post',
+          body: 'KUNCI-DEMO-001 · ' + hhmm(demoClockMins()) + ' · ' + (pass.loc || 'guard post') + ' — vehicle photo recorded',
+          ts: 'Just now'
+        });
+      }
       $('#guard-modal').classList.remove('hidden');
       $('#guard-modal-ok').focus();
     });
@@ -3319,6 +3437,14 @@
       // move it to history with its full chronology + photos.
       var v = VISITS[coRef] || { visitor: 'Visitor' };
       closeCheckout();
+      // notify the visitor that the visit is closed (mock: visitor's list)
+      if (window.KUNCI_NOTIF) {
+        window.KUNCI_NOTIF.push({
+          icon: 'out', title: 'Checked out — visit completed',
+          body: coRef + ' · ' + v.visitor + ' — thanks for visiting, see you next time',
+          ts: 'Just now'
+        });
+      }
       // move the row from "Checked in" to "Visit history" as completed.
       // Row thumbs (visitor + vehicle, already clickable) move with it;
       // the photo viewer delegation keeps working in the new section.
@@ -4164,6 +4290,17 @@
         $('#staff-modal-title').textContent = 'Approved';
         $('#staff-modal-msg').innerHTML = '<b>' + approveTargets.length + '</b> applications approved — each visitor will receive their QR pass by email.';
       }
+      // notify the visitor(s) — QR pass is on its way (mock: visitor's list)
+      if (window.KUNCI_NOTIF) {
+        approveTargets.forEach(function (ref) {
+          var v = REQUESTS[ref] || { visitor: 'Visitor', when: '—' };
+          window.KUNCI_NOTIF.push({
+            icon: 'ok', title: 'Visit approved',
+            body: ref + ' · ' + v.visitor + ' — QR pass sent by email for ' + v.when,
+            ts: 'Just now'
+          });
+        });
+      }
       approveTargets = [];
       refreshBulkBar();
       stModal.classList.remove('hidden');
@@ -4266,6 +4403,17 @@
       }
       bulkRejectRefs = [];
       refreshBulkBar();
+      // notify the visitor(s) — rejection + remark (mock: visitor's list)
+      if (window.KUNCI_NOTIF) {
+        refs.forEach(function (ref) {
+          var v = REQUESTS[ref] || { visitor: 'Visitor' };
+          window.KUNCI_NOTIF.push({
+            icon: 'err', title: 'Visit rejected',
+            body: ref + ' · ' + v.visitor + ' — remark: ' + remark,
+            ts: 'Just now'
+          });
+        });
+      }
       stModal.classList.remove('hidden');
       $('#staff-modal-ok').focus();
     });

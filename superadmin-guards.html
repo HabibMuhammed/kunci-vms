@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=36">
+<link rel="stylesheet" href="tailwind.css?v=37">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -13,8 +13,10 @@
      SUPER ADMIN — Guard Management. Lists the SAJ accounts that
      are allowed to sign in to KUNCI as guard post staff. The
      super admin adds a guard by granting KUNCI guard access to
-     an existing SAJ account (email), can edit each guard's email
-     and assigned location, and can remove access.
+     an existing SAJ account (email), can edit each guard's email,
+     Location of Duty and any number of Additional Locations of
+     Duty, and can remove access. The list shows each guard's
+     duty locations.
      Guard accounts sign in with their SAJ account and land on
      the guard post shell (Check-in).
      Shell (sidebar/topbar) is injected by staff shell code.
@@ -104,7 +106,7 @@
           <p class="field-err">Enter a valid SAJ email address</p>
         </div>
         <div class="field" id="f-ag-post">
-          <label for="ag-post">Assigned location *</label>
+          <label for="ag-post">Location of Duty *</label>
           <!-- options filled from LOC_DATA by script.js -->
           <select class="select" id="ag-post">
             <option value="">Select location</option>
@@ -117,7 +119,8 @@
   </div>
 </div>
 
-<!-- edit guard modal: update a guard's email and assigned location -->
+<!-- edit guard modal: update a guard's email, Location of Duty and
+     any number of Additional Locations of Duty -->
 <div class="modal-veil hidden" id="editguard-modal" role="dialog" aria-modal="true" aria-labelledby="editguard-modal-title">
   <div class="modal" style="max-width:480px">
     <div class="modal-h">
@@ -138,12 +141,23 @@
           <p class="field-err">Enter a valid SAJ email address</p>
         </div>
         <div class="field" id="f-eg-post">
-          <label for="eg-post">Assigned location *</label>
+          <label for="eg-post">Location of Duty *</label>
           <!-- options filled from LOC_DATA by script.js -->
           <select class="select" id="eg-post">
             <option value="">Select location</option>
           </select>
           <p class="field-err">Select a location</p>
+        </div>
+        <!-- additional duty locations: no limit — one row per extra
+             location, each row can be removed; rows are built by
+             script.js into this container -->
+        <div class="field" id="f-eg-add-locs">
+          <label>Additional Location of Duty</label>
+          <div class="flex flex-col gap-2" id="eg-add-locs"></div>
+          <button type="button" class="btn btn-sm" id="eg-add-loc" style="margin-top:6px">
+            <span class="btn-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            Add additional location
+          </button>
         </div>
       </div>
       <div class="flex gap-3" style="margin-top:18px">
@@ -240,6 +254,7 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="shell.js?v=35"></script>
-<script src="script.js?v=50"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=51"></script>
 </body>
 </html>
