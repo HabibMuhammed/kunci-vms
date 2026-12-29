@@ -97,9 +97,14 @@
     { name: 'Customer Services Agency - Pontian Office',     type: 'Agency',    district: 'Pontian' },
     { name: 'Customer Services Agency - Segamat Office',     type: 'Agency',    district: 'Segamat' }
   ];
+  /* the shared department list — ONE source feeding BOTH the
+     Configuration page's Department tab AND the visit application's
+     department dropdown (the option <select> in the forms is also
+     pre-filled with these so the static markup never drifts) */
+  var CFG_DEPTS = ['Operations', 'Engineering', 'Finance', 'HR', 'HSE'];
+
   /* districts available for a type = districts of the locations
-     assigned to that type */
-  function districtsForType(type) {
+     assigned to that type */  function districtsForType(type) {
     var seen = [];
     LOC_DATA.forEach(function (l) {
       if (l.type === type && seen.indexOf(l.district) < 0) seen.push(l.district);
@@ -1292,11 +1297,14 @@
       }
 
       function openDlgModal() {
-        ['f-dlg-approver', 'f-dlg-delegate', 'f-dlg-from', 'f-dlg-to'].forEach(function (f) { clearInvalid($('#' + f)); });
+        ['f-dlg-approver', 'f-dlg-delegate', 'f-dlg-from-date', 'f-dlg-from-time', 'f-dlg-to-date', 'f-dlg-to-time'].forEach(function (f) { clearInvalid($('#' + f)); });
         $('#dlg-approver').value = '';
         $('#dlg-delegate').value = '';
-        $('#dlg-from').value = '';
-        $('#dlg-to').value = '';
+        $('#dlg-from-date').value = '';
+        $('#dlg-from-time').value = '';
+        $('#dlg-to-date').value = '';
+        $('#dlg-to-time').value = '';
+        dlgClampDates();
         dlgFillPickers();
         dlgModal.classList.remove('hidden');
         $('#dlg-approver').focus();
@@ -1312,16 +1320,40 @@
       });
       $('#dlg-approver').addEventListener('change', dlgFillDelegates);
 
+      /* date fields mirror the visit application's clamp: past dates
+         are greyed out (min=today), To date never before From date */
+      function dlgTodayStr() {
+        var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      }
+      function dlgClampDates() {
+        var fd = $('#dlg-from-date'), td = $('#dlg-to-date');
+        if (!fd || !td) return;
+        var today = dlgTodayStr();
+        fd.setAttribute('min', today);
+        td.setAttribute('min', fd.value || today);
+        if (fd.value && td.value && td.value < fd.value) td.value = fd.value;
+      }
+      ['dlg-from-date', 'dlg-to-date'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.addEventListener('change', dlgClampDates);
+      });
+
       $('#dlg-save').addEventListener('click', function () {
         var selA = $('#dlg-approver'), selD = $('#dlg-delegate');
-        var from = $('#dlg-from'), to = $('#dlg-to');
+        var fd = $('#dlg-from-date'), ft = $('#dlg-from-time');
+        var td = $('#dlg-to-date'), tt = $('#dlg-to-time');
+        var from = (fd.value && ft.value) ? fd.value + 'T' + ft.value : '';
+        var to = (td.value && tt.value) ? td.value + 'T' + tt.value : '';
         var bad = null;
-        ['f-dlg-approver', 'f-dlg-delegate', 'f-dlg-from', 'f-dlg-to'].forEach(function (f) { clearInvalid($('#' + f)); });
+        ['f-dlg-approver', 'f-dlg-delegate', 'f-dlg-from-date', 'f-dlg-from-time', 'f-dlg-to-date', 'f-dlg-to-time'].forEach(function (f) { clearInvalid($('#' + f)); });
         if (!selA.value) { markInvalid($('#f-dlg-approver'), selA); bad = selA; }
         if (!selD.value) { markInvalid($('#f-dlg-delegate'), selD); if (!bad) bad = selD; }
-        if (!from.value) { markInvalid($('#f-dlg-from'), from); if (!bad) bad = from; }
-        if (!to.value) { markInvalid($('#f-dlg-to'), to); if (!bad) bad = to; }
-        if (!bad && to.value < from.value) { markInvalid($('#f-dlg-to'), to); bad = to; }
+        if (!fd.value) { markInvalid($('#f-dlg-from-date'), fd); if (!bad) bad = fd; }
+        if (!ft.value) { markInvalid($('#f-dlg-from-time'), ft); if (!bad) bad = ft; }
+        if (!td.value) { markInvalid($('#f-dlg-to-date'), td); if (!bad) bad = td; }
+        if (!tt.value) { markInvalid($('#f-dlg-to-time'), tt); if (!bad) bad = tt; }
+        if (!bad && to && from && to < from) { markInvalid($('#f-dlg-to-date'), td); bad = td; }
         if (bad) { toast('Please complete the highlighted fields', 'err'); return; }
         // TODO(integration): POST /api/admin/approvals/delegations
         // { approver, delegate, from, to }
@@ -1330,13 +1362,13 @@
           id: 'dlg-' + Date.now(),
           approver: selA.value,
           delegate: selD.value,
-          from: from.value,
-          to: to.value
+          from: from,
+          to: to
         });
         dlgPersist(list);
         closeDlgModal();
         dlgRender();
-        toast('Delegation added — ' + dlgNameFor(selD.value) + ' approves for ' + dlgNameFor(selA.value) + ' until ' + dlgFmt(to.value), 'ok');
+        toast('Delegation added — ' + dlgNameFor(selD.value) + ' approves for ' + dlgNameFor(selA.value) + ' until ' + dlgFmt(to), 'ok');
       });
 
       /* remove a delegation chip (confirm modal, same pattern as guard
@@ -2082,7 +2114,7 @@
         'location':   { label: 'Location', items: LOC_DATA.map(function (l) {
           return { name: l.name, parent: l.type, district: l.district, st: !!l.st };
         }) },
-        'department': { label: 'Department', items: ['Operations', 'Engineering', 'Finance', 'HR', 'HSE'] },
+        'department': { label: 'Department', items: CFG_DEPTS.slice() },
         'user':       { label: 'Users', items: CFG_USERS.slice() },
         'purpose':    { label: 'Purpose of Visit', items: ['Meeting', 'Site visit', 'Inspection', 'Maintenance', 'Delivery', 'Document drop-off'] },
         'visit-type': { label: 'Type of Visitor', items: ['School / University', 'Contractor', 'Government', 'SAJ / Group'] }
@@ -2163,6 +2195,44 @@
         }).join('');
         cfgBody.innerHTML = rows ||
           '<tr><td colspan="3" style="padding:14px; color:var(--k-ink-3); font-size:13px">No items in this list yet — use Add item.</td></tr>';
+        cfgApplySearch();
+      }
+
+      /* ---- per-list search: filters the visible rows live (rows are
+         hidden, not removed, so reorder indices stay valid); the query
+         is reset when switching tabs. Re-applied after every render. */
+      var cfgSearch = $('#cfg-search');
+      var cfgSearchHint = $('#cfg-search-hint');
+      function cfgApplySearch() {
+        if (!cfgSearch) return;
+        var q = (cfgSearch.value || '').trim().toLowerCase();
+        var shown = 0;
+        $$('#cfg-body tr[data-cfg-index]').forEach(function (row) {
+          var hay = row.textContent.toLowerCase();
+          var hit = !q || hay.indexOf(q) >= 0;
+          row.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        if (cfgSearchHint) {
+          if (q) {
+            cfgSearchHint.textContent = shown
+              ? shown + ' of ' + CFG_LISTS[cfgList].items.length + ' item' + (CFG_LISTS[cfgList].items.length === 1 ? '' : 's') + ' match "' + q + '"'
+              : 'No item matches "' + q + '"';
+            cfgSearchHint.hidden = false;
+          } else {
+            cfgSearchHint.hidden = true;
+          }
+        }
+      }
+      if (cfgSearch) {
+        cfgSearch.addEventListener('input', cfgApplySearch);
+        // switching tabs clears the query — each list starts unfiltered
+        $$('#cfg-tabs [data-cfg-list]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            cfgSearch.value = '';
+            if (cfgSearchHint) cfgSearchHint.hidden = true;
+          });
+        });
       }
 
       /* reorder: move an item from one index to another. The rows then
@@ -3140,6 +3210,22 @@
         if (!root.contains(e.target)) closeList();
       });
     }
+
+    /* the department dropdown is filled from the SHARED CFG_DEPTS list
+       (the same list the Configuration page's Department tab manages) —
+       the static <option>s in the markup are only a no-JS fallback */
+    (function syncFormDepts() {
+      var dept = $('#nv-dept');
+      if (!dept) return;
+      var keep = dept.querySelector('option[value=""]');
+      dept.innerHTML = '';
+      if (keep) dept.appendChild(keep);
+      CFG_DEPTS.forEach(function (d) {
+        var op = document.createElement('option');
+        op.textContent = d;
+        dept.appendChild(op);
+      });
+    })();
 
     var hostInput = $('#nv-host');
     var hostList = $('#nv-host-list');

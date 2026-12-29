@@ -91,16 +91,31 @@
           <select class="select" id="dlg-delegate"></select>
           <p class="field-err">Select the staff member who will approve on their behalf</p>
         </div>
+        <!-- FROM / TO — date and time as separate fields, mirroring the
+             visit application: past dates are greyed out via min=today,
+             the To date can never fall before the From date -->
         <div class="grid-form" style="gap:12px">
-          <div class="field" id="f-dlg-from" style="margin:0">
-            <label for="dlg-from">Delegated from *</label>
-            <input class="input" id="dlg-from" type="datetime-local">
-            <p class="field-err">Enter the start date and time</p>
+          <div class="field" id="f-dlg-from-date" style="margin:0">
+            <label for="dlg-from-date">Delegated from — date *</label>
+            <input class="input" id="dlg-from-date" type="date">
+            <p class="field-err">Enter the start date</p>
           </div>
-          <div class="field" id="f-dlg-to" style="margin:0">
-            <label for="dlg-to">Delegated until *</label>
-            <input class="input" id="dlg-to" type="datetime-local">
-            <p class="field-err">Enter the end date and time</p>
+          <div class="field" id="f-dlg-from-time" style="margin:0">
+            <label for="dlg-from-time">Delegated from — time *</label>
+            <input class="input" id="dlg-from-time" type="time">
+            <p class="field-err">Enter the start time</p>
+          </div>
+        </div>
+        <div class="grid-form" style="gap:12px">
+          <div class="field" id="f-dlg-to-date" style="margin:0">
+            <label for="dlg-to-date">Delegated until — date *</label>
+            <input class="input" id="dlg-to-date" type="date">
+            <p class="field-err">Enter the end date</p>
+          </div>
+          <div class="field" id="f-dlg-to-time" style="margin:0">
+            <label for="dlg-to-time">Delegated until — time *</label>
+            <input class="input" id="dlg-to-time" type="time">
+            <p class="field-err">Enter the end time</p>
           </div>
         </div>
       </div>
@@ -133,6 +148,6 @@
 
 <script src="shell.js?v=37"></script>
   <script src="notifications.js?v=4"></script>
-<script src="script.js?v=55"></script>
+<script src="script.js?v=56"></script>
 </body>
 </html>
