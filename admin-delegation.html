@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=39">
+<link rel="stylesheet" href="tailwind.css?v=40">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -42,6 +42,17 @@
         <a href="systemadmin-users.html" style="text-decoration:underline">User Management</a> and the
         Approval Workflow page. Use "+ Delegated approver" on a location card to grant a temporary
         approver for that location's approver's period of leave.</div>
+      </div>
+
+      <!-- location search: filters the location cards below live
+           (same pattern as the Approval Workflow page) -->
+      <div class="card p-4" style="margin-bottom:16px">
+        <label class="wf-search-label" for="dlg-search">Search location</label>
+        <div style="position:relative">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.55"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="dlg-search" class="input" placeholder="Type a location, type of location or district…" autocomplete="off" style="width:100%; padding-left:34px" aria-label="Search location">
+        </div>
+        <p class="field-hint" id="dlg-search-hint" style="margin:8px 0 0" hidden></p>
       </div>
 
       <!-- delegation roster: one card per location (live from the
@@ -122,6 +133,6 @@
 
 <script src="shell.js?v=37"></script>
   <script src="notifications.js?v=4"></script>
-<script src="script.js?v=54"></script>
+<script src="script.js?v=55"></script>
 </body>
 </html>

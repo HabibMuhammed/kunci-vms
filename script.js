@@ -1177,25 +1177,39 @@
       function dlgRender() {
         var all = dlgLoadAll();
         var locs = LOC_DATA.filter(function (l) { return !l.st; });
+        /* same card anatomy as the Approval Workflow page (wf-loc):
+           header row + a slots row (Approver field, arrow, delegated-
+           approver button) + a note row. Delegation chips sit in a
+           wf-held-list under the slots. */
         dlgList.innerHTML = locs.map(function (l) {
           var uid = locApproverFor(l.name);
           var aName = uid ? dlgNameFor(uid) : '';
           var mine = uid ? all.filter(function (d) { return d.approver === uid; }) : [];
-          return '<div class="card dlg-loc" data-loc="' + l.name + '">' +
-            '<div class="dlg-loc-head">' +
-              '<div>' +
-                '<div class="dlg-loc-name">' + l.name + '</div>' +
-                '<div class="dlg-loc-meta">' + l.type + ' · ' + (l.district || '—') + '</div>' +
+          return '<div class="card wf-loc" data-loc="' + l.name + '">' +
+            '<div class="wf-loc-head">' +
+              '<div class="wf-loc-title">' +
+                '<div>' +
+                  '<div class="wf-loc-name">' + l.name + '</div>' +
+                  '<div class="wf-loc-meta">' + l.type + ' · ' + (l.district || '—') + '</div>' +
+                '</div>' +
               '</div>' +
               '<span class="dlg-ro">READ-ONLY</span>' +
             '</div>' +
-            '<div class="dlg-row">' +
-              '<span class="dlg-appr-lab">APPROVER</span>' +
-              '<div class="dlg-appr-field">' + (aName || 'Not assigned') + '</div>' +
-              '<button type="button" class="btn dlg-add" data-loc="' + l.name + '"' + (uid ? '' : ' disabled title="This location has no approver to delegate for"') + '>+ Delegated approver</button>' +
+            '<div class="wf-loc-slots">' +
+              '<div class="wf-slot">' +
+                '<span class="wf-slot-lab">' + ST_SHIELD + ' Approver</span>' +
+                '<div class="dlg-appr-field">' + (aName || 'Not assigned') + '</div>' +
+              '</div>' +
+              '<div class="wf-chain" aria-hidden="true">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>' +
+              '</div>' +
+              '<div class="wf-slot">' +
+                '<span class="wf-slot-lab">' + ST_SHIELD + ' Delegated approver</span>' +
+                '<button type="button" class="btn wf-combo-btn dlg-add" data-loc="' + l.name + '"' + (uid ? '' : ' disabled title="This location has no approver to delegate for"') + '>+ Delegated approver</button>' +
+              '</div>' +
             '</div>' +
             (mine.length
-              ? '<div class="dlg-chips">' + mine.map(dlgChip).join('') + '</div>'
+              ? '<div class="wf-held-list">' + mine.map(dlgChip).join('') + '</div>'
               : '') +
           '</div>';
         }).join('');
@@ -1318,6 +1332,42 @@
       }
 
       dlgRender(); // initial render
+
+      /* ---- location search (same pattern as Approval Workflow) ----
+         matches location name, type of location and district; empty
+         query shows everything. Filter is re-applied after every
+         re-render (add/remove delegation) so it survives the
+         innerHTML swap. */
+      var dlgSearch = $('#dlg-search');
+      var dlgSearchHint = $('#dlg-search-hint');
+      function dlgApplySearch() {
+        if (!dlgSearch) return;
+        var q = (dlgSearch.value || '').trim().toLowerCase();
+        var shown = 0;
+        $$('.card.wf-loc', dlgList).forEach(function (c) {
+          var loc = c.querySelector('.wf-loc-name');
+          var meta = c.querySelector('.wf-loc-meta');
+          var hay = ((loc ? loc.textContent : '') + ' ' + (meta ? meta.textContent : '')).toLowerCase();
+          var hit = !q || hay.indexOf(q) >= 0;
+          c.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        if (dlgSearchHint) {
+          if (q) {
+            dlgSearchHint.textContent = shown
+              ? shown + ' location' + (shown === 1 ? '' : 's') + ' match "' + q + '"'
+              : 'No location matches "' + q + '"';
+            dlgSearchHint.hidden = false;
+          } else {
+            dlgSearchHint.hidden = true;
+          }
+        }
+      }
+      if (dlgSearch) {
+        dlgSearch.addEventListener('input', dlgApplySearch);
+        var _dlgRender = dlgRender;
+        dlgRender = function () { _dlgRender(); dlgApplySearch(); };
+      }
     }
 
     /* Audit log — system admin (admin-audit.html). Data-driven table

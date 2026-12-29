@@ -864,6 +864,9 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 .dlg-chip {
   gap: 7px; color: var(--k-info-deep, #1D4ED8);
   background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.25);
+  /* chip content is long ("name · from – to"): let it wrap on narrow
+     cards instead of overflowing or truncating */
+  flex-wrap: wrap; white-space: normal; text-align: left;
 }
 .dlg-chip svg { color: inherit; opacity: .8; }
 .dlg-chip .dlg-remove {
@@ -876,13 +879,11 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 .dlg-expired svg { color: var(--k-ink-3); }
 .dlg-none { font: 400 12px 'Inter', sans-serif; color: var(--k-ink-3); }
 
-/* Delegation page v2 — one card per location: name + type·district
-   header, READ-ONLY pill, an APPROVER eyebrow beside a read-only
-   approver field, and a "+ Delegated approver" button on the right.
-   Delegation chips sit on a second row under the field. */
-.dlg-loc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.dlg-loc-name { font: 700 15px 'Inter', sans-serif; color: var(--k-ink); }
-.dlg-loc-meta { font: 400 12.5px 'Inter', sans-serif; color: var(--k-ink-3); margin-top: 2px; }
+/* Delegation page v3 — mirrors the Approval Workflow card anatomy:
+   each location reuses the wf-loc / wf-loc-head / wf-loc-slots /
+   wf-slot classes; only the read-only approver field, the READ-ONLY
+   pill and the "+ Delegated approver" button are page-specific.
+   Delegation chips reuse the wf-held-list row. */
 .dlg-ro {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   font: 600 10.5px/1 'Inter', sans-serif; letter-spacing: .08em;
@@ -890,23 +891,14 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
   border: 1px solid var(--k-line); border-radius: 999px; padding: 6px 12px;
 }
 .dlg-ro::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--k-ink-3); }
-.dlg-row { display: flex; align-items: stretch; gap: 10px; margin-top: 12px; }
-.dlg-appr-lab {
-  flex-shrink: 0; align-self: center; width: 82px;
-  font: 700 10.5px/1 'Inter', sans-serif; letter-spacing: .08em;
-  color: var(--k-amber);
-}
+/* read-only approver field fills its slot like a wf-combo button */
 .dlg-appr-field {
-  flex: 1; min-width: 0; display: flex; align-items: center;
+  width: 100%; min-height: 42px; display: flex; align-items: center;
   font: 500 13.5px 'Inter', sans-serif; color: var(--k-ink-2);
   background: var(--k-slate-bg); border: 1px dashed var(--k-line);
-  border-radius: 10px; padding: 11px 14px;
+  border-radius: 10px; padding: 10px 14px;
 }
-.dlg-chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-@media (max-width: 640px) {
-  .dlg-row { flex-direction: column; align-items: stretch; }
-  .dlg-appr-lab { width: auto; }
-}
+.dlg-add { color: var(--k-ink-2); white-space: nowrap; }
 @media (max-width: 640px) {
   .wf-chain { display: none; }
   .wf-slot { flex-basis: 100%; }
@@ -1491,11 +1483,16 @@ textarea.input { min-height: 96px; resize: vertical; }
 }
 .burger:hover { background: rgba(148,163,184,.25); }
 .topbar-signout { background: var(--k-nav-card); border-color: var(--k-nav-line); color: var(--k-nav-fg); }
-/* The fixed theme + language toggles float at the top-right corner over
-   the mobile topbar — reserve room so they never cover the sign-out
-   button (two 44px buttons + gutters). */
+/* The fixed theme + language + notification toggles float at the
+   top-right corner over the mobile topbar — reserve room so they
+   never cover the sign-out button (theme 44px + lang ~52px +
+   bell 44px + gaps + gutter ≈ 186px). */
 @media (max-width: 1023.5px) {
-  .topbar { padding-right: 126px; }
+  .topbar { padding-right: 186px; }
+}
+@media (max-width: 640px) {
+  /* compact cluster (40px toggles, bell at right:112px) */
+  .topbar { padding-right: 166px; }
 }
 
 /* sidebar/topbar wordmark: reversed logo on dark navbar, standard on light.
