@@ -568,12 +568,14 @@ body {
 .scan-line {
   position: absolute; left: 8px; right: 8px; height: 2px;
   background: linear-gradient(90deg, transparent, var(--k-gold), transparent);
-  animation: scan-sweep 2.4s var(--ease-out) infinite;
+  /* linear/in-out sweep: an aggressive ease-out here makes the line
+     race and then sit parked near the top for most of the cycle */
+  animation: scan-sweep 2.4s ease-in-out infinite;
   opacity: .9;
 }
 @keyframes scan-sweep {
-  0%, 100% { top: 10%; }
-  50% { top: 88%; }
+  0%, 100% { top: 6%; }
+  50% { top: 92%; }
 }
 .scan-hint { text-align: center; font-size: 13px; color: var(--k-ink-3); line-height: 1.5; }
 .scan-state { font-size: 12.5px; font-weight: 600; color: var(--k-gold-deep); }

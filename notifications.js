@@ -22,17 +22,17 @@
      would go (mockup has no identity beyond the demo). */
   var SEEDS = {
     visitor: [
-      { icon: 'ok',  title: 'Visit approved', body: 'KUNCI-DEMO-001 · QR pass sent by email — WTP Sg Layang, 17 Nov 2026 · 09:00 – 12:00', ts: '02 Dec · 09:15', read: false },
-      { icon: 'in',  title: 'Reminder — visit today', body: 'KUNCI-DEMO-001 · WTP Sg Layang · arrive within the visit window', ts: 'Today · 07:30', read: false },
+      { icon: 'ok',  title: 'Visit approved', body: 'KUNCI-DEMO-001 · QR pass sent by email — Sungai Layang (Sultan Iskandar) WTP, 17 Nov 2026 · 09:00 – 12:00', ts: '02 Dec · 09:15', read: false },
+      { icon: 'in',  title: 'Reminder — visit today', body: 'KUNCI-DEMO-001 · Sungai Layang (Sultan Iskandar) WTP · arrive within the visit window', ts: 'Today · 07:30', read: false },
       { icon: 'info', title: 'Pass expires in 3 days', body: 'KUNCI-DEMO-002 · submit a new application to extend your visit', ts: '28 Nov · 16:48', read: true }
     ],
     staff: [
-      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-010 · Nurul Aina binti Hassan · WTP Sg Layang, 02 Dec', ts: '30 Nov · 14:22', read: false },
-      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-011 · Tan Weng Choon · WTP Semangar, 03 Dec', ts: '01 Dec · 09:10', read: false },
+      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-010 · Nurul Aina binti Hassan · Sungai Layang (Sultan Iskandar) WTP, 02 Dec', ts: '30 Nov · 14:22', read: false },
+      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-011 · Tan Weng Choon · Semangar WTP, 03 Dec', ts: '01 Dec · 09:10', read: false },
       { icon: 'info', title: 'Delegation ended', body: 'Approver duties for Finance returned to Sample Staff C', ts: '27 Nov · 17:00', read: true }
     ],
     guard: [
-      { icon: 'in',  title: 'Visitor pre-registered today', body: 'KUNCI-DEMO-001 · Sample Visitor · WTP Sg Layang · window 09:00 – 12:00', ts: 'Today · 08:45', read: false },
+      { icon: 'in',  title: 'Visitor pre-registered today', body: 'KUNCI-DEMO-001 · Sample Visitor · Sungai Layang (Sultan Iskandar) WTP · window 09:00 – 12:00', ts: 'Today · 08:45', read: false },
       { icon: 'out', title: 'Visit overdue check-out', body: 'KUNCI-DEMO-003 · still checked in past the visit window', ts: 'Yesterday · 17:05', read: true }
     ]
   };

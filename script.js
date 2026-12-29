@@ -41,17 +41,61 @@
      st: true marks a Sasaran Tinggi (high-security) location — visits
      to such locations need TWO approvals (Approver 1 + Approver 2). */
   var LOC_DATA = [
-    { name: 'WTP Sg Layang',     type: 'LRA/WTP',   district: 'Johor Bahru', st: true },
-    { name: 'WTP Semangar',      type: 'LRA/WTP',   district: 'Johor Bahru', st: true },
-    { name: 'WTP Congok',        type: 'LRA/WTP',   district: 'Kota Tinggi' },
-    { name: 'HQ Johor Bahru',    type: 'HQ',        district: 'Johor Bahru', st: true },
-    { name: 'FMD Office, HQ',    type: 'HQ',        district: 'Johor Bahru' },
-    { name: 'Depot Parit Raja',  type: 'Depot',     district: 'Batu Pahat' },
-    { name: 'Depot Senai',       type: 'Depot',     district: 'Kulai' },
-    { name: 'Pump House Kulai',  type: 'Pump House', district: 'Kulai' },
-    { name: 'Pump House Ulu Tiram', type: 'Pump House', district: 'Ulu Tiram' },
-    { name: 'Agency Johor Bahru', type: 'Agency',   district: 'Johor Bahru' },
-    { name: 'Agency Batu Pahat', type: 'Agency',    district: 'Batu Pahat' }
+    /* HQ — from "Location List - DEMO.xlsx" (Main sheet) */
+    { name: 'HQ Johor Bahru',                                type: 'HQ',        district: 'HQ',          st: true },
+    /* LRA / WTP */
+    { name: 'Sungai Layang (Sultan Iskandar) WTP',           type: 'LRA / WTP', district: 'Johor Bahru', st: true },
+    { name: 'Semangar WTP',                                  type: 'LRA / WTP', district: 'Kota Tinggi', st: true },
+    { name: 'Bukit Batu WTP',                                type: 'LRA / WTP', district: 'Johor Bahru' },
+    { name: 'Gunung Pulai WTP',                              type: 'LRA / WTP', district: 'Johor Bahru' },
+    { name: 'Bandar Tenggara WTP',                           type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Linggiu WTP',                                   type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Lok Heng WTP',                                  type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'P.U.B. Kota Tinggi (Sungai Johor P.U.B.) WTP',  type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Sungai Gembut WTP',                             type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Sungai Johor WTP',                              type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Sungai Lebam WTP',                              type: 'LRA / WTP', district: 'Kota Tinggi' },
+    { name: 'Semberong Barat WTP',                           type: 'LRA / WTP', district: 'Kluang' },
+    { name: 'Semberong Timur WTP',                           type: 'LRA / WTP', district: 'Kluang' },
+    { name: 'Simpang Renggam 2 WTP',                         type: 'LRA / WTP', district: 'Kluang' },
+    { name: 'Endau WTP',                                     type: 'LRA / WTP', district: 'Mersing' },
+    { name: 'Nittar WTP',                                    type: 'LRA / WTP', district: 'Mersing' },
+    { name: 'Tenggaroh WTP',                                 type: 'LRA / WTP', district: 'Mersing' },
+    { name: 'Tenglu WTP',                                    type: 'LRA / WTP', district: 'Mersing' },
+    { name: 'Bukit Serampang WTP',                           type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Gerisek WTP',                                   type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Gombang WTP',                                   type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Gunung Ledang WTP',                             type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Muar 1 (Panchor 1) WTP',                        type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Pagoh WTP',                                     type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Panchor 2 WTP',                                 type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Panchor 4 WTP',                                 type: 'LRA / WTP', district: 'Muar' },
+    { name: 'Bukit Hampar WTP',                              type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Jementah WTP',                                  type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Kampung Tengah 1 WTP',                          type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Kampung Tengah 2 WTP',                          type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Palong Timor WTP',                              type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Pekan Air Panas A WTP',                         type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Pekan Air Panas C WTP',                         type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Pemanis WTP',                                   type: 'LRA / WTP', district: 'Segamat' },
+    { name: 'Parit Raja 4 WTP',                              type: 'LRA / WTP', district: 'Batu Pahat' },
+    { name: 'Yong Peng 2 WTP',                               type: 'LRA / WTP', district: 'Batu Pahat' },
+    /* Depot */
+    { name: 'Batu Pahat Depot',                              type: 'Depot',     district: 'Batu Pahat' },
+    { name: 'Iskandar Puteri Depot',                         type: 'Depot',     district: 'Johor Bahru' },
+    { name: 'Kulai Depot',                                   type: 'Depot',     district: 'Kulai' },
+    { name: 'Pasir Gudang Depot',                            type: 'Depot',     district: 'Johor Bahru' },
+    /* Agency */
+    { name: 'Account & Finance Agency - Kulai Office',       type: 'Agency',    district: 'Kulai' },
+    { name: 'Account & Finance Agency - Tangkak Office',     type: 'Agency',    district: 'Tangkak' },
+    { name: 'Account & Finance Agency - Yong Peng Office',   type: 'Agency',    district: 'Batu Pahat' },
+    { name: 'Customer Services Agency - Johor Bahru Office', type: 'Agency',    district: 'Johor Bahru' },
+    { name: 'Customer Services Agency - Kluang Office',      type: 'Agency',    district: 'Kluang' },
+    { name: 'Customer Services Agency - Kota Tinggi Office', type: 'Agency',    district: 'Kota Tinggi' },
+    { name: 'Customer Services Agency - Mersing Office',     type: 'Agency',    district: 'Mersing' },
+    { name: 'Customer Services Agency - Muar Office',        type: 'Agency',    district: 'Muar' },
+    { name: 'Customer Services Agency - Pontian Office',     type: 'Agency',    district: 'Pontian' },
+    { name: 'Customer Services Agency - Segamat Office',     type: 'Agency',    district: 'Segamat' }
   ];
   /* districts available for a type = districts of the locations
      assigned to that type */
@@ -120,7 +164,7 @@
      TODO(integration): the backend's reference data replaces this —
      the slot lists would refetch on config-change notifications.
      ------------------------------------------------------------ */
-  var LOC_STORE_KEY = 'kunci-loc-data-v1';
+  var LOC_STORE_KEY = 'kunci-loc-data-v2';
   function stPersistLocData() {
     try { localStorage.setItem(LOC_STORE_KEY, JSON.stringify(LOC_DATA)); } catch (e) {}
   }
@@ -151,11 +195,11 @@
      /api/guard/checkin, which enforces the same location rule
      server-side.
      ------------------------------------------------------------ */
-  var GUARD_STORE_KEY = 'kunci-guard-data-v1';
+  var GUARD_STORE_KEY = 'kunci-guard-data-v2';
   function guardSeedData() {
     return [
-      { id: 'sample.guard.a', name: 'Sample Guard A', email: 'sample.guard.a@saj.com.my', loc: 'WTP Sg Layang', extraLocs: [] },
-      { id: 'sample.guard.b', name: 'Sample Guard B', email: 'sample.guard.b@saj.com.my', loc: 'WTP Semangar', extraLocs: ['HQ Johor Bahru'] },
+      { id: 'sample.guard.a', name: 'Sample Guard A', email: 'sample.guard.a@saj.com.my', loc: 'Sungai Layang (Sultan Iskandar) WTP', extraLocs: [] },
+      { id: 'sample.guard.b', name: 'Sample Guard B', email: 'sample.guard.b@saj.com.my', loc: 'Semangar WTP', extraLocs: ['HQ Johor Bahru'] },
       { id: 'sample.guard.c', name: 'Sample Guard C', email: 'sample.guard.c@saj.com.my', loc: 'HQ Johor Bahru', extraLocs: [] }
     ];
   }
@@ -223,10 +267,10 @@
   /* slot per user id — the source of truth in this mockup
      (user id → { locationName: '1' | '2' }) */
   var ST_ASSIGN = {
-    'sample.staff.a':        { 'WTP Sg Layang': '1' },
-    'sample.approver.hse':   { 'WTP Sg Layang': '2', 'HQ Johor Bahru': '1' },
-    'sample.staff.d':        { 'WTP Semangar': '1' },
-    'sample.approver.ops':   { 'WTP Semangar': '2' }
+    'sample.staff.a':        { 'Sungai Layang (Sultan Iskandar) WTP': '1' },
+    'sample.approver.hse':   { 'Sungai Layang (Sultan Iskandar) WTP': '2', 'HQ Johor Bahru': '1' },
+    'sample.staff.d':        { 'Semangar WTP': '1' },
+    'sample.approver.ops':   { 'Semangar WTP': '2' }
   };
   function stSlotFor(userId, locName) {
     return (ST_ASSIGN[userId] || {})[locName] || '';
@@ -260,14 +304,13 @@
      ------------------------------------------------------------ */
   /* location name → approver user id ('' = unassigned) */
   var LOC_APPROVER = {
-    'WTP Congok':            'sample.staff.e',
-    'FMD Office, HQ':        'sample.staff.f',
-    'Depot Parit Raja':      'sample.approver.ops',
-    'Depot Senai':           '',
-    'Pump House Kulai':      'sample.staff.g',
-    'Pump House Ulu Tiram':  '',
-    'Agency Johor Bahru':    'sample.staff.a',
-    'Agency Batu Pahat':     ''
+    'Bukit Batu WTP':                    'sample.staff.e',
+    'Kulai Depot':                       'sample.staff.f',
+    'Iskandar Puteri Depot':             'sample.approver.ops',
+    'Pasir Gudang Depot':                '',
+    'Customer Services Agency - Johor Bahru Office': 'sample.staff.a',
+    'Customer Services Agency - Kluang Office':      'sample.staff.g',
+    'Batu Pahat Depot':                  ''
   };
   function locApproverFor(locName) {
     return LOC_APPROVER[locName] || '';
@@ -323,7 +366,7 @@
      to: 'YYYY-MM-DD' }. TODO(integration): GET/POST/DELETE
      /api/admin/approvals/delegations — the backend enforces the period
      (an expired delegation grants no approval rights). */
-  var DLG_STORE_KEY = 'kunci-delegation-data-v1';
+  var DLG_STORE_KEY = 'kunci-delegation-data-v2';
   function dlgLoadAll() {
     try {
       var raw = localStorage.getItem(DLG_STORE_KEY);
@@ -2516,25 +2559,25 @@
     var dModal = $('#detail-modal');
     if (dModal) {
       var MY_VISITS = {
-        'KUNCI-DEMO-001': { status: 'approved', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '17 Nov 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
+        'KUNCI-DEMO-001': { status: 'approved', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'Sungai Layang (Sultan Iskandar) WTP · LRA / WTP', when: '17 Nov 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
           { label: 'Visit submitted', ts: '14 Nov 2026 · 10:22', by: 'Sample Visitor' },
           { label: 'Visit approved', ts: '14 Nov 2026 · 16:05', by: 'Sample Approver (HSE)' }
         ] },
-        'KUNCI-DEMO-002': { status: 'pending', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff A (Operations)', dept: 'Operations', purpose: 'Site visit', loc: 'WTP Semangar · LRA/WTP', when: '21 Nov 2026 · 14:00 – 17:00', chronology: [
+        'KUNCI-DEMO-002': { status: 'pending', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff A (Operations)', dept: 'Operations', purpose: 'Site visit', loc: 'Semangar WTP · LRA / WTP', when: '21 Nov 2026 · 14:00 – 17:00', chronology: [
           { label: 'Visit submitted', ts: '30 Nov 2026 · 09:14', by: 'Sample Visitor' },
           { label: 'Pending approval', ts: '—', by: 'Waiting for ' + 'Sample Staff A (Operations)' }
         ] },
-        'KUNCI-DEMO-003': { status: 'completed', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Document drop-off', loc: 'FMD Office, HQ · HQ', when: '03 Nov 2026 · 10:00 – 11:00', approvedBy: 'Sample Staff C (Finance) (delegated)', checkedIn: '10:05', checkedOut: '10:52', chronology: [
+        'KUNCI-DEMO-003': { status: 'completed', visitor: 'Sample Visitor', type: 'School / University — SMK Taman Universiti 2', host: 'Sample Staff C (Finance)', dept: 'Finance', purpose: 'Document drop-off', loc: 'HQ Johor Bahru · HQ', when: '03 Nov 2026 · 10:00 – 11:00', approvedBy: 'Sample Staff C (Finance) (delegated)', checkedIn: '10:05', checkedOut: '10:52', chronology: [
           { label: 'Visit submitted', ts: '31 Oct 2026 · 15:40', by: 'Sample Visitor' },
           { label: 'Visit approved', ts: '01 Nov 2026 · 08:31', by: 'Sample Staff C (Finance) (delegated)' },
           { label: 'Checked in at guard post', ts: '03 Nov 2026 · 10:05', by: 'Sample Guard' },
           { label: 'Checked out at guard post', ts: '03 Nov 2026 · 10:52', by: 'Sample Guard' }
         ] },
-        'KUNCI-DEMO-004': { status: 'rejected', visitor: 'Sample Visitor', type: 'Contractor — XYZ Works Sdn Bhd', host: 'Sample Approver (Engineering)', dept: 'Engineering', purpose: 'Construction', loc: 'WTP Congok · LRA/WTP', when: '28 Oct 2026 · 08:00 – 17:00', rejectedBy: 'Sample Approver (Engineering)', remark: 'Visit window clashes with scheduled shutdown works', chronology: [
+        'KUNCI-DEMO-004': { status: 'rejected', visitor: 'Sample Visitor', type: 'Contractor — XYZ Works Sdn Bhd', host: 'Sample Approver (Engineering)', dept: 'Engineering', purpose: 'Construction', loc: 'Linggiu WTP · LRA / WTP', when: '28 Oct 2026 · 08:00 – 17:00', rejectedBy: 'Sample Approver (Engineering)', remark: 'Visit window clashes with scheduled shutdown works', chronology: [
           { label: 'Visit submitted', ts: '25 Oct 2026 · 11:02', by: 'Sample Visitor' },
           { label: 'Visit rejected', ts: '26 Oct 2026 · 09:47', by: 'Sample Approver (Engineering)' }
         ] },
-        'KUNCI-DEMO-020': { status: 'approved', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'WTP Sg Layang · LRA/WTP', when: '02 Dec 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
+        'KUNCI-DEMO-020': { status: 'approved', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Approver (Operations)', dept: 'Operations', purpose: 'Meeting', loc: 'Sungai Layang (Sultan Iskandar) WTP · LRA / WTP', when: '02 Dec 2026 · 09:00 – 12:00', approvedBy: 'Sample Approver (HSE)', chronology: [
           { label: 'Visit submitted', ts: '29 Nov 2026 · 14:18', by: 'Sample Staff A (Operations)' },
           { label: 'Visit approved', ts: '30 Nov 2026 · 08:52', by: 'Sample Approver (HSE)' }
         ] },
@@ -2542,7 +2585,7 @@
           { label: 'Visit submitted', ts: '02 Dec 2026 · 11:36', by: 'Sample Staff A (Operations)' },
           { label: 'Pending approval', ts: '—', by: 'Waiting for Sample Staff C (Finance)' }
         ] },
-        'KUNCI-DEMO-022': { status: 'rejected', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff B (Engineering)', dept: 'Engineering', purpose: 'Site visit', loc: 'Depot Parit Raja · Depot', when: '20 Nov 2026 · 14:00 – 17:00', rejectedBy: 'Sample Staff B (Engineering)', remark: 'Visit window clashing with shutdown works', chronology: [
+        'KUNCI-DEMO-022': { status: 'rejected', visitor: 'Sample Staff A (Operations)', type: 'SAJ / Group — Ranhill SAJ', host: 'Sample Staff B (Engineering)', dept: 'Engineering', purpose: 'Site visit', loc: 'Batu Pahat Depot · Depot', when: '20 Nov 2026 · 14:00 – 17:00', rejectedBy: 'Sample Staff B (Engineering)', remark: 'Visit window clashing with shutdown works', chronology: [
           { label: 'Visit submitted', ts: '17 Nov 2026 · 16:09', by: 'Sample Staff A (Operations)' },
           { label: 'Visit rejected', ts: '18 Nov 2026 · 10:24', by: 'Sample Staff B (Engineering)' }
         ] }
@@ -3384,13 +3427,13 @@
        it from the session. Each demo QR pass belongs to exactly one
        location; the scan is only accepted when that location matches
        the signed-in guard's assignment from the guard roster
-       (kunci-guard-data-v1 — maintained on Guard Management).
+       (kunci-guard-data-v2 — maintained on Guard Management).
        TODO(integration): the pass's location comes from the scanned QR
        payload and the guard's assignment from the session; POST
        /api/guard/checkin re-validates both server-side. */
     var SCAN_PASSES = {
-      'KUNCI-DEMO-001': { loc: 'WTP Sg Layang' },
-      'KUNCI-DEMO-021': { loc: 'WTP Semangar' },
+      'KUNCI-DEMO-001': { loc: 'Sungai Layang (Sultan Iskandar) WTP' },
+      'KUNCI-DEMO-021': { loc: 'Semangar WTP' },
       'KUNCI-DEMO-003': { loc: 'HQ Johor Bahru' }
     };
     function signedInGuard() {
@@ -3552,11 +3595,11 @@
     // check-in date + time (sortable minutes) per row. checkedOut marks
     // history rows; events build the chronology.
     var VISITS = {
-      'KUNCI-DEMO-001': { visitor: 'Sample Visitor', loc: 'WTP Sg Layang', date: '17 Nov 2026', mins: 9 * 60 + 4,  checkedIn: '09:04', window: '09:00 – 12:00' },
-      'KUNCI-DEMO-007': { visitor: 'Ahmad bin Sample', loc: 'WTP Semangar', date: '17 Nov 2026', mins: 14 * 60 + 12, checkedIn: '14:12', window: '14:00 – 17:00' },
-      'KUNCI-DEMO-008': { visitor: 'Chong Mei Sample', loc: 'Depot Parit Raja', date: '17 Nov 2026', mins: 10 * 60 + 22, checkedIn: '10:22', window: '10:00 – 11:00' },
+      'KUNCI-DEMO-001': { visitor: 'Sample Visitor', loc: 'Sungai Layang (Sultan Iskandar) WTP', date: '17 Nov 2026', mins: 9 * 60 + 4,  checkedIn: '09:04', window: '09:00 – 12:00' },
+      'KUNCI-DEMO-007': { visitor: 'Ahmad bin Sample', loc: 'Semangar WTP', date: '17 Nov 2026', mins: 14 * 60 + 12, checkedIn: '14:12', window: '14:00 – 17:00' },
+      'KUNCI-DEMO-008': { visitor: 'Chong Mei Sample', loc: 'Batu Pahat Depot', date: '17 Nov 2026', mins: 10 * 60 + 22, checkedIn: '10:22', window: '10:00 – 11:00' },
       // history (checked out)
-      'KUNCI-DEMO-004': { visitor: 'Ravi a/l Sample', loc: 'WTP Congok', date: '17 Nov 2026', mins: 8 * 60 + 12, checkedIn: '08:12', window: '08:00 – 17:00', checkedOut: '16:48',
+      'KUNCI-DEMO-004': { visitor: 'Ravi a/l Sample', loc: 'Linggiu WTP', date: '17 Nov 2026', mins: 8 * 60 + 12, checkedIn: '08:12', window: '08:00 – 17:00', checkedOut: '16:48',
         events: [
           { t: 'Visit application submitted', d: '16 Nov 2026 · 15:20', m: 'By visitor via web' },
           { t: 'Approved', d: '16 Nov 2026 · 17:02', m: 'By <b>Sample Approver (Engineering)</b>' },
@@ -3564,7 +3607,7 @@
           { t: 'Checked in', d: '17 Nov 2026 · 08:12', m: 'Visitor photo taken at the guard post' },
           { t: 'Checked out', d: '17 Nov 2026 · 16:48', m: 'By <b>Sample Guard</b>' }
         ] },
-      'KUNCI-DEMO-003': { visitor: 'Aisyah binti Sample', loc: 'FMD Office, HQ', date: '16 Nov 2026', mins: 10 * 60 + 5, checkedIn: '10:05', window: '10:00 – 11:00', checkedOut: '10:52',
+      'KUNCI-DEMO-003': { visitor: 'Aisyah binti Sample', loc: 'HQ Johor Bahru', date: '16 Nov 2026', mins: 10 * 60 + 5, checkedIn: '10:05', window: '10:00 – 11:00', checkedOut: '10:52',
         events: [
           { t: 'Visit application submitted', d: '15 Nov 2026 · 09:40', m: 'By visitor via web' },
           { t: 'Approved', d: '15 Nov 2026 · 11:15', m: 'By <b>Sample Staff D (HR)</b> (delegated)' },
@@ -3572,7 +3615,7 @@
           { t: 'Checked in', d: '16 Nov 2026 · 10:05', m: 'Visitor photo taken at the guard post' },
           { t: 'Checked out', d: '16 Nov 2026 · 10:52', m: 'By <b>Sample Guard</b>' }
         ] },
-      'KUNCI-DEMO-002': { visitor: 'Lim Wei Sample', loc: 'Depot Senai', date: '15 Nov 2026', mins: 9 * 60 + 28, checkedIn: '09:28', window: '09:30 – 11:30', checkedOut: '11:40',
+      'KUNCI-DEMO-002': { visitor: 'Lim Wei Sample', loc: 'Kulai Depot', date: '15 Nov 2026', mins: 9 * 60 + 28, checkedIn: '09:28', window: '09:30 – 11:30', checkedOut: '11:40',
         events: [
           { t: 'Visit application submitted', d: '14 Nov 2026 · 14:05', m: 'By visitor via web' },
           { t: 'Approved', d: '14 Nov 2026 · 16:30', m: 'By <b>Sample Approver (HSE)</b>' },
@@ -3811,7 +3854,7 @@
     // Completed visits archive (superset of the guard-visits history
     // rows, plus older records). minutes make rows sortable.
     var GH_VISITS = [
-      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', purpose: 'Construction', loc: 'WTP Congok', window: '08:00 – 17:00', checkedIn: '08:12', checkedOut: '16:48',
+      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', purpose: 'Construction', loc: 'Linggiu WTP', window: '08:00 – 17:00', checkedIn: '08:12', checkedOut: '16:48',
         events: [
           { t: 'Visit application submitted', d: '16 Nov 2026 · 15:20', m: 'By visitor via web' },
           { t: 'Approved', d: '16 Nov 2026 · 17:02', m: 'By <b>Sample Approver (Engineering)</b>' },
@@ -3819,7 +3862,7 @@
           { t: 'Checked in', d: '17 Nov 2026 · 08:12', m: 'Vehicle photo taken at the guard post' },
           { t: 'Checked out', d: '17 Nov 2026 · 16:48', m: 'By <b>Sample Guard</b>' }
         ] },
-      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'FMD Office, HQ', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', window: '10:00 – 11:00', checkedIn: '10:05', checkedOut: '10:52',
+      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'HQ Johor Bahru', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', window: '10:00 – 11:00', checkedIn: '10:05', checkedOut: '10:52',
         events: [
           { t: 'Visit application submitted', d: '15 Nov 2026 · 09:40', m: 'By visitor via web' },
           { t: 'Approved', d: '15 Nov 2026 · 11:15', m: 'By <b>Sample Staff D (HR)</b> (delegated)' },
@@ -3827,7 +3870,7 @@
           { t: 'Checked in', d: '16 Nov 2026 · 10:05', m: 'Vehicle photo taken at the guard post' },
           { t: 'Checked out', d: '16 Nov 2026 · 10:52', m: 'By <b>Sample Guard</b>' }
         ] },
-      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Depot Senai', purpose: 'Meeting', loc: 'Depot Senai', window: '09:30 – 11:30', checkedIn: '09:28', checkedOut: '11:40',
+      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Kulai Depot', purpose: 'Meeting', loc: 'Kulai Depot', window: '09:30 – 11:30', checkedIn: '09:28', checkedOut: '11:40',
         events: [
           { t: 'Visit application submitted', d: '14 Nov 2026 · 14:05', m: 'By visitor via web' },
           { t: 'Approved', d: '14 Nov 2026 · 16:30', m: 'By <b>Sample Approver (HSE)</b>' },
@@ -3835,7 +3878,7 @@
           { t: 'Checked in', d: '15 Nov 2026 · 09:28', m: 'Vehicle photo taken at the guard post' },
           { t: 'Checked out', d: '15 Nov 2026 · 11:40', m: 'By <b>Sample Guard</b>' }
         ] },
-      { ref: 'KUNCI-DEMO-006', date: '2026-11-12', disp: '12 Nov 2026', visitor: 'Kavitha a/p Sample', org: 'Agency Johor Bahru', purpose: 'Meeting', loc: 'Agency Johor Bahru', window: '09:00 – 10:30', checkedIn: '09:02', checkedOut: '10:35',
+      { ref: 'KUNCI-DEMO-006', date: '2026-11-12', disp: '12 Nov 2026', visitor: 'Kavitha a/p Sample', org: 'Customer Services Agency - Johor Bahru Office', purpose: 'Meeting', loc: 'Customer Services Agency - Johor Bahru Office', window: '09:00 – 10:30', checkedIn: '09:02', checkedOut: '10:35',
         events: [
           { t: 'Visit application submitted', d: '11 Nov 2026 · 10:15', m: 'By visitor via web' },
           { t: 'Approved', d: '11 Nov 2026 · 14:20', m: 'By <b>Sample Approver (Operations)</b>' },
@@ -4413,7 +4456,7 @@
         visitor: 'Nurul Aina binti Hassan', org: 'SMK Taman Universiti 2',
         type: 'School / University — SMK Taman Universiti 2', mykad: '000000-00-0000',
         host: 'me (Operations)', purpose: 'School / University visit',
-        loc: 'WTP Sg Layang · LRA/WTP', when: '02 Dec 2026 · 09:00 – 12:00',
+        loc: 'Sungai Layang (Sultan Iskandar) WTP · LRA / WTP', when: '02 Dec 2026 · 09:00 – 12:00',
         requested: '30 Nov 2026', time: '09:00 – 12:00',
         chronology: [
           { label: 'Visit submitted', ts: '30 Nov 2026 · 14:22', by: 'Nurul Aina binti Hassan (via web)' },
@@ -4424,7 +4467,7 @@
         visitor: 'Tan Weng Choon', org: 'ABC Construction Sdn Bhd',
         type: 'Contractor — ABC Construction Sdn Bhd', mykad: '000000-00-0001',
         host: 'me (Operations)', purpose: 'Contractor site visit',
-        loc: 'WTP Semangar · LRA/WTP', when: '03 Dec 2026 · 14:00 – 17:00',
+        loc: 'Semangar WTP · LRA / WTP', when: '03 Dec 2026 · 14:00 – 17:00',
         requested: '29 Nov 2026', time: '14:00 – 17:00',
         chronology: [
           { label: 'Visit submitted', ts: '29 Nov 2026 · 09:10', by: 'Tan Weng Choon (via web)' },
@@ -4458,10 +4501,10 @@
         ]
       },
       'KUNCI-DEMO-014': {
-        visitor: 'Mei Ling Sample', org: 'Pump House Kulai',
-        type: 'SAJ / Group — Pump House Kulai', mykad: '000000-00-0004',
+        visitor: 'Mei Ling Sample', org: 'Kulai Depot',
+        type: 'SAJ / Group — Kulai Depot', mykad: '000000-00-0004',
         host: 'Sample Staff B (Engineering)', purpose: 'Site visit',
-        loc: 'Pump House Kulai · Pump House', when: '01 Dec 2026 · 11:00 – 12:00',
+        loc: 'Kulai Depot · Depot', when: '01 Dec 2026 · 11:00 – 12:00',
         requested: '27 Nov 2026', time: '11:00 – 12:00', status: 'approved',
         chronology: [
           { label: 'Visit submitted', ts: '27 Nov 2026 · 16:40', by: 'Mei Ling Sample (via web)' },
@@ -4855,11 +4898,11 @@
     // yyyymmdd for range comparison; visits across the five statuses & dates.
     // chronology events + vehicle photo state follow the status (script.js renders).
     var SV_VISITS = [
-      { ref: 'KUNCI-DEMO-010', date: '2026-12-02', disp: '02 Dec 2026', visitor: 'Nurul Aina binti Hassan', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'me (Operations)', purpose: 'School / University visit', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'pending', chronology: [
+      { ref: 'KUNCI-DEMO-010', date: '2026-12-02', disp: '02 Dec 2026', visitor: 'Nurul Aina binti Hassan', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'me (Operations)', purpose: 'School / University visit', loc: 'Sungai Layang (Sultan Iskandar) WTP', time: '09:00 – 12:00', status: 'pending', chronology: [
         { label: 'Visit application submitted', ts: '30 Nov 2026 · 14:22', by: 'By visitor via web' },
         { label: 'Pending approval', ts: null, by: 'Waiting for me (Operations)' }
       ] },
-      { ref: 'KUNCI-DEMO-011', date: '2026-12-03', disp: '03 Dec 2026', visitor: 'Tan Weng Choon', org: 'ABC Construction Sdn Bhd', type: 'Contractor', host: 'me (Operations)', purpose: 'Contractor site visit', loc: 'WTP Semangar', time: '14:00 – 17:00', status: 'pending', chronology: [
+      { ref: 'KUNCI-DEMO-011', date: '2026-12-03', disp: '03 Dec 2026', visitor: 'Tan Weng Choon', org: 'ABC Construction Sdn Bhd', type: 'Contractor', host: 'me (Operations)', purpose: 'Contractor site visit', loc: 'Semangar WTP', time: '14:00 – 17:00', status: 'pending', chronology: [
         { label: 'Visit application submitted', ts: '01 Dec 2026 · 09:10', by: 'By visitor via web' },
         { label: 'Pending approval', ts: null, by: 'Waiting for me (Operations)' }
       ] },
@@ -4871,48 +4914,48 @@
         { label: 'Visit application submitted', ts: '28 Nov 2026 · 10:14', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '29 Nov 2026 · 08:52', by: 'By me (Operations)' }
       ] },
-      { ref: 'KUNCI-DEMO-014', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Mei Ling Sample', org: 'Pump House Kulai', type: 'SAJ / Group', host: 'Sample Staff B (Engineering)', purpose: 'Site visit', loc: 'Pump House Kulai', time: '11:00 – 12:00', status: 'approved', chronology: [
+      { ref: 'KUNCI-DEMO-014', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Mei Ling Sample', org: 'Kulai Depot', type: 'SAJ / Group', host: 'Sample Staff B (Engineering)', purpose: 'Site visit', loc: 'Kulai Depot', time: '11:00 – 12:00', status: 'approved', chronology: [
         { label: 'Visit application submitted', ts: '27 Nov 2026 · 16:40', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '28 Nov 2026 · 09:15', by: 'By Sample Staff B (Engineering)' }
       ] },
-      { ref: 'KUNCI-DEMO-001', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Sample Visitor', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'Sample Approver (Operations)', purpose: 'Meeting', loc: 'WTP Sg Layang', time: '09:00 – 12:00', status: 'checkedin', checkedIn: '09:04', vehiclePhoto: true, chronology: [
+      { ref: 'KUNCI-DEMO-001', date: '2026-12-01', disp: '01 Dec 2026', visitor: 'Sample Visitor', org: 'SMK Taman Universiti 2', type: 'School / University visit', host: 'Sample Approver (Operations)', purpose: 'Meeting', loc: 'Sungai Layang (Sultan Iskandar) WTP', time: '09:00 – 12:00', status: 'checkedin', checkedIn: '09:04', vehiclePhoto: true, chronology: [
         { label: 'Visit application submitted', ts: '28 Nov 2026 · 10:22', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '29 Nov 2026 · 08:30', by: 'By Sample Approver (Operations)' },
         { label: 'QR pass scanned at guard post', ts: '01 Dec 2026 · 09:04', by: 'By Sample Guard' },
         { label: 'Checked in', ts: '01 Dec 2026 · 09:04', by: 'Vehicle photo recorded' }
       ] },
-      { ref: 'KUNCI-DEMO-008', date: '2026-11-30', disp: '30 Nov 2026', visitor: 'Chong Mei Sample', org: 'Depot Parit Raja', type: 'Contractor', host: 'Sample Staff C (Finance)', purpose: 'Document drop-off', loc: 'Depot Parit Raja', time: '10:00 – 11:00', status: 'checkedin', checkedIn: '10:22', chronology: [
+      { ref: 'KUNCI-DEMO-008', date: '2026-11-30', disp: '30 Nov 2026', visitor: 'Chong Mei Sample', org: 'Batu Pahat Depot', type: 'Contractor', host: 'Sample Staff C (Finance)', purpose: 'Document drop-off', loc: 'Batu Pahat Depot', time: '10:00 – 11:00', status: 'checkedin', checkedIn: '10:22', chronology: [
         { label: 'Visit application submitted', ts: '27 Nov 2026 · 13:05', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '28 Nov 2026 · 09:44', by: 'By Sample Staff C (Finance)' },
         { label: 'QR pass scanned at guard post', ts: '30 Nov 2026 · 10:22', by: 'By Sample Guard' },
         { label: 'Checked in', ts: '30 Nov 2026 · 10:22', by: 'Vehicle photo pending — add it in the details' }
       ] },
-      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', type: 'Contractor', host: 'Sample Approver (Engineering)', purpose: 'Construction', loc: 'WTP Congok', time: '08:00 – 17:00', status: 'completed', checkedIn: '08:12', checkedOut: '16:48', vehiclePhoto: true, chronology: [
+      { ref: 'KUNCI-DEMO-004', date: '2026-11-17', disp: '17 Nov 2026', visitor: 'Ravi a/l Sample', org: 'XYZ Works Sdn Bhd', type: 'Contractor', host: 'Sample Approver (Engineering)', purpose: 'Construction', loc: 'Linggiu WTP', time: '08:00 – 17:00', status: 'completed', checkedIn: '08:12', checkedOut: '16:48', vehiclePhoto: true, chronology: [
         { label: 'Visit application submitted', ts: '16 Nov 2026 · 15:20', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '16 Nov 2026 · 17:02', by: 'By Sample Approver (Engineering)' },
         { label: 'QR pass scanned at guard post', ts: '17 Nov 2026 · 08:12', by: 'By Sample Guard' },
         { label: 'Checked in', ts: '17 Nov 2026 · 08:12', by: 'Vehicle photo recorded' },
         { label: 'Checked out', ts: '17 Nov 2026 · 16:48', by: 'By Sample Guard · pass returned' }
       ] },
-      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'FMD Office, HQ', type: 'Government', host: 'Sample Staff D (HR)', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'completed', checkedIn: '10:05', checkedOut: '10:52', vehiclePhoto: true, chronology: [
+      { ref: 'KUNCI-DEMO-003', date: '2026-11-16', disp: '16 Nov 2026', visitor: 'Aisyah binti Sample', org: 'HQ Johor Bahru', type: 'Government', host: 'Sample Staff D (HR)', purpose: 'Document drop-off', loc: 'HQ Johor Bahru', time: '10:00 – 11:00', status: 'completed', checkedIn: '10:05', checkedOut: '10:52', vehiclePhoto: true, chronology: [
         { label: 'Visit application submitted', ts: '15 Nov 2026 · 09:40', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '15 Nov 2026 · 11:15', by: 'By Sample Staff D (HR) (delegated)' },
         { label: 'QR pass scanned at guard post', ts: '16 Nov 2026 · 10:05', by: 'By Sample Guard' },
         { label: 'Checked in', ts: '16 Nov 2026 · 10:05', by: 'Vehicle photo recorded' },
         { label: 'Checked out', ts: '16 Nov 2026 · 10:52', by: 'By Sample Guard · pass returned' }
       ] },
-      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Depot Senai', type: 'SAJ / Group', host: 'Sample Approver (HSE)', purpose: 'Meeting', loc: 'Depot Senai', time: '09:30 – 11:30', status: 'completed', checkedIn: '09:28', checkedOut: '11:40', vehiclePhoto: true, chronology: [
+      { ref: 'KUNCI-DEMO-002', date: '2026-11-15', disp: '15 Nov 2026', visitor: 'Lim Wei Sample', org: 'Kulai Depot', type: 'SAJ / Group', host: 'Sample Approver (HSE)', purpose: 'Meeting', loc: 'Kulai Depot', time: '09:30 – 11:30', status: 'completed', checkedIn: '09:28', checkedOut: '11:40', vehiclePhoto: true, chronology: [
         { label: 'Visit application submitted', ts: '12 Nov 2026 · 14:18', by: 'By visitor via web' },
         { label: 'Visit approved', ts: '13 Nov 2026 · 08:40', by: 'By Sample Approver (HSE)' },
         { label: 'QR pass scanned at guard post', ts: '15 Nov 2026 · 09:28', by: 'By Sample Guard' },
         { label: 'Checked in', ts: '15 Nov 2026 · 09:28', by: 'Vehicle photo recorded' },
         { label: 'Checked out', ts: '15 Nov 2026 · 11:40', by: 'By Sample Guard · pass returned' }
       ] },
-      { ref: 'KUNCI-DEMO-009', date: '2026-11-10', disp: '10 Nov 2026', visitor: 'Gopal a/l Sample', org: 'Agency Batu Pahat', type: 'Government', host: 'me (Operations)', purpose: 'Site visit', loc: 'Agency Batu Pahat', time: '11:00 – 13:00', status: 'rejected', remark: 'Visit window clashes with scheduled maintenance', chronology: [
+      { ref: 'KUNCI-DEMO-009', date: '2026-11-10', disp: '10 Nov 2026', visitor: 'Gopal a/l Sample', org: 'Account & Finance Agency - Yong Peng Office', type: 'Government', host: 'me (Operations)', purpose: 'Site visit', loc: 'Account & Finance Agency - Yong Peng Office', time: '11:00 – 13:00', status: 'rejected', remark: 'Visit window clashes with scheduled maintenance', chronology: [
         { label: 'Visit application submitted', ts: '08 Nov 2026 · 09:22', by: 'By visitor via web' },
         { label: 'Visit rejected', ts: '09 Nov 2026 · 10:05', by: 'By me (Operations)' }
       ] },
-      { ref: 'KUNCI-DEMO-005', date: '2026-11-08', disp: '08 Nov 2026', visitor: 'Wan Ahmad Sample', org: 'Agency Johor Bahru', type: 'Government', host: 'me (Operations)', purpose: 'Meeting', loc: 'Agency Johor Bahru', time: '15:00 – 16:00', status: 'rejected', remark: 'Incomplete supporting documents', chronology: [
+      { ref: 'KUNCI-DEMO-005', date: '2026-11-08', disp: '08 Nov 2026', visitor: 'Wan Ahmad Sample', org: 'Customer Services Agency - Johor Bahru Office', type: 'Government', host: 'me (Operations)', purpose: 'Meeting', loc: 'Customer Services Agency - Johor Bahru Office', time: '15:00 – 16:00', status: 'rejected', remark: 'Incomplete supporting documents', chronology: [
         { label: 'Visit application submitted', ts: '06 Nov 2026 · 11:48', by: 'By visitor via web' },
         { label: 'Visit rejected', ts: '07 Nov 2026 · 09:30', by: 'By me (Operations)' }
       ] }
