@@ -9,21 +9,6 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ---
 
-## [0.6.2] — 2026-12-29
-
-### Changed — Guard duty-location awareness at QR scan (guard-checkin.html)
-- The scan step now shows a persistent blue "on duty" banner naming the
-  signed-in guard's duty location(s) (primary + additional), reminding the
-  guard that only QR passes issued for those locations can be scanned.
-  When the guard has no location assigned the banner says so explicitly
-  ("no location assigned — no QR pass can be scanned").
-- The scan location gate now accepts any of the guard's duty locations
-  (guardDutyLocs) instead of only the primary location, and the mismatch
-  banner/toast wording changed from "assigned to" to "on duty at".
-- The guard line under the scanner ("Guard: …") lists all duty locations.
-
----
-
 ## [0.6.1] — 2026-12-28
 
 ### Changed — parity note
@@ -38,6 +23,50 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 ---
 
 ## [Unreleased]
+
+### Added — Approver Delegation for System Admin & Super Admin (0.7.0: shell.js v37, script.js v53, tailwind.css v38)
+
+- **New "Approver Delegation" screen** (admin-delegation.html) shared by
+  the System Admin and Super Admin sidebar sections (nav entry "Approver
+  Delegation" in both, pencil icon). Admins can grant a temporary
+  delegated approver to cover for an absent approver during a fixed
+  period (start / end dates).
+- **The approver roster on the page is read-only** — the same approvers
+  as the Approval Workflow pool, shown as two-line cards with their
+  delegations listed as quiet chips (`.dlg-chip`, reuses `.wf-held`).
+  Approver privileges themselves stay managed on User Management; a
+  notice on the page links there.
+- **Add delegation modal**: pick the absent approver, pick a delegated
+  approver (any roster member other than the absent one), start and end
+  dates — validated (end ≥ start) with the standard field-error pattern.
+- Each delegation chip carries a remove action behind a confirm modal;
+  expired delegations (end date in the past) stay visible but are
+  marked "— expired" and dimmed. Delegations persist in localStorage
+  (`kunci-delegation-data-v1`, seeded with one active example) — same
+  pattern as the guard roster store.
+- Sidebar highlight follows the section the user entered from
+  (sessionStorage nav-section memory), same shared-link rule as Guard
+  Management / Approval Workflow / Audit Log; direct entry defaults to
+  the Super Admin copy.
+- Cache bumps: tailwind.css v37→v38 (22 pages; staff-new-visit v41,
+  visitor-new-visit v42 stay above), shell.js v36→v37, script.js
+  v52→v53 across all pages. New page = minor bump → **0.7.0**.
+
+### Added — Guard Management for the System Admin (shell.js v36, script.js v52)
+
+- **Guard Management is now in the System Admin section too.** The
+  System Admin nav gains a "Guard Management" link (same icon as the
+  Super Admin copy) pointing at the shared superadmin-guards.html
+  screen — system admins can now grant, edit and revoke guard post
+  access just like super admins.
+- The screen itself is unchanged and shared by both tiers; only the
+  sidebar highlight follows the section the user entered from
+  (sessionStorage nav-section memory, same rule as Approval Workflow
+  and Audit Log — script.js). Direct entry defaults to the Super
+  Admin copy.
+- Page subtitle on superadmin-guards.html is now tier-neutral
+  ("Guard post accounts that can sign in to KUNCI as guard.").
+- Cache bumps: shell.js v36, script.js v52 across all pages.
 
 ### Added — Approval Workflow location search (script.js v48)
 

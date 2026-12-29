@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KUNCI VMS</title>
+<link rel="stylesheet" href="tailwind.css?v=38">
+<script src="theme.js?v=30"></script>
+</head>
+<body>
+
+<!-- ==========================================================
+     APPROVER DELEGATION — shared by the System Admin and Super
+     Admin sections. Read-only roster of every approver (the
+     approver privilege itself is managed on User Management);
+     admins add TEMPORARY delegated approvers per approver for a
+     fixed period (start / end dates). Expired delegations are
+     kept visible and marked "expired".
+     Shell (sidebar/topbar) is injected by staff shell code.
+     ========================================================== -->
+
+<div class="shell" id="shell">
+  <div class="shell-main">
+    <div class="shell-body">
+
+      <div class="page-head">
+        <div>
+          <h2 class="page-h">Approver Delegation</h2>
+          <p class="greet-sub">Assign a temporary delegated approver while an approver is away.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-add-delegation">
+          <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          Add delegation
+        </button>
+      </div>
+
+      <div class="notice info" role="status" style="margin-bottom:16px">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        </span>
+        <div>The approver roster below is read-only — approver privileges are managed on
+        <a href="systemadmin-users.html" style="text-decoration:underline">User Management</a>.
+        Use "Add delegation" to grant a temporary approver for an absent approver's period of leave.</div>
+      </div>
+
+      <!-- approver roster (read-only): two-line cards, delegated
+           approvers listed as chips on the second line -->
+      <div class="card user-list" id="dlg-list" style="padding:6px">
+
+        <div class="user-row" data-approver="sample.staff.a">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff A (Operations)</span>
+            <span class="ur-email">sample.staff.a@saj.com.my</span>
+            <span class="ur-dept">Operations</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.approver.hse">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Approver (HSE)</span>
+            <span class="ur-email">sample.approver.hse@saj.com.my</span>
+            <span class="ur-dept">HSE</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.staff.d">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff D (HR)</span>
+            <span class="ur-email">sample.staff.d@saj.com.my</span>
+            <span class="ur-dept">HR</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.approver.ops">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Approver (Operations)</span>
+            <span class="ur-email">sample.approver.ops@saj.com.my</span>
+            <span class="ur-dept">Operations</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.staff.e">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff E (Engineering)</span>
+            <span class="ur-email">sample.staff.e@saj.com.my</span>
+            <span class="ur-dept">Engineering</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.staff.f">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff F (Finance)</span>
+            <span class="ur-email">sample.staff.f@saj.com.my</span>
+            <span class="ur-dept">Finance</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+        <div class="user-row" data-approver="sample.staff.g">
+          <div class="ur-line1">
+            <span class="ur-name">Sample Staff G (Operations)</span>
+            <span class="ur-email">sample.staff.g@saj.com.my</span>
+            <span class="ur-dept">Operations</span>
+          </div>
+          <div class="ur-line2">
+            <div class="wf-held-list dlg-held"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- add delegation modal: temporary approver for an absent approver -->
+<div class="modal-veil hidden" id="delegation-modal" role="dialog" aria-modal="true" aria-labelledby="delegation-modal-title">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="delegation-modal-title">Add delegation</h3>
+      <button type="button" class="modal-x" id="dlg-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <div class="notice info" role="status" style="margin-top:0">
+        <span class="n-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        </span>
+        <div>The delegated staff member can approve visits on behalf of the selected approver for the given period only. The delegation expires automatically on the end date.</div>
+      </div>
+      <div class="flex flex-col gap-4" style="margin-top:14px">
+        <div class="field" id="f-dlg-approver">
+          <label for="dlg-approver">Absent approver *</label>
+          <select class="select" id="dlg-approver"></select>
+          <p class="field-err">Select the approver who is away</p>
+        </div>
+        <div class="field" id="f-dlg-delegate">
+          <label for="dlg-delegate">Delegated approver *</label>
+          <select class="select" id="dlg-delegate"></select>
+          <p class="field-err">Select the staff member who will approve on their behalf</p>
+        </div>
+        <div class="grid-form" style="gap:12px">
+          <div class="field" id="f-dlg-from" style="margin:0">
+            <label for="dlg-from">Delegated from *</label>
+            <input class="input" id="dlg-from" type="date">
+            <p class="field-err">Enter the start date</p>
+          </div>
+          <div class="field" id="f-dlg-to" style="margin:0">
+            <label for="dlg-to">Delegated until *</label>
+            <input class="input" id="dlg-to" type="date">
+            <p class="field-err">Enter the end date</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="dlg-save" style="margin-top:18px">Add delegation</button>
+    </div>
+  </div>
+</div>
+
+<!-- remove delegation confirm modal -->
+<div class="modal-veil hidden" id="delegation-remove-modal" role="dialog" aria-modal="true" aria-labelledby="delegation-remove-title">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-h">
+      <h3 class="font-display font-bold text-[17px]" id="delegation-remove-title">Remove delegation</h3>
+      <button type="button" class="modal-x" id="dlg-confirm-close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-b">
+      <p id="dlg-confirm-text" style="margin:0 0 18px; font-size:14px; color:var(--k-ink-2)">Remove this delegation?</p>
+      <div class="flex gap-3">
+        <button type="button" class="btn btn-block" id="dlg-confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-block" id="dlg-confirm-remove">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
+</body>
+</html>

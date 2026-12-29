@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=37">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -21,8 +21,8 @@
 
       <div class="page-head">
         <div>
-          <h2 class="greet" id="greet">Selamat pagi</h2>
-          <p class="greet-sub" id="greet-sub">Ranhill SAJ Visitor Management System</p>
+          <h2 class="greet">Selamat pagi, Sample Staff A (Operations)</h2>
+          <p class="greet-sub">Tuesday, 01 December 2026 · Ranhill SAJ Visitor Management System</p>
         </div>
         <a class="btn btn-primary" href="staff-new-visit.html">
           <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -31,18 +31,18 @@
       </div>
 
       <!-- status cards -->
-      <div class="kpis stagger" id="dash-kpis" hidden>
+      <div class="kpis stagger">
         <a class="kpi pending" href="staff-approvals.html" style="text-decoration:none">
-          <div class="k-n" id="k-pending">0</div><div class="k-l">Pending — awaiting approval</div>
+          <div class="k-n">3</div><div class="k-l">Pending — awaiting my approval</div>
         </a>
         <a class="kpi approved" href="staff-visits.html" style="text-decoration:none">
-          <div class="k-n" id="k-approved">0</div><div class="k-l">Approved visits</div>
+          <div class="k-n">2</div><div class="k-l">Approved — visits today</div>
         </a>
         <a class="kpi completed" href="staff-visits.html" style="text-decoration:none">
-          <div class="k-n" id="k-completed">0</div><div class="k-l">Completed visits</div>
+          <div class="k-n">14</div><div class="k-l">Completed — visits this month</div>
         </a>
         <a class="kpi rejected" href="staff-visits.html" style="text-decoration:none">
-          <div class="k-n" id="k-rejected">0</div><div class="k-l">Rejected visits</div>
+          <div class="k-n">1</div><div class="k-l">Rejected this month</div>
         </a>
       </div>
 
@@ -59,7 +59,29 @@
                 <thead>
                   <tr><th>Ref No</th><th>Visitor</th><th>Date</th><th>Status</th><th>Action</th></tr>
                 </thead>
-                <tbody id="dash-rows"></tbody>
+                <tbody>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-010</td>
+                    <td>Nurul Aina binti Hassan</td>
+                    <td class="t-meta">02 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-010">Review</button></td>
+                  </tr>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-011</td>
+                    <td>Tan Weng Choon</td>
+                    <td class="t-meta">03 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-011">Review</button></td>
+                  </tr>
+                  <tr>
+                    <td class="t-ref">KUNCI-DEMO-012</td>
+                    <td>Siti Rahmah binti Omar</td>
+                    <td class="t-meta">04 Dec 2026</td>
+                    <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                    <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-goto-approval="KUNCI-DEMO-012">Review</button></td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -96,10 +118,8 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="shell.js?v=35"></script>
-<script src="notifications.js?v=5"></script>
-<script src="script.js?v=51"></script>
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

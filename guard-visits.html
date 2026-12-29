@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=37">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -28,6 +28,8 @@
           <p class="greet-sub">Visitors currently checked in — select a visit to check out. History shows completed visits.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[12px] text-ink-3" for="demo-clock" style="font-weight:600">Demo clock</label>
+          <input type="time" id="demo-clock" value="10:30" class="btn btn-sm" style="width:auto" aria-label="Simulated guard-post time">
         </div>
         <a class="btn btn-primary" href="guard-checkin.html">
           <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg></span>
@@ -48,15 +50,114 @@
       <!-- each row: visitor + vehicle photo thumbs (click to expand) -->
       <div class="sec-head"><h3>Checked in</h3></div>
       <div class="flex flex-col gap-3 stagger" id="visits-list">
-        <!-- rendered from db by script.js -->
+        <div class="visit-row" data-visit="KUNCI-DEMO-001">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-001</div>
+            <div class="v-site">Sample Visitor · WTP Sg Layang</div>
+            <div class="v-meta">Meeting · Person to visit: Sample Approver (Operations)</div>
+            <div class="v-meta">Time 09:00 – 12:00</div>
+            <div class="v-meta">17 Nov 2026 · Checked in 09:04</div>
+          </div>
+          <span class="badge badge-checkedin">Checked in</span>
+          <button type="button" class="btn btn-primary btn-sm" data-checkout>Check out</button>
+        </div>
+        <div class="visit-row" data-visit="KUNCI-DEMO-007">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-007</div>
+            <div class="v-site">Ahmad bin Sample · WTP Semangar</div>
+            <div class="v-meta">Site visit · Person to visit: Sample Staff A (Operations)</div>
+            <div class="v-meta">Time 14:00 – 17:00</div>
+            <div class="v-meta">17 Nov 2026 · Checked in 14:12</div>
+          </div>
+          <span class="badge badge-checkedin">Checked in</span>
+          <button type="button" class="btn btn-primary btn-sm" data-checkout>Check out</button>
+        </div>
+        <div class="visit-row" data-visit="KUNCI-DEMO-008">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-008</div>
+            <div class="v-site">Chong Mei Sample · Depot Parit Raja</div>
+            <div class="v-meta">Document drop-off · Person to visit: Sample Staff C (Finance)</div>
+            <div class="v-meta">Time 10:00 – 11:00</div>
+            <div class="v-meta">17 Nov 2026 · Checked in 10:22</div>
+          </div>
+          <span class="badge badge-checkedin">Checked in</span>
+          <button type="button" class="btn btn-primary btn-sm" data-checkout>Check out</button>
+        </div>
       </div>
 
-<!-- ============ visit history (checked out) ============ -->
+      <!-- ============ visit history (checked out) ============ -->
       <div class="sec-head" style="margin-top:26px"><h3>Visit history</h3></div>
       <div class="flex flex-col gap-3 stagger" id="history-list">
-        <!-- rendered from db by script.js -->
+        <div class="visit-row" data-visit="KUNCI-DEMO-004">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-004</div>
+            <div class="v-site">Ravi a/l Sample · WTP Congok</div>
+            <div class="v-meta">Construction · Person to visit: Sample Approver (Engineering)</div>
+            <div class="v-meta">Time 08:00 – 17:00</div>
+            <div class="v-meta">17 Nov 2026 · Checked in 08:12 · Checked out 16:48</div>
+          </div>
+          <span class="badge badge-completed">Checked out</span>
+          <button type="button" class="btn btn-sm" data-chronology>Chronology</button>
+        </div>
+        <div class="visit-row" data-visit="KUNCI-DEMO-003">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-003</div>
+            <div class="v-site">Aisyah binti Sample · FMD Office, HQ</div>
+            <div class="v-meta">Document drop-off · Person to visit: Sample Staff D (HR)</div>
+            <div class="v-meta">Time 10:00 – 11:00</div>
+            <div class="v-meta">16 Nov 2026 · Checked in 10:05 · Checked out 10:52</div>
+          </div>
+          <span class="badge badge-completed">Checked out</span>
+          <button type="button" class="btn btn-sm" data-chronology>Chronology</button>
+        </div>
+        <div class="visit-row" data-visit="KUNCI-DEMO-002">
+          <div class="photo-group"><button type="button" class="history-photo" data-photo="visitor" aria-label="View visitor photo (from application)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+          </button><button type="button" class="history-photo" data-photo="vehicle" aria-label="View vehicle photo (at check-in)">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-5h11l4 5v5a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7 12h9"/></svg>
+          </button></div>
+          <div class="flex-1 min-w-[200px]">
+            <div class="v-ref">KUNCI-DEMO-002</div>
+            <div class="v-site">Lim Wei Sample · Depot Senai</div>
+            <div class="v-meta">Meeting · Person to visit: Sample Approver (HSE)</div>
+            <div class="v-meta">Time 09:30 – 11:30</div>
+            <div class="v-meta">15 Nov 2026 · Checked in 09:28 · Checked out 11:40</div>
+          </div>
+          <span class="badge badge-completed">Checked out</span>
+          <button type="button" class="btn btn-sm" data-chronology>Chronology</button>
+        </div>
       </div>
 
+    </div>
+  </div>
+</div>
+
+<!-- visit chronology modal: the full timeline of one visit -->
 <div class="modal-veil hidden" id="chronology-modal" role="dialog" aria-modal="true" aria-labelledby="chronology-title">
   <div class="modal">
     <div class="modal-h">
@@ -99,7 +200,7 @@
     </div>
     <div class="modal-b">
       <dl class="review-dl" aria-label="Visit to check out">
-        <dt>Ref No</dt><dd id="co-ref">—</dd>
+        <dt>Ref No</dt><dd id="co-ref">KUNCI-DEMO-001</dd>
         <dt>Visitor</dt><dd id="co-visitor">Sample Visitor</dd>
         <dt>Checked in</dt><dd id="co-in">17 Nov 2026 · 09:04</dd>
         <dt>Visit window</dt><dd id="co-window">09:00 – 12:00</dd>
@@ -154,11 +255,11 @@
       </button>
     </div>
     <div class="modal-b" style="padding:16px">
-      <p class="text-[12.5px] text-ink-3" id="photo-modal-sub" style="margin-top:0">—</p>
+      <p class="text-[12.5px] text-ink-3" id="photo-modal-sub" style="margin-top:0">KUNCI-DEMO-001 · from the application</p>
       <div class="photo-view" id="photo-view-body" aria-label="Expanded photo">
         <svg viewBox="0 0 24 24" width="110" height="110" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
       </div>
-      <p class="field-hint" style="text-align:center; margin-bottom:0">Photos load from the visit record.</p>
+      <p class="field-hint" style="text-align:center; margin-bottom:0">Mock placeholder — the real photo loads here at integration.</p>
     </div>
   </div>
 </div>
@@ -166,10 +267,8 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="shell.js?v=35"></script>
-<script src="notifications.js?v=5"></script>
-<script src="script.js?v=51"></script>
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

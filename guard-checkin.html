@@ -1,24 +1,23 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=37">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
 
 <!-- ==========================================================
      GUARD POST — visitor check-in wizard (1 visitor per scan).
-     Step 1: scan the visitor QR pass with the device camera
-             (live getUserMedia + jsQR decode).
-     Step 2: review visit details + the visitor photo taken with
-             the application ("visitor picture/<Visit ID>.jpg").
-     Step 3: take the evidence photo with the device camera
-             ("visitor evidence picture/<Visit ID>.jpg"), check in
-             — status becomes On Site.
+     Step 1: scan the visitor QR pass (in-app camera).
+     Step 2: review visit details (person to visit, purpose,
+             timing, approval status, approved by) + the
+             visitor photo uploaded with the application.
+     Step 3: take the vehicle photo (in-app camera), check in.
      Check-out happens from the Visits list (guard-visits.html).
+     Shell (sidebar/topbar) is injected by guard shell code.
      ========================================================== -->
 <div class="shell" id="shell">
   <div class="shell-main">
@@ -27,7 +26,17 @@
       <div class="page-head">
         <div>
           <h2 class="page-h">Visitor check-in</h2>
-          <p class="greet-sub" id="guard-sub">Scan the visitor's QR pass, verify, and check in — one visitor per scan.</p>
+          <p class="greet-sub">Scan the visitor's QR pass, verify, and check in — one visitor per scan.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[12px] text-ink-3" for="demo-guard" style="font-weight:600">Signed-in guard</label>
+          <select id="demo-guard" class="btn btn-sm" style="width:auto" aria-label="Simulated signed-in guard">
+            <option value="sample.guard.a@saj.com.my">Sample Guard A</option>
+            <option value="sample.guard.b@saj.com.my">Sample Guard B</option>
+            <option value="sample.guard.c@saj.com.my">Sample Guard C</option>
+          </select>
+          <label class="text-[12px] text-ink-3" for="demo-clock" style="font-weight:600">Demo clock</label>
+          <input type="time" id="demo-clock" value="10:30" class="btn btn-sm" style="width:auto" aria-label="Simulated guard-post time">
         </div>
         <a class="btn" href="guard-visits.html">Visits list</a>
       </div>
@@ -51,30 +60,25 @@
       </ol>
       <p class="sr-only" id="stage-live" aria-live="polite"></p>
 
-      <!-- ============ STAGE 1: SCAN QR (device camera) ============ -->
+      <!-- ============ STAGE 1: SCAN QR ============ -->
       <section class="wz-stage card p-5 sm:p-6" id="stage-1" aria-labelledby="stage-1-t">
         <p class="section-t" id="stage-1-t">Step 1 of 3 · Scan the visitor QR pass</p>
 
         <div class="scan-view" id="scan-view">
-          <video id="scan-video" autoplay playsinline muted
-                 style="width:100%; max-width:460px; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:#0f172a"></video>
           <div class="scan-frame" aria-hidden="true">
             <span class="scan-corner tl"></span><span class="scan-corner tr"></span>
             <span class="scan-corner bl"></span><span class="scan-corner br"></span>
             <div class="scan-line"></div>
           </div>
+          <div class="scan-hint">Point the camera at the QR pass<br>(in-app camera — mock preview)</div>
           <div class="scan-state hidden" id="scan-state" role="status">Scanning…</div>
+          <div class="qr-box" id="scan-qr" aria-label="Mock QR code">
+            <svg viewBox="0 0 21 21" width="132" height="132" shape-rendering="crispEdges" id="scan-qr-svg"></svg>
+          </div>
         </div>
-        <p class="field-hint" id="scan-cam-hint" style="margin-top:10px">Point the guard-post camera at the visitor's QR pass — it decodes automatically.</p>
 
         <!-- location gate: who is scanning, and the last scan's verdict -->
         <p class="field-hint" id="scan-guard-line" style="margin:10px 0 0">Guard: —</p>
-        <div class="notice info" id="scan-duty" role="status" style="margin-top:10px">
-          <span class="n-ic" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          <div id="scan-duty-msg">You are on duty. Only QR passes for your assigned location can be scanned.</div>
-        </div>
         <div class="notice danger hidden" id="scan-mismatch" role="alert" style="margin-top:10px">
           <span class="n-ic" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
@@ -83,9 +87,8 @@
         </div>
 
         <div class="wz-nav">
-          <span class="text-[12px] text-ink-3">Each scan handles one visitor. The QR pass is issued after final approval.</span>
-          <button type="button" class="btn" id="btn-scan-stop" hidden>Stop camera</button>
-          <button type="button" class="btn btn-primary" id="btn-scan">Start camera</button>
+          <span class="text-[12px] text-ink-3">Each scan handles one visitor. The QR pass arrives by email after approval.</span>
+          <button type="button" class="btn btn-primary" id="btn-scan">Simulate scan</button>
         </div>
       </section>
 
@@ -94,25 +97,25 @@
         <p class="section-t" id="stage-2-t">Step 2 of 3 · Review visit details</p>
 
         <div class="review-dl" aria-label="Visit details from QR pass">
-          <dt>Ref No</dt><dd id="rv-ref">—</dd>
-          <dt>Visitor</dt><dd id="rv-name">—</dd>
-          <dt>Person to visit</dt><dd id="rv-host">—</dd>
-          <dt>Purpose</dt><dd id="rv-purpose">—</dd>
-          <dt>Location</dt><dd id="rv-loc">—</dd>
-          <dt>Visit date &amp; time</dt><dd id="rv-when">—</dd>
+          <dt>Ref No</dt><dd id="rv-ref">KUNCI-DEMO-001</dd>
+          <dt>Visitor</dt><dd id="rv-name">Sample Visitor · School / University — SMK Taman Universiti 2</dd>
+          <dt>Person to visit</dt><dd id="rv-host">Sample Approver (Operations)</dd>
+          <dt>Purpose</dt><dd id="rv-purpose">Meeting</dd>
+          <dt>Location</dt><dd id="rv-loc">WTP Sg Layang</dd>
+          <dt>Visit date &amp; time</dt><dd id="rv-when">17 Nov 2026 · 09:00 – 12:00</dd>
           <dt>Approval status</dt><dd><span class="badge badge-approved" id="rv-status">Approved</span></dd>
-          <dt>Approved by</dt><dd id="rv-approver">—</dd>
+          <dt>Approved by</dt><dd id="rv-approver">Sample Approver (Operations) — HSE</dd>
         </div>
         <p class="field-hint" id="rv-guard-state" style="margin:10px 0 0">Signed in: —</p>
+        <p class="field-hint" id="rv-window-state" style="margin:6px 0 0">Guard-post time 09:30 — within the visit window (09:00 – 12:00).</p>
 
-        <!-- visitor photo taken with the application —
+        <!-- visitor photo uploaded with the visit application —
              click to expand; the guard compares it against the
              person at the gate -->
         <div class="visitor-photo-block" aria-label="Visitor photo from application">
-          <p class="section-t" style="margin-bottom:10px">Visitor photo <span class="text-ink-3 font-normal">(from the application)</span></p>
+          <p class="section-t" style="margin-bottom:10px">Visitor photo <span class="text-ink-3 font-normal">(uploaded with the application)</span></p>
           <button type="button" class="visitor-photo visitor-photo-btn" id="btn-visitor-photo" aria-label="View visitor photo (from the application)">
-            <img id="rv-photo-img" alt="Visitor photo" style="width:100%; height:100%; object-fit:cover; border-radius:inherit" hidden>
-            <svg id="rv-photo-empty" viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8.5" r="4"/>
               <path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/>
             </svg>
@@ -120,7 +123,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg>
             </span>
           </button>
-          <p class="field-hint" style="text-align:center">Stored as <b>&lt;Visit ID&gt;.jpg</b> in “visitor picture”. Click to enlarge. Compare it with the person at the gate before verifying.</p>
+          <p class="field-hint" style="text-align:center">Mock placeholder — the visitor's uploaded photo loads here at integration. Click to enlarge. Compare it with the person at the gate before verifying.</p>
         </div>
 
         <div class="wz-nav">
@@ -136,39 +139,29 @@
 
       <!-- ============ STAGE 3: VERIFY & CHECK-IN ============ -->
       <section class="wz-stage card p-5 sm:p-6 hidden" id="stage-3" aria-labelledby="stage-3-t">
-        <p class="section-t" id="stage-3-t">Step 3 of 3 · Take the evidence photo, then check in</p>
+        <p class="section-t" id="stage-3-t">Step 3 of 3 · Take the vehicle photo, then check in</p>
 
         <!-- the visitor being checked in (this scan's single visitor) -->
         <div class="visit-row" id="verify-row">
           <div class="flex-1 min-w-[200px]">
-            <div class="v-ref" id="vr-ref">—</div>
-            <div class="v-site" id="vr-name">—</div>
-            <div class="v-meta" id="vr-meta">—</div>
+            <div class="v-ref">KUNCI-DEMO-001</div>
+            <div class="v-site">Sample Visitor</div>
+            <div class="v-meta">MyKad 000000-00-0000 · School / University — SMK Taman Universiti 2</div>
           </div>
         </div>
 
-        <!-- evidence photo at the guard post — real device camera -->
+        <!-- vehicle photo at the guard post -->
         <div class="field mt-4" id="f-photo-checkin">
-          <label>Evidence photo (at the guard post)</label>
+          <label>Vehicle photo (at the guard post)</label>
           <div class="flex flex-wrap gap-3">
             <button type="button" class="btn" id="btn-photo-checkin">
               <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
               Take photo
             </button>
+
           </div>
-          <div id="gv-photo-cam" class="hidden" style="margin-top:12px">
-            <video id="gv-photo-video" autoplay playsinline muted style="width:100%; max-width:420px; border-radius:10px; border:1px solid var(--k-line); background:#0f172a"></video>
-            <div class="flex gap-2" style="margin-top:8px">
-              <button type="button" class="btn btn-primary btn-sm" id="gv-photo-snap">Capture</button>
-              <button type="button" class="btn btn-sm" id="gv-photo-cancel">Cancel</button>
-            </div>
-          </div>
-          <div style="margin-top:12px">
-            <div id="gv-photo-empty" style="width:180px; height:135px; border:1.5px dashed var(--k-line); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--k-ink-3); font-size:12.5px">Evidence photo</div>
-            <img id="gv-photo-img" class="hidden" alt="Evidence photo preview" style="width:180px; height:135px; object-fit:cover; border-radius:10px; border:1px solid var(--k-line)">
-          </div>
-          <p class="field-hint">Taken with the guard-post camera — stored as <b>&lt;Visit ID&gt;.jpg</b> in “visitor evidence picture”.</p>
-          <p class="field-err">An evidence photo is required</p>
+          <p class="field-hint">Captured with the in-app camera at integration — mock only.</p>
+          <p class="field-err">A vehicle photo is required</p>
         </div>
 
         <div class="wz-nav">
@@ -218,10 +211,11 @@
       </button>
     </div>
     <div class="modal-b" style="padding:16px">
-      <p class="text-[12.5px] text-ink-3" id="photo-modal-sub" style="margin-top:0">—</p>
+      <p class="text-[12.5px] text-ink-3" id="photo-modal-sub" style="margin-top:0">KUNCI-DEMO-001 · from the application</p>
       <div class="photo-view" id="photo-view-body" aria-label="Expanded photo">
         <svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
       </div>
+      <p class="field-hint" style="text-align:center; margin-bottom:0">Mock placeholder — the real photo loads here at integration. Compare with the person at the gate.</p>
     </div>
   </div>
 </div>
@@ -229,13 +223,8 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="assets/jsQR.js?v=1"></script>
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="shell.js?v=35"></script>
-<script src="notifications.js?v=5"></script>
-<script src="script.js?v=51"></script>
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

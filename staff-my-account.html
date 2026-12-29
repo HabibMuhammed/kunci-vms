@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=37">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
         <div class="flex flex-col gap-4">
           <div class="field">
             <label for="ac-name">Full name (nama penuh) *</label>
-            <input class="input" id="ac-name" type="text" >
+            <input class="input" id="ac-name" type="text" value="Sample Staff A (Operations)">
             <p class="field-err">Enter your full name</p>
           </div>
           <div class="field">
@@ -42,17 +42,17 @@
           </div>
           <div class="field">
             <label for="ac-tel">Phone number *</label>
-            <input class="input" id="ac-tel" type="tel" >
+            <input class="input" id="ac-tel" type="tel" value="+60 1X-XXXX XXXX">
             <p class="field-err">Enter a valid phone number</p>
           </div>
           <div class="field">
             <label for="ac-email">Email</label>
-            <input class="input" id="ac-email" type="email"  readonly>
+            <input class="input" id="ac-email" type="email" value="sample.staff.a@saj.com.my" readonly>
             <p class="field-hint">Locked — managed by Microsoft Entra ID.</p>
           </div>
           <div class="field">
             <label for="ac-address">Address *</label>
-            <input class="input" id="ac-address" type="text" >
+            <input class="input" id="ac-address" type="text" value="12 Jalan Biru, 80000 Johor Bahru">
             <p class="field-err">Enter your address</p>
           </div>
         </div>
@@ -66,10 +66,8 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="shell.js?v=35"></script>
-<script src="notifications.js?v=5"></script>
-<script src="script.js?v=51"></script>
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

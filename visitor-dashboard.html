@@ -1,19 +1,19 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=37">
+<link rel="stylesheet" href="tailwind.css?v=38">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
 
 <!-- ==========================================================
      VISITOR APP — Dashboard (homepage).
-     Working prototype: empty until this visitor has activities —
-     greeting, KPIs, banner and recent applications all come from
-     db/vms.json for the signed-in Abu account.
+     My Visit / My Account / Helpdesk are separate pages.
+     Shell (sidebar/topbar) is injected by shell.js.
+     Logo & sidebar brand link back to Dashboard.
      ========================================================== -->
 
 <div class="shell" id="shell">
@@ -24,8 +24,8 @@
       <section id="view-dashboard" class="view">
         <div class="page-head">
           <div>
-            <h2 class="greet" id="greet">Selamat pagi, Visitor</h2>
-            <p class="greet-sub" id="greet-sub">Ranhill SAJ Visitor Management System</p>
+            <h2 class="greet">Selamat pagi, Sample Visitor</h2>
+            <p class="greet-sub">Wednesday, 24 November 2026 · Ranhill SAJ Visitor Management System</p>
           </div>
           <a class="btn btn-primary" href="visitor-new-visit.html">
             <span class="btn-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -33,32 +33,32 @@
           </a>
         </div>
 
-        <!-- notification banner — only shown when a visit has been approved -->
-        <div class="notif" role="status" id="dash-banner" hidden>
+        <!-- notification banner -->
+        <div class="notif" role="status">
           <span aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
           </span>
-          <span id="dash-banner-text"></span>
+          <span>Your visit to <b>WTP Sg Layang</b> on 17 Nov 2026 has been approved. Your QR pass is ready —</span>
           <a class="link" href="visitor-my-visit.html">View QR Pass</a>
         </div>
 
-        <!-- status cards — hidden while there are no activities -->
-        <div class="kpis stagger" id="dash-kpis" hidden>
+        <!-- status cards -->
+        <div class="kpis stagger">
           <a class="kpi pending" href="visitor-my-visit.html" style="text-decoration:none">
-            <div class="k-n" id="k-pending">0</div><div class="k-l">Pending — awaiting approval</div>
+            <div class="k-n">1</div><div class="k-l">Pending — awaiting approval</div>
           </a>
           <a class="kpi approved" href="visitor-my-visit.html" style="text-decoration:none">
-            <div class="k-n" id="k-approved">0</div><div class="k-l">Approved — upcoming visits</div>
+            <div class="k-n">2</div><div class="k-l">Approved — upcoming visits</div>
           </a>
           <a class="kpi completed" href="visitor-my-visit.html" style="text-decoration:none">
-            <div class="k-n" id="k-completed">0</div><div class="k-l">Completed — past visits</div>
+            <div class="k-n">12</div><div class="k-l">Completed — past visits this year</div>
           </a>
           <a class="kpi rejected" href="visitor-my-visit.html" style="text-decoration:none">
-            <div class="k-n" id="k-rejected">0</div><div class="k-l">Rejected — see remark in My Visit</div>
+            <div class="k-n">1</div><div class="k-l">Rejected — see remark in My Visit</div>
           </a>
         </div>
 
-        <div class="dash-grid" id="dash-grid" hidden>
+        <div class="dash-grid">
           <!-- recent applications table -->
           <div>
             <div class="sec-head">
@@ -71,7 +71,35 @@
                   <thead>
                     <tr><th>Ref No</th><th>Location</th><th>Date</th><th>Status</th><th>Action</th></tr>
                   </thead>
-                  <tbody id="dash-rows">
+                  <tbody>
+                    <tr data-visit="KUNCI-DEMO-001">
+                      <td class="t-ref">KUNCI-DEMO-001</td>
+                      <td>WTP Sg Layang</td>
+                      <td class="t-meta">17 Nov 2026</td>
+                      <td class="t-status"><span class="badge badge-approved">Approved</span></td>
+                      <td class="t-act"><button type="button" class="btn btn-primary btn-sm" data-qr>QR Pass</button></td>
+                    </tr>
+                    <tr data-visit="KUNCI-DEMO-002">
+                      <td class="t-ref">KUNCI-DEMO-002</td>
+                      <td>WTP Semangar</td>
+                      <td class="t-meta">21 Nov 2026</td>
+                      <td class="t-status"><span class="badge badge-pending">Pending</span></td>
+                      <td class="t-act"><button type="button" class="btn btn-sm" data-detail>View</button></td>
+                    </tr>
+                    <tr data-visit="KUNCI-DEMO-003">
+                      <td class="t-ref">KUNCI-DEMO-003</td>
+                      <td>FMD Office, HQ</td>
+                      <td class="t-meta">03 Nov 2026</td>
+                      <td class="t-status"><span class="badge badge-completed">Completed</span></td>
+                      <td class="t-act"><button type="button" class="btn btn-sm" data-detail>View</button></td>
+                    </tr>
+                    <tr data-visit="KUNCI-DEMO-004">
+                      <td class="t-ref">KUNCI-DEMO-004</td>
+                      <td>WTP Congok</td>
+                      <td class="t-meta">28 Oct 2026</td>
+                      <td class="t-status"><span class="badge badge-rejected">Rejected</span></td>
+                      <td class="t-act"><button type="button" class="btn btn-sm" data-detail>View</button></td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -97,16 +125,6 @@
             </div>
           </aside>
         </div>
-
-        <!-- empty state: the prototype starts with no activities -->
-        <div class="card p-8" id="dash-empty" style="text-align:center; margin-top:18px">
-          <div style="display:flex; justify-content:center; margin-bottom:12px" aria-hidden="true">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/></svg>
-          </div>
-          <h3 class="font-display font-bold text-[16px]" style="margin:0 0 6px">No activities yet</h3>
-          <p class="text-[13.5px] text-ink-3" style="margin:0 0 16px">Your dashboard fills in as you submit visit applications. Start with a new visit application.</p>
-          <a class="btn btn-primary btn-lg" href="visitor-new-visit.html" style="display:inline-flex">New Visit Application</a>
-        </div>
       </section>
 
     </div>
@@ -126,6 +144,8 @@
   </div>
 </div>
 
+<!-- Toast region -->
+
 <!-- full-screen QR pass modal: the code fills the screen so the guard
      can scan it easily at the post -->
 <div class="modal-veil hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
@@ -142,12 +162,8 @@
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="assets/qrcode.min.js?v=1"></script>
-<script src="api.js?v=1"></script>
-<script src="shell.js?v=35"></script>
-<script src="notifications.js?v=5"></script>
-<script src="script.js?v=51"></script>
+<script src="shell.js?v=37"></script>
+  <script src="notifications.js?v=4"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

@@ -855,6 +855,20 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 }
 .wf-held svg { color: var(--k-amber); opacity: .9; }
 [data-theme="dark"] .wf-held { background: rgba(148,163,184,.12); }
+
+/* Approver Delegation page (admin-delegation.html): delegation chips
+   reuse the wf-held quiet pill; expired ones dim with a muted tint and
+   the remove affordance is a small ghost × inside the chip. */
+.dlg-chip { gap: 7px; }
+.dlg-chip .dlg-remove {
+  min-height: 22px; padding: 0 4px; border-radius: 999px;
+  color: var(--k-ink-3); margin-left: 2px;
+  display: inline-flex; align-items: center;
+}
+.dlg-chip .dlg-remove:hover { color: var(--k-red); background: rgba(194,65,12,.08); }
+.dlg-expired { opacity: .75; }
+.dlg-expired svg { color: var(--k-ink-3); }
+.dlg-none { font: 400 12px 'Inter', sans-serif; color: var(--k-ink-3); }
 @media (max-width: 640px) {
   .wf-chain { display: none; }
   .wf-slot { flex-basis: 100%; }
