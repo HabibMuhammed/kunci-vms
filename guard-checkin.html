@@ -79,6 +79,12 @@
 
         <!-- location gate: who is scanning, and the last scan's verdict -->
         <p class="field-hint" id="scan-guard-line" style="margin:10px 0 0">Guard: —</p>
+        <div class="notice info" id="scan-duty" role="status" style="margin-top:10px">
+          <span class="n-ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <div id="scan-duty-msg">You are on duty. Only QR passes for your assigned location can be scanned.</div>
+        </div>
         <div class="notice danger hidden" id="scan-mismatch" role="alert" style="margin-top:10px">
           <span class="n-ic" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>

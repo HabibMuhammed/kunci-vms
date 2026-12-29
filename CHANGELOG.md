@@ -9,6 +9,21 @@ Format is based on [Keep a Changelog](https://keepachangelog.com/), dates are YY
 
 ---
 
+## [0.6.2] — 2026-12-29
+
+### Changed — Guard duty-location awareness at QR scan (guard-checkin.html)
+- The scan step now shows a persistent blue "on duty" banner naming the
+  signed-in guard's duty location(s) (primary + additional), reminding the
+  guard that only QR passes issued for those locations can be scanned.
+  When the guard has no location assigned the banner says so explicitly
+  ("no location assigned — no QR pass can be scanned").
+- The scan location gate now accepts any of the guard's duty locations
+  (guardDutyLocs) instead of only the primary location, and the mismatch
+  banner/toast wording changed from "assigned to" to "on duty at".
+- The guard line under the scanner ("Guard: …") lists all duty locations.
+
+---
+
 ## [0.6.1] — 2026-12-28
 
 ### Changed — parity note

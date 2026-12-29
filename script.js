@@ -3112,10 +3112,19 @@
     }
     function renderGuardState() {
       var g = signedInGuard();
+      var duty = guardDutyLocs(g);
+      var dutyTxt = duty.length > 1 ? duty.join(', ') : (duty[0] || 'no location assigned');
       var el = $('#rv-guard-state');
       if (el) el.innerHTML = 'Signed in: <b>' + g.name + '</b> — assigned location: <b>' + (g.loc || '—') + '</b>';
       var line = $('#scan-guard-line');
-      if (line) line.textContent = 'Guard: ' + g.name + ' · ' + (g.loc || 'no location assigned');
+      if (line) line.textContent = 'Guard: ' + g.name + ' · ' + dutyTxt;
+      var dutyMsg = $('#scan-duty-msg');
+      if (dutyMsg) {
+        dutyMsg.innerHTML = duty.length
+          ? 'You are on duty at <b>' + dutyTxt + '</b>. You may only scan QR passes issued for your own duty location' +
+            (duty.length > 1 ? 's' : '') + ' — passes for other locations will be denied.'
+          : 'You are on duty but have <b>no location assigned</b> — no QR pass can be scanned. Contact your administrator to be assigned a Location of Duty.';
+      }
     }
     var demoGuardEl = $('#demo-guard');
     if (demoGuardEl) demoGuardEl.addEventListener('change', renderGuardState);
@@ -3143,8 +3152,8 @@
       var box = $('#scan-mismatch');
       if (!box) return;
       $('#scan-mismatch-msg').innerHTML =
-        'Location mismatch — this pass is for <b>' + passLoc + '</b>, but you are assigned to <b>' +
-        (guardLoc || 'no location') + '</b>. Check-in denied. Only passes for your own location can be scanned.';
+        'Location mismatch — this pass is for <b>' + passLoc + '</b>, but you are on duty at <b>' +
+        (guardLoc || 'no location') + '</b>. Check-in denied. Only passes for your own duty location can be scanned.';
       box.classList.remove('hidden');
     }
     $('#btn-scan').addEventListener('click', function () {
@@ -3158,12 +3167,14 @@
         $('#scan-state').classList.add('hidden');
         var guard = signedInGuard();
         var pass = SCAN_PASSES['KUNCI-DEMO-001'];
+        var duty = guardDutyLocs(guard);
         var now = demoClockMins();
-        // LOCATION GATE — a guard may only scan passes for its own
-        // assigned location (checked BEFORE the time-window gate)
-        if (!pass.loc || pass.loc !== guard.loc) {
-          showScanMismatch(pass.loc, guard.loc);
-          toast('Check-in denied — pass is for ' + pass.loc + ', you are assigned to ' + (guard.loc || 'no location'), 'err');
+        // LOCATION GATE — a guard may only scan passes for one of their
+        // duty locations (primary + additional, from the guard roster);
+        // checked BEFORE the time-window gate
+        if (!pass.loc || duty.indexOf(pass.loc) < 0) {
+          showScanMismatch(pass.loc, duty.join(', ') || '');
+          toast('Check-in denied — pass is for ' + pass.loc + ', you are on duty at ' + (duty.join(', ') || 'no location'), 'err');
           return; // stay on the scan step
         }
         if (!withinWindow(now)) {
