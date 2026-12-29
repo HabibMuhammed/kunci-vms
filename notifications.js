@@ -1,83 +1,38 @@
 /* ============================================================
-   KUNCI · notification center — shared across every shell.
-   A bell button is injected into the topbar (mobile) and beside
-   the theme toggle (desktop) with an unread-count badge; the
-   dropdown panel lists notifications with mark-read / clear-all.
-   Store: localStorage per audience (visitor / staff / guard),
-   seeded with demo items on first use. Flow events (visit
-   submitted / approved / rejected / checked in) push through
-   KUNCI_NOTIF.push() from script.js — TODO(integration): these
-   arrive from the backend per signed-in user instead.
+   KUNCI · notification center — server-backed (working prototype).
+   A bell button is injected at body level with an unread-count
+   badge; the dropdown lists the signed-in user's notifications from
+   db/vms.json via /api/notifications (submission + status events
+   push there from server.py). Mark-read and clear-read persist to
+   the database. The list re-polls while the panel is open.
    ============================================================ */
 (function () {
   'use strict';
 
-  var STORE_KEY = 'kunci-notifications-v1';
-  /* unread badge caps at 9+ */
   var MAX_BADGE = 9;
+  var API = window.KUNCI_API;
+  var items = [];
+  var els = {};
+  var panelOpen = false;
+  var pollTimer = null;
 
-  /* ---------------- store ----------------
-     Items: { id, audience, icon, title, body, ts (label), read }.
-     "me" placeholders are used where a real signed-in user name
-     would go (mockup has no identity beyond the demo). */
-  var SEEDS = {
-    visitor: [
-      { icon: 'ok',  title: 'Visit approved', body: 'KUNCI-DEMO-001 · QR pass sent by email — WTP Sg Layang, 17 Nov 2026 · 09:00 – 12:00', ts: '02 Dec · 09:15', read: false },
-      { icon: 'in',  title: 'Reminder — visit today', body: 'KUNCI-DEMO-001 · WTP Sg Layang · arrive within the visit window', ts: 'Today · 07:30', read: false },
-      { icon: 'info', title: 'Pass expires in 3 days', body: 'KUNCI-DEMO-002 · submit a new application to extend your visit', ts: '28 Nov · 16:48', read: true }
-    ],
-    staff: [
-      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-010 · Nurul Aina binti Hassan · WTP Sg Layang, 02 Dec', ts: '30 Nov · 14:22', read: false },
-      { icon: 'new', title: 'New visit awaiting your approval', body: 'KUNCI-DEMO-011 · Tan Weng Choon · WTP Semangar, 03 Dec', ts: '01 Dec · 09:10', read: false },
-      { icon: 'info', title: 'Delegation ended', body: 'Approver duties for Finance returned to Sample Staff C', ts: '27 Nov · 17:00', read: true }
-    ],
-    guard: [
-      { icon: 'in',  title: 'Visitor pre-registered today', body: 'KUNCI-DEMO-001 · Sample Visitor · WTP Sg Layang · window 09:00 – 12:00', ts: 'Today · 08:45', read: false },
-      { icon: 'out', title: 'Visit overdue check-out', body: 'KUNCI-DEMO-003 · still checked in past the visit window', ts: 'Yesterday · 17:05', read: true }
-    ]
-  };
-
-  function load() {
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return null;
-  }
-  function persist(list) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
-  }
-
-  /* audience decides which demo seed set this browser session reads —
-     in production the backend would key on the signed-in account. */
-  var audience = (function () {
-    try {
-      var r = sessionStorage.getItem('kunci-role');
-      if (r === 'guard') return 'guard';
-      if (r === 'staff') return 'staff';
-      if (r === 'visitor') return 'visitor';
-    } catch (e) {}
-    return 'visitor';
-  })();
-
-  var items = load();
-  if (!items) { items = (SEEDS[audience] || SEEDS.visitor).slice(); persist(items); }
-
-  /* ---------------- API ---------------- */
   function unreadCount() {
     return items.filter(function (n) { return !n.read; }).length;
   }
 
-  /* push a live notification (script.js flow events call this);
-     audience-scoped so the other demo role's list stays clean */
-  function push(n) {
-    n.id = 'n' + Date.now() + Math.floor(Math.random() * 100);
-    n.audience = audience;
-    n.read = false;
-    items.unshift(n);
-    persist(items);
-    if (els.badge) renderBadge();
-    if (els.list) renderList();
+  function refresh() {
+    if (!API) return Promise.resolve();
+    return API.get('/api/notifications').then(function (d) {
+      items = d.notifications || [];
+      renderBadge();
+      if (panelOpen) renderList();
+    }).catch(function () {});
+  }
+
+  function tsLabel(n) {
+    if (!n.ts) return '';
+    var p = n.ts.split('T');
+    return p[0].split('-').reverse().join('/') + ' ' + (p[1] || '').slice(0, 5);
   }
 
   /* ---------------- markup ---------------- */
@@ -95,9 +50,6 @@
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
   }
 
-  var els = {};
-  var panelOpen = false;
-
   function bellButtonHtml() {
     return '<button type="button" class="notif-bell" id="notif-bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' +
       svg('bell', 19) + '<span class="notif-count" hidden></span>' +
@@ -105,6 +57,7 @@
   }
 
   function renderBadge() {
+    if (!els.badge) return;
     var n = unreadCount();
     els.badge.hidden = n === 0;
     els.badge.textContent = n > MAX_BADGE ? MAX_BADGE + '+' : n;
@@ -116,11 +69,11 @@
     var list = items;
     els.empty.hidden = list.length > 0;
     els.list.innerHTML = list.map(function (n, i) {
-      return '<li class="notif-item' + (n.read ? ' read' : '') + '" data-i="' + i + '">' +
+      return '<li class="notif-item' + (n.read ? ' read' : '') + '" data-i="' + n.id + '">' +
         '<span class="notif-ic ' + n.icon + '">' + svg(n.icon, 16) + '</span>' +
         '<span class="notif-body"><span class="notif-title">' + n.title + '</span>' +
         '<span class="notif-text">' + n.body + '</span>' +
-        '<span class="notif-ts">' + n.ts + '</span></span>' +
+        '<span class="notif-ts">' + tsLabel(n) + '</span></span>' +
         (n.read ? '' : '<span class="notif-dot" aria-hidden="true"></span>') +
       '</li>';
     }).join('');
@@ -131,14 +84,18 @@
     panelOpen = open;
     els.panel.hidden = !open;
     els.bell.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) renderList();
+    if (open) {
+      refresh();
+      /* live updates while the panel is open */
+      clearInterval(pollTimer);
+      pollTimer = setInterval(refresh, 4000);
+    } else {
+      clearInterval(pollTimer);
+    }
   }
 
   var lastToggle = 0;
   function toggle() {
-    /* guard against double-dispatched clicks (some assistive tech and
-       automation fire mousedown/up twice): a second toggle within
-       250ms of the first is ignored */
     var now = Date.now();
     if (now - lastToggle < 250) return;
     lastToggle = now;
@@ -154,32 +111,23 @@
     if (e.key === 'Escape' && panelOpen) setOpen(false);
   }
 
-  /* click handlers: open/close, mark item read, clear all */
   function onRootClick(e) {
     var item = e.target.closest('.notif-item');
     if (item) {
-      var idx = parseInt(item.getAttribute('data-i'), 10);
-      if (items[idx] && !items[idx].read) {
-        items[idx].read = true;
-        persist(items);
-        renderList();
+      var id = item.getAttribute('data-i');
+      var n = items.filter(function (x) { return x.id === id; })[0];
+      if (n && !n.read) {
+        API.post('/api/notifications/' + id + '/read').then(refresh);
       }
       return;
     }
     if (e.target.closest('#notif-clear')) {
-      items = items.filter(function (n) { return !n.read; });
-      persist(items);
-      renderList();
+      API.post('/api/notifications/clear').then(refresh);
       return;
     }
     if (e.target.closest('#notif-bell')) toggle();
   }
 
-  /* ---------------- mount ----------------
-     Mounted at <body> level (not inside the topbar — the topbar is
-     display:none on ≥1024px, which would hide the bell on desktop).
-     .notif-root is position:fixed so the body mount renders identically
-     at every viewport width. */
   function mount() {
     if (document.querySelector('.notif-root')) return;
     var root = document.createElement('div');
@@ -206,11 +154,11 @@
     document.addEventListener('click', closeOnOutside);
     document.addEventListener('keydown', closeOnEsc);
     root.addEventListener('click', onRootClick);
-    renderList();
+    refresh();
+    /* light background poll so the badge tracks new events */
+    setInterval(refresh, 15000);
   }
 
-  /* ---------------- injection ----------------
-     One fixed bell for every shell/viewport (see mount above). */
   function init() {
     mount();
   }
@@ -220,6 +168,4 @@
   } else {
     init();
   }
-
-  window.KUNCI_NOTIF = { push: push, unreadCount: unreadCount };
 })();

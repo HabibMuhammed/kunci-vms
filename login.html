@@ -120,11 +120,11 @@
         </div>
 
         <p class="text-center text-[12px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
-          Trouble signing in? Contact your site administrator.
+          Working prototype — every role is usable.
         </p>
       </section>
 
-      <!-- ============ 1b. STAFF TIER CHOICE (mockup-only) ============ -->
+      <!-- ============ 1b. STAFF TIER CHOICE ============ -->
       <section id="step-staff-tier" class="hidden">
         <button type="button" class="btn btn-ghost btn-sm mb-4" data-back="role">
           <span class="btn-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
@@ -132,7 +132,7 @@
         </button>
 
         <h2 class="font-display font-extrabold text-[24px] tracking-tight">Internal Staff SAJ</h2>
-        <p class="text-[13.5px] text-ink-3 mt-1 mb-7">Choose your staff role to continue. <span class="text-ink-3">(Mockup only — production resolves this from your Entra ID account.)</span></p>
+        <p class="text-[13.5px] text-ink-3 mt-1 mb-7">Choose your staff role to continue.</p>
 
         <div class="flex flex-col gap-3">
           <button type="button" class="role-card" data-role="staff">
@@ -140,8 +140,18 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </span>
             <span>
-              <span class="block font-bold text-[14.5px]">Normal Staff</span>
-              <span class="block text-[12.5px] text-ink-3 mt-1">Approver &amp; visit requests</span>
+              <span class="block font-bold text-[14.5px]">Approver 1</span>
+              <span class="block text-[12.5px] text-ink-3 mt-1">Approves visit applications</span>
+            </span>
+          </button>
+
+          <button type="button" class="role-card" data-role="approver2">
+            <span class="role-ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 11 2 2 4-4"/><path d="M20 12V7a2 2 0 0 0-2-2h-2"/><path d="M4 5v7a2 2 0 0 0 2 2h3"/></svg>
+            </span>
+            <span>
+              <span class="block font-bold text-[14.5px]">Approver 2</span>
+              <span class="block text-[12.5px] text-ink-3 mt-1">Second approval for Sasaran Tinggi locations</span>
             </span>
           </button>
 
@@ -182,17 +192,19 @@
         <!-- 2a. SIGN IN (Visitor/Guard — Google only) -->
         <div id="auth-signin">
           <h2 class="font-display font-extrabold text-[24px] tracking-tight">Sign in</h2>
-          <p class="text-[13.5px] text-ink-3 mt-1 mb-7" id="signin-sub">Sign in to continue to your visitor account.</p>
+          <p class="text-[13.5px] text-ink-3 mt-1 mb-2" id="signin-sub">Sign in to continue to your visitor account.</p>
+          <p class="text-[12px] text-ink-3 mb-7" id="signin-account">Prototype account: Abu Visitor — every role is usable in this prototype.</p>
 
           <button type="button" class="btn btn-dark btn-block btn-lg text-[14px]" id="btn-google">
             <span class="btn-ic" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8a12 12 0 1 1 0-24c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4a20 20 0 1 0 0 40c11 0 19.5-8.5 19.5-19.5 0-1.356-.144-2.68-.389-4.417z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819A12 12 0 0 1 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4a19.96 19.96 0 0 0-17.694 10.691z"/><path fill="#4CAF50" d="m24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-4.988A11.9 11.9 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.947l-6.522 5.025A19.96 19.96 0 0 0 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12 12 0 0 1-4.088 5.819l.003-.002 6.19 4.988C36.971 39.205 44 34 44 24c0-1.356-.144-2.68-.389-4.417z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
             </span>
-            Sign in with Google
+            Sign in as this role
           </button>
 
           <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
-            Use your Google account — no password needed. Don't have access? Contact your site administrator.
+            Working prototype — no Microsoft Entra ID or Google OAuth is
+            required. Each role signs in as its prototype activity account.
           </p>
 
           <p class="text-center text-[13px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
@@ -203,19 +215,19 @@
         <!-- 2a-staff. INTERNAL STAFF SAJ — Entra ID only (no username/password) -->
         <div id="auth-signin-staff" class="hidden">
           <h2 class="font-display font-extrabold text-[24px] tracking-tight">Staff sign in</h2>
-          <p class="text-[13.5px] text-ink-3 mt-1 mb-7">Internal SAJ staff sign in with Microsoft Entra ID.</p>
+          <p class="text-[13.5px] text-ink-3 mt-1 mb-2" id="signin-sub-staff">Continue as the selected staff role.</p>
+          <p class="text-[12px] text-ink-3 mb-7" id="signin-account">Prototype account — every role is usable in this prototype.</p>
 
           <button type="button" class="btn btn-dark btn-block btn-lg text-[14px]" id="btn-entra">
             <span class="btn-ic" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="9" height="18" rx="1" fill="#2560A6"/><rect x="13" y="3" width="9" height="18" rx="1" fill="#5EB1E0"/><path d="M13 3v18" stroke="#fff" stroke-width="1" opacity=".35"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
             </span>
-            Sign in with Microsoft Entra ID
+            Sign in as this role
           </button>
 
           <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
-            Use your SAJ corporate account. Your roles (approver, admin,
-            super admin) are resolved automatically from your account
-            after sign-in. Don't have access? Contact IT support.
+            Working prototype — no Microsoft Entra ID sign-in. The picked
+            role signs in as its prototype activity account.
           </p>
 
           <p class="text-center text-[13px] text-ink-3 mt-8 flex items-center justify-center gap-1.5">
@@ -234,6 +246,7 @@
 <!-- Toast region -->
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
-<script src="script.js?v=44"></script>
+<script src="api.js?v=1"></script>
+<script src="script.js?v=50"></script>
 </body>
 </html>
