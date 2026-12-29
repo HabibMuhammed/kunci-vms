@@ -859,7 +859,13 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 /* Approver Delegation page (admin-delegation.html): delegation chips
    reuse the wf-held quiet pill; expired ones dim with a muted tint and
    the remove affordance is a small ghost × inside the chip. */
-.dlg-chip { gap: 7px; }
+/* delegation chip — quiet blue pill: "Delegate · from – to" with a
+   small × remove affordance; expired ones dim */
+.dlg-chip {
+  gap: 7px; color: var(--k-info-deep, #1D4ED8);
+  background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.25);
+}
+.dlg-chip svg { color: inherit; opacity: .8; }
 .dlg-chip .dlg-remove {
   min-height: 22px; padding: 0 4px; border-radius: 999px;
   color: var(--k-ink-3); margin-left: 2px;
@@ -869,6 +875,38 @@ tr.cfg-landed { animation: cfg-land 700ms var(--ease-out) both; }
 .dlg-expired { opacity: .75; }
 .dlg-expired svg { color: var(--k-ink-3); }
 .dlg-none { font: 400 12px 'Inter', sans-serif; color: var(--k-ink-3); }
+
+/* Delegation page v2 — one card per location: name + type·district
+   header, READ-ONLY pill, an APPROVER eyebrow beside a read-only
+   approver field, and a "+ Delegated approver" button on the right.
+   Delegation chips sit on a second row under the field. */
+.dlg-loc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dlg-loc-name { font: 700 15px 'Inter', sans-serif; color: var(--k-ink); }
+.dlg-loc-meta { font: 400 12.5px 'Inter', sans-serif; color: var(--k-ink-3); margin-top: 2px; }
+.dlg-ro {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  font: 600 10.5px/1 'Inter', sans-serif; letter-spacing: .08em;
+  color: var(--k-ink-3); background: var(--k-slate-bg);
+  border: 1px solid var(--k-line); border-radius: 999px; padding: 6px 12px;
+}
+.dlg-ro::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--k-ink-3); }
+.dlg-row { display: flex; align-items: stretch; gap: 10px; margin-top: 12px; }
+.dlg-appr-lab {
+  flex-shrink: 0; align-self: center; width: 82px;
+  font: 700 10.5px/1 'Inter', sans-serif; letter-spacing: .08em;
+  color: var(--k-amber);
+}
+.dlg-appr-field {
+  flex: 1; min-width: 0; display: flex; align-items: center;
+  font: 500 13.5px 'Inter', sans-serif; color: var(--k-ink-2);
+  background: var(--k-slate-bg); border: 1px dashed var(--k-line);
+  border-radius: 10px; padding: 11px 14px;
+}
+.dlg-chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .dlg-row { flex-direction: column; align-items: stretch; }
+  .dlg-appr-lab { width: auto; }
+}
 @media (max-width: 640px) {
   .wf-chain { display: none; }
   .wf-slot { flex-basis: 100%; }

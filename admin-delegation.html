@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KUNCI VMS</title>
-<link rel="stylesheet" href="tailwind.css?v=38">
+<link rel="stylesheet" href="tailwind.css?v=39">
 <script src="theme.js?v=30"></script>
 </head>
 <body>
@@ -39,92 +39,15 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
         </span>
         <div>The approver roster below is read-only — approver privileges are managed on
-        <a href="systemadmin-users.html" style="text-decoration:underline">User Management</a>.
-        Use "Add delegation" to grant a temporary approver for an absent approver's period of leave.</div>
+        <a href="systemadmin-users.html" style="text-decoration:underline">User Management</a> and the
+        Approval Workflow page. Use "+ Delegated approver" on a location card to grant a temporary
+        approver for that location's approver's period of leave.</div>
       </div>
 
-      <!-- approver roster (read-only): two-line cards, delegated
-           approvers listed as chips on the second line -->
-      <div class="card user-list" id="dlg-list" style="padding:6px">
-
-        <div class="user-row" data-approver="sample.staff.a">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Staff A (Operations)</span>
-            <span class="ur-email">sample.staff.a@saj.com.my</span>
-            <span class="ur-dept">Operations</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.approver.hse">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Approver (HSE)</span>
-            <span class="ur-email">sample.approver.hse@saj.com.my</span>
-            <span class="ur-dept">HSE</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.staff.d">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Staff D (HR)</span>
-            <span class="ur-email">sample.staff.d@saj.com.my</span>
-            <span class="ur-dept">HR</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.approver.ops">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Approver (Operations)</span>
-            <span class="ur-email">sample.approver.ops@saj.com.my</span>
-            <span class="ur-dept">Operations</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.staff.e">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Staff E (Engineering)</span>
-            <span class="ur-email">sample.staff.e@saj.com.my</span>
-            <span class="ur-dept">Engineering</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.staff.f">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Staff F (Finance)</span>
-            <span class="ur-email">sample.staff.f@saj.com.my</span>
-            <span class="ur-dept">Finance</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-        <div class="user-row" data-approver="sample.staff.g">
-          <div class="ur-line1">
-            <span class="ur-name">Sample Staff G (Operations)</span>
-            <span class="ur-email">sample.staff.g@saj.com.my</span>
-            <span class="ur-dept">Operations</span>
-          </div>
-          <div class="ur-line2">
-            <div class="wf-held-list dlg-held"></div>
-          </div>
-        </div>
-
-      </div>
+      <!-- delegation roster: one card per location (live from the
+           shared LOC_DATA) — read-only approver field, delegated
+           approvers listed as chips, "+ Delegated approver" per card -->
+      <div class="flex flex-col gap-3" id="dlg-list"></div>
 
     </div>
   </div>
@@ -160,13 +83,13 @@
         <div class="grid-form" style="gap:12px">
           <div class="field" id="f-dlg-from" style="margin:0">
             <label for="dlg-from">Delegated from *</label>
-            <input class="input" id="dlg-from" type="date">
-            <p class="field-err">Enter the start date</p>
+            <input class="input" id="dlg-from" type="datetime-local">
+            <p class="field-err">Enter the start date and time</p>
           </div>
           <div class="field" id="f-dlg-to" style="margin:0">
             <label for="dlg-to">Delegated until *</label>
-            <input class="input" id="dlg-to" type="date">
-            <p class="field-err">Enter the end date</p>
+            <input class="input" id="dlg-to" type="datetime-local">
+            <p class="field-err">Enter the end date and time</p>
           </div>
         </div>
       </div>
@@ -199,6 +122,6 @@
 
 <script src="shell.js?v=37"></script>
   <script src="notifications.js?v=4"></script>
-<script src="script.js?v=53"></script>
+<script src="script.js?v=54"></script>
 </body>
 </html>

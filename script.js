@@ -1146,33 +1146,70 @@
         var a = ST_APPROVERS.filter(function (x) { return x.id === uid; })[0];
         return a ? a.name : stNameFor(uid);
       }
-      function dlgToday() {
-        var d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      function dlgNow() {
+        var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+          'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+      /* "30 Dec 2026, 09:00" for chip/confirm labels (input value is
+         "YYYY-MM-DDTHH:MM"); falls back to the raw value if malformed */
+      function dlgFmt(dt) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(dt || '');
+        if (!m) return dt || '';
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return parseInt(m[3], 10) + ' ' + months[parseInt(m[2], 10) - 1] + ' ' + m[1] + ', ' + m[4] + ':' + m[5];
       }
       function dlgChip(d) {
-        var expired = d.to < dlgToday();
-        var label = dlgNameFor(d.delegate) + ' · ' + d.from + ' → ' + d.to;
+        var expired = d.to < dlgNow();
+        var label = dlgNameFor(d.delegate) + ' · ' + dlgFmt(d.from) + ' – ' + dlgFmt(d.to);
         var remove = '<button type="button" class="btn btn-sm btn-ghost dlg-remove" data-id="' + d.id + '" aria-label="Remove delegation of ' + dlgNameFor(d.delegate) + '" title="Remove delegation">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
         '</button>';
-        return '<span class="wf-held dlg-chip' + (expired ? ' dlg-expired' : '') + '">' +
-          (expired
-            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>' + label + ' — expired'
-            : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>' + label) +
-          remove + '</span>';
+        return '<span class="wf-held dlg-chip' + (expired ? ' dlg-expired' : '') + '">' + label +
+          (expired ? ' — expired' : '') + remove + '</span>';
       }
+      /* one card per location (live from the shared LOC_DATA): header
+         = name + type·district with a READ-ONLY pill; the location's
+         assigned approver shown in a read-only field; delegations for
+         that approver as chips; "+ Delegated approver" opens the modal
+         with the approver preselected. Sasaran Tinggi locations are
+         paired on the Approval Workflow page and are not listed here. */
       function dlgRender() {
         var all = dlgLoadAll();
-        $$('#dlg-list .user-row[data-approver]').forEach(function (row) {
-          var uid = row.getAttribute('data-approver');
-          var mine = all.filter(function (d) { return d.approver === uid; });
-          var held = row.querySelector('.dlg-held');
-          held.innerHTML = mine.length
-            ? mine.map(dlgChip).join('')
-            : '<span class="dlg-none">No active delegation</span>';
-        });
+        var locs = LOC_DATA.filter(function (l) { return !l.st; });
+        dlgList.innerHTML = locs.map(function (l) {
+          var uid = locApproverFor(l.name);
+          var aName = uid ? dlgNameFor(uid) : '';
+          var mine = uid ? all.filter(function (d) { return d.approver === uid; }) : [];
+          return '<div class="card dlg-loc" data-loc="' + l.name + '">' +
+            '<div class="dlg-loc-head">' +
+              '<div>' +
+                '<div class="dlg-loc-name">' + l.name + '</div>' +
+                '<div class="dlg-loc-meta">' + l.type + ' · ' + (l.district || '—') + '</div>' +
+              '</div>' +
+              '<span class="dlg-ro">READ-ONLY</span>' +
+            '</div>' +
+            '<div class="dlg-row">' +
+              '<span class="dlg-appr-lab">APPROVER</span>' +
+              '<div class="dlg-appr-field">' + (aName || 'Not assigned') + '</div>' +
+              '<button type="button" class="btn dlg-add" data-loc="' + l.name + '"' + (uid ? '' : ' disabled title="This location has no approver to delegate for"') + '>+ Delegated approver</button>' +
+            '</div>' +
+            (mine.length
+              ? '<div class="dlg-chips">' + mine.map(dlgChip).join('') + '</div>'
+              : '') +
+          '</div>';
+        }).join('');
       }
+
+      /* "+ Delegated approver" on a card — open the modal with that
+         location's approver preselected */
+      dlgList.addEventListener('click', function (e) {
+        var btn = e.target.closest('.dlg-add');
+        if (!btn || btn.disabled) return;
+        openDlgModal();
+        var uid = locApproverFor(btn.getAttribute('data-loc'));
+        if (uid) { $('#dlg-approver').value = uid; dlgFillDelegates(); }
+      });
 
       /* fill the modal pickers: approver = every approver in the
          read-only roster; delegate = any roster member who is not the
@@ -1242,7 +1279,7 @@
         dlgPersist(list);
         closeDlgModal();
         dlgRender();
-        toast('Delegation added — ' + dlgNameFor(selD.value) + ' approves for ' + dlgNameFor(selA.value) + ' until ' + to.value, 'ok');
+        toast('Delegation added — ' + dlgNameFor(selD.value) + ' approves for ' + dlgNameFor(selA.value) + ' until ' + dlgFmt(to.value), 'ok');
       });
 
       /* remove a delegation chip (confirm modal, same pattern as guard
@@ -1255,7 +1292,7 @@
           var all = dlgLoadAll();
           var d = all.filter(function (x) { return x.id === id; })[0];
           if (!d) return;
-          $('#dlg-confirm-text').textContent = 'Remove ' + dlgNameFor(d.delegate) + ' as delegated approver for ' + dlgNameFor(d.approver) + ' (' + d.from + ' → ' + d.to + ')?';
+          $('#dlg-confirm-text').textContent = 'Remove ' + dlgNameFor(d.delegate) + ' as delegated approver for ' + dlgNameFor(d.approver) + ' (' + dlgFmt(d.from) + ' – ' + dlgFmt(d.to) + ')?';
           dlgConfirm.classList.remove('hidden');
         }
         function closeDlgConfirm() { dlgConfirm.classList.add('hidden'); }
